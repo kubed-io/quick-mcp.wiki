@@ -91,6 +91,42 @@ A `Plugin` is read from its folder by the core, never by a loader:
 The manifest reader is lifted from kb's `plugins/manifest.py`, which already does all of this, under
 kb's own spec.
 
+## Layout and names (Dr K, 11-20; *proposed*: the code reads agents and commands flat today)
+
+The standard answers this, not us. There are three sources, in this order:
+1. **The Claude Code plugin docs:** code.claude.com plugins, the manifest-reference and components pages.
+2. **What Claude Code does locally,** proven with `--plugin-dir` on 2.1.325 (material delivery F63).
+3. **The Agent Skills spec,** for skills.
+
+On the MCP side, names follow kb's translation, which already maps local names to MCP names one for one:
+- kb PLG-25 and PRM-41 to 44 for prompts;
+- kb AGT-5 to 8 for agents.
+
+| Kind | In the plugin | Claude Code, locally | MCP name | MCP address |
+|---|---|---|---|---|
+| skill | `skills/<name>/SKILL.md`, **one level only** (a nested `skills/g/<name>/` isn't loaded) | `<plugin>:<name>` | the skill's `name` | `skill://<namespace>/<name>/SKILL.md` |
+| command | `commands/<a>/…/<stem>.md`, **any depth** | `/<plugin>:<a>:…:<stem>` | `<a>_…_<stem>` | a prompt (later also `prompts://`, #189) |
+| agent | `agents/<a>/…/<file>.md`, **any depth** | `<plugin>:<a>:…:<name>` | `<a>_…_<name>` | `agents/list` and `agents/get` (later also `agents://`) |
+
+- **The translation is `:` ↔ `_`.** Claude Code's `:` segment separator becomes `_` in MCP (kb PLG-25: `commands/db/migrate.md` is `db_migrate`). The plugin segment of the local name becomes the namespace:
+  - under the server's own namespace, names carry no prefix (`build_flow`, `explorer`);
+  - under another namespace they're prefixed `<namespace>_` (kb's `<library>_db_migrate`).
+
+  A namespace has no `_`, so a name splits back unambiguously.
+- **An agent's name** is its frontmatter `name`, else its file stem. The `name` replaces only the file's segment; the folder segments stay (probed: `agents/noname-file.md` is `probe2:noname-file`).
+- **A command's name** is its file stem: commands take no `name` frontmatter.
+- **No folder form for agents or commands.** `agents/x/AGENT.md` is just an agent in subfolder `x` (`<plugin>:x:<name>`). An agent that needs files preloads a skill through its `skills:` frontmatter.
+- **A usable name** (kb PLG-21, AGT-6) has no whitespace, control or invisible character, `/`, `@` or `:`. A file whose built name isn't usable is skipped with a reason, and never claims the name.
+- **The manifest's keys** (paths start with `./` and stay inside the root):
+  - `skills` **adds to** the default `skills/` scan;
+  - `agents` (`.md` files only, never a folder) and `commands` (files or folders) **replace** their default folder. A default folder a manifest makes ignored is noted.
+- **Strictness:**
+  - Skills are strict (the Agent Skills spec, ruling 22). A `name` that differs from its folder is refused, though Claude Code tolerates it by keeping the folder name.
+  - Agents and commands follow kb: a file that can't be read, parsed, or named usably is skipped with its reason, and the rest of the plugin is served. Claude Code is laxer here, but a skipped file that says why is the point.
+- **Clashes:**
+  - Within a plugin, the first in path order wins and later ones are skipped with `… is already served by <path>`.
+  - Across plugins in one namespace, the plugin is refused (PLUG-18). kb's `<name>@<plugin>` rename (AGT-8) is kb's own and comes with kb's switch.
+
 ## Namespaces (Dr K, 11-20)
 
 - **The namespace defaults to the server's own name** (Dr K's correction, 11-20), the `name` its
@@ -107,8 +143,10 @@ kb's own spec.
   `skill://grafana/<path under skills/>/<name>/SKILL.md`, which is kb's shape (MD-55).
 - **Plugins added under one namespace merge,** the way a kb library does. Two skills at one address are
   refused, by the strict rule.
-- **The grammar:** `[gateway prefix+]skill://<namespace>/<path under skills/>/<name>/SKILL.md`, the
-  namespace being the server's name unless the caller names one, and never empty.
+- **The grammar:** `[gateway prefix+]skill://<namespace>/<name>/SKILL.md`. The namespace is the server's
+  name unless the caller names one, and never empty. The standard gives one level under `skills/`, so a
+  caller that groups deeper does it in the namespace (kb: `<library>/<folder>`), never under `skills/`.
+  *(Mine; kb's grouping is checked with kb's switch.)*
 
 ## What the core serves, per kind
 
