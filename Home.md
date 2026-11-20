@@ -6,8 +6,9 @@ An opinionated platform on top of FastMCP, shared by
 (skills, agents, commands), the MCP protocol details that come with them, and extension points
 loaded through Python entry points.
 
-It is pre-release. Version 0.0.1 is on PyPI as `kubed-mcp` and imports as `kubed.mcp`, and it holds
-no logic yet: only the package, its pipeline and these pages.
+It is pre-release, on PyPI as `kubed-mcp` and imported as `kubed.mcp`. It holds `QuickMCP`, the
+container beside it, `Inject[T]`, and the facade its servers import FastMCP through. Serving
+plugins comes next.
 
 The [README](https://github.com/kubed-io/quick-mcp) is the tour. The exact rules are in
 [the spec](https://github.com/kubed-io/quick-mcp/wiki/Specification).

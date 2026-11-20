@@ -1,0 +1,57 @@
+# App
+
+`QuickMCP`: the object a server's factory builds, what it passes through to FastMCP, and how it
+runs. This area covers `kubed/mcp/app.py`: `QuickMCP`, `Serving` and `run()`.
+
+## Use cases
+
+- A server's `create_app(settings)` builds a `QuickMCP`, registers its recipes and its tools, and
+  returns it; its `main()` calls `run()`.
+- A tool author writes `@mcp.tool`, `@mcp.resource` and `@mcp.prompt` exactly as on FastMCP.
+- A server whose config holds its run settings passes nothing to `run()`; a server that keeps them
+  apart, as an argparse `Namespace`, passes them to `run(args)`.
+- A server reaches FastMCP for what `QuickMCP` does not cover through `mcp.server`.
+
+## Neighbours
+
+**APP-1.** Recipes, lifetimes and `Inject[T]` are the [container](container.md)'s. The names
+re-exported from FastMCP are the [facade](facade.md)'s, and the FastMCP pin is the
+[package](package.md)'s (PKG-9). A server's config schema, its loader and its logging configuration
+belong to that server.
+
+## The object
+
+**APP-2.** `QuickMCP(name, *, config=None, **fastmcp_options)` builds one FastMCP server, named
+`name`, with `fastmcp_options` passed through unchanged. `mcp.server` is that instance, public, for
+what `QuickMCP` does not cover. `QuickMCP` wraps FastMCP and never subclasses it.
+
+**APP-3.** `config`, when given, is the server's resolved config, and is injectable as its own
+type, `type(config)` (DI-12).
+
+**APP-4.** `mcp.tool`, `mcp.resource`, `mcp.prompt`, `mcp.add_middleware`, `mcp.add_provider` and
+`mcp.add_extension` are FastMCP's own methods of `mcp.server`, so each takes what FastMCP takes and
+a decorator returns the function it was given.
+
+**APP-5.** A `lifespan` option runs as the server's lifespan, and the container's shutdown (DI-10)
+runs after it ends, also when it fails.
+
+**APP-6.** `QuickMCP` puts one middleware of its own outermost on the server, before any passed as
+an option or added later. It opens the per-call slot transients are kept in (DI-8), so every
+middleware and handler of a request sees the same call.
+
+## Running
+
+**APP-7.** `Serving` is a `Protocol` of four read-only attributes: `transport`, `host`, `port` and
+`log_level`. They are the only settings `QuickMCP` reads, never the rest of a config. A pydantic
+settings model with those fields satisfies it, and so does an `argparse.Namespace` that has them.
+
+**APP-8.** `mcp.run(serving=None, **http_options)` reads its `Serving` from `serving`, or from the
+config when `serving` is None. With neither, it refuses with a `TypeError` before anything runs.
+
+**APP-9.** Before serving, `run()` removes every handler on the `fastmcp` logger and makes it
+propagate, so FastMCP's records reach whatever handlers the server configured. It sets no level.
+
+**APP-10.** On `stdio`, `run()` serves with `transport="stdio"` and `show_banner=False`, and
+nothing else. On any other transport it serves with that transport, `host`, `port`, `log_level`
+and `show_banner=False`, plus `http_options` unchanged (`path`, `middleware`, `uvicorn_config`).
+No banner is ever printed, so FastMCP never asks PyPI for a newer release at start.

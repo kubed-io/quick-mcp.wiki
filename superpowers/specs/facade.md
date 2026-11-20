@@ -1,0 +1,60 @@
+# Facade
+
+The FastMCP and MCP SDK names a server imports, re-exported from `kubed.mcp` so a server imports
+neither directly, and the one reader of a request's query and headers. This area covers
+`kubed/mcp/__init__.py`, `protocol.py`, `auth.py` and `request.py`.
+
+## Use cases
+
+- A tool module imports `QuickMCP`, `Inject`, `Context`, `ToolResult` and the errors from
+  `kubed.mcp`, and nothing from `fastmcp`.
+- A server's protocol code, its extensions, providers and error replies, imports from
+  `kubed.mcp.protocol`.
+- A server's HTTP auth imports its verifiers from `kubed.mcp.auth`.
+- A server reads its per-request settings, a library or a workspace, out of `request_values()`, the
+  same way on a live request and in a background task's worker.
+
+## Neighbours
+
+**FAC-1.** `QuickMCP` and `Serving` are the [app](app.md)'s, and `Inject`, `lookup` and `Depends`'s
+use are the [container](container.md)'s. The FastMCP range the names are checked against is the
+[package](package.md)'s (PKG-9). What each server reads out of `request_values()` belongs to that
+server.
+
+## The modules
+
+**FAC-2.** Four modules, each with an explicit `__all__`:
+
+| Module | `__all__` |
+|---|---|
+| `kubed.mcp` | `QuickMCP`, `Serving`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
+| `kubed.mcp.protocol` | `ServerExtension`, `MethodBinding`, `Provider`, `Tool`, `PromptsAsTools`, `VersionSpec`, `MCPError`, `PARSE_ERROR`, `INVALID_REQUEST`, `METHOD_NOT_FOUND`, `INVALID_PARAMS`, `INTERNAL_ERROR`, `RequestParams`, `PaginatedRequestParams`, `client_supports_extension`, `MODERN_PROTOCOL_VERSIONS`, `AppConfig`, `ResourceCSP`, `UI_EXTENSION_ID`, `ToolAnnotations`, `PromptReference`, `ResourceTemplateReference`, `InputRequiredPromptResult`, `TaskConfig`, `TasksExtension`, `types` |
+| `kubed.mcp.auth` | `AuthProvider`, `TokenVerifier`, `JWTVerifier`, `MultiAuth`, `AccessToken`, `get_access_token` |
+| `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
+
+**FAC-3.** A re-export is the same object as FastMCP's or the SDK's, so `isinstance` and pydantic
+keep working. Its repr and a traceback still name the module it came from.
+
+**FAC-4.** `kubed.mcp.protocol.types` is the MCP SDK's `mcp_types` module, whole, for the wire types
+the table does not name.
+
+**FAC-5.** No name FastMCP deprecates is re-exported. A test imports every name in every `__all__`
+with `DeprecationWarning` as an error, and checks each re-export is the original object.
+
+**FAC-6.** Every name needs only the base install except `TasksExtension`, which needs the `tasks`
+extra. Without it, importing `TasksExtension` raises an `ImportError` naming the extra, and the
+rest of `kubed.mcp.protocol` imports as usual.
+
+**FAC-7.** `kubed.mcp.skills`: the supported FastMCP skills API, with the overrides selenium-flow
+serves its skill with. *(proposed)*
+
+## Reading a request
+
+**FAC-8.** `request_values()` returns `(query parameters, headers)` for the current request: two
+dicts of lists, because a repeated name is how a client says "any of these". Header names are
+lowercased; query parameter names keep their case. Off HTTP, as on stdio, it returns None.
+
+**FAC-9.** Off a live request, a background task's worker still has the headers FastMCP snapshotted
+when the task was submitted, every header included. `request_values()` returns those with no query
+parameters, after passing them through `snapshot` when the caller gives one, so a server can
+rewrite what a worker must not trust.

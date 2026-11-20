@@ -12,5 +12,3 @@ was overtaken:
 > [package](../specs/package.md) (PKG-2 to PKG-6).
 > **Overtaken:** what changed since, with the id that holds it now.
 ```
-
-No round has a file yet.

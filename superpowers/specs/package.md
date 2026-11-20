@@ -2,8 +2,8 @@
 
 What `kubed-mcp` is as a distribution, before any of its code: its names, the namespace it shares,
 the interpreters it supports, what it depends on, how a version is decided and how one is published.
-This area covers `pyproject.toml`, `kubed/mcp/__init__.py`, `package.yml`, `publish.yml` and the
-changelog's role in a release.
+This area covers `pyproject.toml`, `kubed/mcp/__init__.py`'s version, `package.yml`, `publish.yml`
+and the changelog's role in a release.
 
 ## Use cases
 
@@ -53,9 +53,13 @@ three together.
 
 ## Dependencies
 
-**PKG-9.** The one runtime dependency is `fastmcp>=4.1.4,<5`, a range both consumers accept beside
-their own FastMCP pin. The `build` and `test` extras are for the repository's own pipeline and are
-never needed at runtime.
+**PKG-9.** The one runtime dependency is `fastmcp>=4.2,<5`. kubed-mcp owns the FastMCP pin: its
+servers take FastMCP through it and the [facade](facade.md). The `tasks` extra adds
+`fastmcp[tasks]` in the same range. The `build` and `test` extras are for the repository's own
+pipeline and are never needed at runtime.
+
+**PKG-21.** The package ships a `py.typed` marker, so a consumer's type checker reads the package's
+own annotations, and `Inject[T]` as `T` (DI-13).
 
 ## Versions
 

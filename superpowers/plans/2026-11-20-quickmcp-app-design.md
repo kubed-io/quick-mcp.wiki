@@ -1,10 +1,20 @@
 # QuickMCP, the container and the facade: design
 
-> **History.** Proposed 2026-11-20 for phase 2; not built. Waiting on Dr K's approval. Once
-> approved, its requirements enter the living spec as *(proposed)* in new areas (`app.md`,
-> `container.md`, `facade.md`), and each turns true as the code lands. Two research rounds stand
-> behind it, in the maintainer's notes: the app, container and facade survey, and the spikes for
-> injection, config and skills against FastMCP 4.2.2.
+> **History.** Approved by Dr K, and built on main except `kubed.mcp.skills`, which waits on
+> selenium-flow#193. What it asked for now lives in the living spec: [app](../specs/app.md)
+> (APP-2 to APP-10), [container](../specs/container.md) (DI-2 to DI-16),
+> [facade](../specs/facade.md) (FAC-2 to FAC-9, with FAC-7 for `kubed.mcp.skills` still
+> *(proposed)*) and [package](../specs/package.md) (PKG-9, PKG-21).
+> **Overtaken:**
+> - a factory is wired by its annotations, so the `lambda settings: Grid(...)` example cannot be;
+>   a factory names its types, `def grid(settings: Settings) -> Grid` (DI-3);
+> - `run()` also takes the HTTP transport's own options, `path`, `middleware` and
+>   `uvicorn_config`, which both servers pass today (APP-10);
+> - `end_session` is awaited, because a session's teardown is (DI-7), and a value's sessions
+>   share one idle clock, the shortest `ttl` among them (DI-7);
+> - the facade names more than the table below: `Serving`, `Tool`, `PromptsAsTools`,
+>   `InputRequiredPromptResult`, the five JSON-RPC error codes, `types` (the SDK's `mcp_types`),
+>   `get_context`, `get_http_request`, and a `snapshot` hook on `request_values()` (FAC-2, FAC-9).
 
 ## Why
 
