@@ -105,6 +105,11 @@ file`. A `commands` object map is noted `commands object map is not served` and 
 note is logged once, as a warning `plugin <name>: <note>`, when the plugin is added, and kept in
 `Plugin.components.notes`.
 
+**PLUG-36.** A commands or agents folder that cannot be listed, a `PermissionError` on NFS for one, is
+a note, `<kind> entry '<path>' cannot be listed: <error>`, logged once as PLUG-14's warning, and that
+entry serves nothing. The rest of the plugin is served, the other kinds and the other entries of that
+kind included: no folder that cannot be listed stops the plugin, or the server, from loading.
+
 ## Namespaces
 
 **PLUG-15.** A namespace of None is the server's own name, the `name` its `QuickMCP` was built with:
@@ -133,7 +138,9 @@ server's name share prompt and agent names, and a name both serve clashes (PLUG-
 **PLUG-18.** Plugins added under one namespace merge: their skills, prompts and agents are served side
 by side. A skill URI, a prompt name or an agent name that an earlier plugin serves refuses the new
 plugin (PLUG-3), with the reason `<what> is already served by plugin <name>`. Within one plugin the
-first is served and a later one with the same URI or name is skipped, with a warning.
+first is served and a later one with the same URI or name is skipped, with a warning. For a prompt or
+an agent the warning names both files: `agent <name> is already served by <first path>; <second path>
+is skipped`, and likewise `prompt <name> ...`.
 
 ## Skills
 
