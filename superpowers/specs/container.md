@@ -9,6 +9,8 @@ teardown, and `Inject[T]`, which hands what it builds to a tool. This area cover
 
 - A server builds a long-lived object once, as a singleton, and its tools take it as
   `Inject[Actions]` instead of a closure over it.
+- A server builds an object before it serves, so a refused credential stops the process at boot,
+  and hands that object to the container as a singleton instance.
 - A server reads a value that changes under it, a catalogue that a refresh swaps, fresh on every
   call, as a transient over a singleton.
 - A server keeps per-workspace state in memory, as a session keyed by the workspace's name, ended
@@ -27,7 +29,8 @@ the call.
 
 **DI-2.** A key is a type. `mcp.singleton(T, factory=None)`, `mcp.session(T, factory=None, *, by,
 ttl)` and `mcp.transient(T, factory=None)` register a recipe for `T`: a factory and a lifetime.
-With no factory, `T` itself is the factory. Registering a key again replaces its recipe.
+With no factory, `T` itself is the factory. Registering a key again replaces its recipe, or its
+instance (DI-17).
 
 **DI-3.** Building a recipe resolves first each factory parameter whose annotation is a registered
 key, or an `Annotated` whose first argument is one, and passes it by name. String annotations are
@@ -66,7 +69,7 @@ when it ends (DI-7), and, when the server shuts down at the end of its lifespan,
 session's and then every singleton's. A transient built outside a call slot (DI-8) is torn down
 with the singletons. Singletons are built again on first use after a restart.
 
-## Overrides and config
+## Instances, overrides and config
 
 **DI-11.** `mcp.override(T, value)` makes `T` resolve to `value` from then on, whatever its recipe
 and whether or not it has one. An override is never built, entered or torn down, and the order
@@ -74,6 +77,13 @@ rule (DI-9) does not apply to it.
 
 **DI-12.** The config given to `QuickMCP` (APP-3) resolves as `type(config)`. Like an override it
 is never built, entered or torn down.
+
+**DI-17.** `mcp.singleton(T, *, instance=obj)` registers `obj`, built already, as `T`'s singleton.
+`instance` is keyword-only and the alternative to a factory: passing both is refused with a
+`TypeError`. It resolves like any singleton, injected with `Inject[T]` and passed to any factory
+that asks for `T`, and an override (DI-11) still replaces it. The container never builds it,
+enters it or tears it down, at shutdown or ever: whoever built it owns its lifetime. A restart
+(DI-10) keeps it, the same object.
 
 ## Injecting
 
