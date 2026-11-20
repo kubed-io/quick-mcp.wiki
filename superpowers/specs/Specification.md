@@ -17,6 +17,7 @@ CONTRIBUTING.md.
 | [App](app.md) | APP | `QuickMCP`: the FastMCP server it wraps, what it passes through, its lifespan and call middleware, `Serving` and `run()` |
 | [Container](container.md) | DI | Recipes keyed by type, the singleton, session and transient lifetimes, the order rule, teardown, overrides, `Inject[T]` and `lookup` |
 | [Facade](facade.md) | FAC | The FastMCP and MCP SDK names re-exported from `kubed.mcp`, `.protocol` and `.auth`, and `request_values()` |
+| [Plugins](plugins.md) | PLUG | `add_plugin`, `add_loader` and the registry, loaders, the Claude plugin manifest, namespaces, and serving a plugin's skills, its commands as prompts and its agents |
 | [Skills](skills.md) | SKL | The serving rules the plugin layer applies to every skill: catalogues, strict loading, the entry-only listing, reserved names, folders and their indexes, the Skills extension |
 
 An area file avoids the names of the wiki's top-level pages. A GitHub wiki addresses a page by its

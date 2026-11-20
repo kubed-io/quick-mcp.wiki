@@ -1,9 +1,22 @@
 # Plugins and loaders: design
 
 > **History.** Approved by Dr K on 2026-11-20 as quick-mcp's public entry point for material: a server
-> registers a plugin, and the core serves it. Nothing is built yet. `kubed.mcp.skills` (the
-> [skills](../specs/skills.md) area, SKL-1 to SKL-23) is already on main and becomes this layer's skills
-> part. Once built, the requirements here move into the living spec as a `plugins.md` area.
+> registers a plugin, and the core serves it. Built on main: what it asked for now lives in the living
+> spec, [plugins](../specs/plugins.md) (PLUG-1 to PLUG-35), [app](../specs/app.md) (APP-12) and
+> [package](../specs/package.md) (PKG-9), with [skills](../specs/skills.md) (SKL-1 to SKL-23) as its
+> skills part.
+> **Overtaken:**
+> - the default namespace is the server's own name, not the root (Dr K's correction, 11-20): a skill is
+>   `skill://<server>/<path under skills/>/<name>/SKILL.md`, and an explicit `namespace=""` is the root
+>   (PLUG-15, PLUG-16). The Namespaces section below says so now;
+> - a prompt's and an agent's name is prefixed `<namespace>_` under a namespace other than the server's
+>   own, kb's library prefix; under the server's name and at the root it is unprefixed (PLUG-17);
+> - a kind the manifest declares replaces its conventional folder, as this design says, for skills too,
+>   where kb's own reader adds a declared `skills` to the conventions (PLUG-13);
+> - commands and agents are read from a folder's direct `*.md` files, and a `commands` object map is
+>   noted and not served: both stay with kb's switch (PLUG-13, PLUG-21, PLUG-28);
+> - the agents extension is declared once a server has a plugin, whatever it holds (PLUG-27);
+>   selenium-flow's "agents only with the skill" is its own `mcp.skill` switch, not a core rule.
 
 ## Why
 
@@ -30,7 +43,7 @@ MD-n requirements quoted here by number, and in the two servers' specs.
 ```python
 from kubed.mcp import QuickMCP
 
-# selenium-flow: one packaged plugin, the built-in local loader, no namespace
+# selenium-flow: one packaged plugin, the built-in local loader, the server's name as namespace
 mcp = QuickMCP("selenium-flow", config=settings)
 mcp.add_plugin(PLUGIN_DIR)
 
@@ -78,18 +91,23 @@ kb's own spec.
 
 ## Namespaces (Dr K, 11-20)
 
-- **The server is already the namespace.** A client reads a resource *from a server*
-  (`ReadMcpResourceTool(server=…)`), and behind the gateway the `kb+` prefix plays that part. So the
-  default namespace is the root, `/`, and adds nothing to the URI.
-- **A plugin added with no namespace is the server's own.** Its skills sit at the root, so
-  selenium-flow keeps `skill://selenium-flow/SKILL.md`, where `selenium-flow` is the skill's own name
-  from `skills/selenium-flow/`, and nothing is duplicated.
-- **A caller that serves many plugins chooses namespaces by its own logic.** kb uses a library, or
+- **The namespace defaults to the server's own name** (Dr K's correction, 11-20), the `name` its
+  `QuickMCP` was built with. A plugin added with no namespace is the server's own, and its skills are
+  named folders under it: `skill://<server>/<path under skills/>/<name>/SKILL.md`. For selenium-flow
+  that is `skill://selenium-flow/<skill>/SKILL.md`. So `${CLAUDE_PLUGIN_ROOT}` always has an address,
+  `skill://<namespace>`, unless the plugin is at the explicit root.
+- **A skill's `SKILL.md` stays short and links straight to its references,** which hold the substance.
+  A skill's sections, resources and helpers are its references inside its own folder.
+- **An explicit `namespace=""` is the root:** no segment, `skill://<name>/SKILL.md`, the shape of a
+  server with a single embedded skill. It keeps working, and is not the default.
+- **A caller that serves many plugins chooses namespaces by its own logic.** kb picks a library, or
   perhaps a tag: `add_plugin(…, namespace="grafana")` gives
   `skill://grafana/<path under skills/>/<name>/SKILL.md`, which is kb's shape (MD-55).
 - **Plugins added under one namespace merge,** the way a kb library does. Two skills at one address are
   refused, by the strict rule.
-- **The grammar:** `[gateway prefix+]skill://[<namespace>/]<path under skills/>/<name>/SKILL.md`.
+- **The grammar:** `[gateway prefix+]skill://<namespace>/<path under skills/>/<name>/SKILL.md`, the
+  namespace being the server's name unless the caller names one, and
+  `skill://<path under skills/>/<name>/SKILL.md` for the explicit root.
 
 ## What the core serves, per kind
 

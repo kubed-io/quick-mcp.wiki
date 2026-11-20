@@ -12,11 +12,13 @@ runs. This area covers `kubed/mcp/app.py`: `QuickMCP`, `Serving` and `run()`.
   `@mcp.custom_route`, and reshapes what it lists with `mcp.add_transform`.
 - A server whose config holds its run settings passes nothing to `run()`; a server that keeps them
   apart, as an argparse `Namespace`, passes them to `run(args)`.
+- A server serves its plugin folder, skills, commands and agents, with `mcp.add_plugin(PLUGIN_DIR)`.
 - A server reaches FastMCP for what `QuickMCP` does not cover through `mcp.server`.
 
 ## Neighbours
 
-**APP-1.** Recipes, lifetimes and `Inject[T]` are the [container](container.md)'s. The names
+**APP-1.** Recipes, lifetimes and `Inject[T]` are the [container](container.md)'s. What a plugin
+serves and how is the [plugins](plugins.md) area's. The names
 re-exported from FastMCP are the [facade](facade.md)'s, and the FastMCP pin is the
 [package](package.md)'s (PKG-9). A server's config schema, its loader and its logging configuration
 belong to that server.
@@ -40,6 +42,10 @@ runs after it ends, also when it fails.
 **APP-6.** `QuickMCP` puts one middleware of its own outermost on the server, before any passed as
 an option or added later. It opens the per-call slot transients are kept in (DI-8), so every
 middleware and handler of a request sees the same call.
+
+**APP-12.** `mcp.add_plugin(address, *, namespace=None)` serves a plugin and returns it (PLUG-2,
+PLUG-3), `mcp.add_loader(loader)` registers a loader for its schemes (PLUG-9), and `mcp.plugins` is
+the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s own, not FastMCP's.
 
 ## Running
 

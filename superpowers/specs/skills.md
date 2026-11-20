@@ -23,7 +23,7 @@ call them on its own. This area covers `kubed/mcp/skills.py` and
 **SKL-1.** FastMCP's skills API (`Skill`, `SkillCatalogProvider`, the Skills extension and its
 results) does what it does properly, and this area only adds to it. The names re-exported are the
 [facade](facade.md)'s (FAC-7). Fetching a plugin folder and deciding which of its skills are served
-belong to the plugin layer. `QuickMCP` has no skills method of its own (APP-4).
+belong to the [plugin layer](plugins.md) (PLUG-19, PLUG-20). `QuickMCP` has no skills method of its own (APP-4).
 
 ## The catalogue
 
