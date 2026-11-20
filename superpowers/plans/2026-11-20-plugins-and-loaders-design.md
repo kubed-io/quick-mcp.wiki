@@ -6,11 +6,13 @@
 > [package](../specs/package.md) (PKG-9), with [skills](../specs/skills.md) (SKL-1 to SKL-23) as its
 > skills part.
 > **Overtaken:**
+> - root namespace withdrawn (Dr K, 11-20): there is no root, an empty namespace is refused, and a skill
+>   is always `skill://<namespace>/<path under skills/>/<name>/SKILL.md` (PLUG-15, PLUG-16, PLUG-17);
 > - the default namespace is the server's own name, not the root (Dr K's correction, 11-20): a skill is
->   `skill://<server>/<path under skills/>/<name>/SKILL.md`, and an explicit `namespace=""` is the root
->   (PLUG-15, PLUG-16). The Namespaces section below says so now;
+>   `skill://<server>/<path under skills/>/<name>/SKILL.md`, and an explicit `namespace=""` was the root, since
+>   withdrawn (PLUG-15, PLUG-16). The Namespaces section below says so now;
 > - a prompt's and an agent's name is prefixed `<namespace>_` under a namespace other than the server's
->   own, kb's library prefix; under the server's name and at the root it is unprefixed (PLUG-17);
+>   own, kb's library prefix; under the server's name it is unprefixed (PLUG-17);
 > - a kind the manifest declares replaces its conventional folder, as this design says, for skills too,
 >   where kb's own reader adds a declared `skills` to the conventions (PLUG-13);
 > - commands and agents are read from a folder's direct `*.md` files, and a `commands` object map is
@@ -95,19 +97,18 @@ kb's own spec.
   `QuickMCP` was built with. A plugin added with no namespace is the server's own, and its skills are
   named folders under it: `skill://<server>/<path under skills/>/<name>/SKILL.md`. For selenium-flow
   that is `skill://selenium-flow/<skill>/SKILL.md`. So `${CLAUDE_PLUGIN_ROOT}` always has an address,
-  `skill://<namespace>`, unless the plugin is at the explicit root.
+  `skill://<namespace>`.
 - **A skill's `SKILL.md` stays short and links straight to its references,** which hold the substance.
   A skill's sections, resources and helpers are its references inside its own folder.
-- **An explicit `namespace=""` is the root:** no segment, `skill://<name>/SKILL.md`, the shape of a
-  server with a single embedded skill. It keeps working, and is not the default.
+- **There is no root** (Dr K, 11-20): skills are always a list of named folders under a namespace, and an
+  empty or blank namespace is refused with a `ValueError`.
 - **A caller that serves many plugins chooses namespaces by its own logic.** kb picks a library, or
   perhaps a tag: `add_plugin(…, namespace="grafana")` gives
   `skill://grafana/<path under skills/>/<name>/SKILL.md`, which is kb's shape (MD-55).
 - **Plugins added under one namespace merge,** the way a kb library does. Two skills at one address are
   refused, by the strict rule.
 - **The grammar:** `[gateway prefix+]skill://<namespace>/<path under skills/>/<name>/SKILL.md`, the
-  namespace being the server's name unless the caller names one, and
-  `skill://<path under skills/>/<name>/SKILL.md` for the explicit root.
+  namespace being the server's name unless the caller names one, and never empty.
 
 ## What the core serves, per kind
 
@@ -144,6 +145,7 @@ Later, each after selenium-flow ships it (ruling 9), and each enforced here so e
 | Refresh / `changed()` | only kb refreshes; it comes with kb's switch |
 | `hooks/`, `.mcp.json` in a plugin | neither server serves them |
 | Plugin-level files outside `skills/` (kb's `_files.md`) | kb only; it comes with kb's switch, under a namespace |
+| `remove_plugin` / unload | a caller may want to unload a plugin by its own logic later; no caller yet |
 | Dialects (kb's Copilot and mcpkb prompt formats) | kb's |
 
 ## Done when (this round)

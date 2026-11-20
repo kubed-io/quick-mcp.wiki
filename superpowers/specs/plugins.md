@@ -10,8 +10,8 @@ as MCP prompts, agents through the agents extension. This area covers `kubed/mcp
 
 - A server ships one plugin folder in its wheel and serves it with `mcp.add_plugin(PLUGIN_DIR)`: each
   skill at `skill://<server>/<name>/SKILL.md`, its commands as prompts, its agents on `agents/list`.
-- A server that serves one embedded skill and nothing beside it adds its plugin at the root,
-  `namespace=""`, and the skill is `skill://<name>/SKILL.md`.
+- A server that serves one embedded skill adds its plugin with no namespace, and the skill is
+  `skill://<server>/<name>/SKILL.md`: there is no root.
 - A server that serves many plugins registers a loader for its own scheme, a git or WebDAV one, and
   adds each plugin under a namespace it chooses, `add_plugin(address, namespace="grafana")`.
 - Two plugins added under one namespace serve as one; a second skill at an address already served is
@@ -51,7 +51,7 @@ were added.
 | `root` | the folder the loader materialised |
 | `components` | a `Components`: the paths each kind is read from, `skills`, `commands` and `agents`, root-relative with `.` for the root, and the `notes` (PLUG-14) |
 | `address` | the address as given, a path as its string |
-| `namespace` | the namespace as served, `""` for the root (PLUG-15) |
+| `namespace` | the namespace as served, the server's name unless the caller named one (PLUG-15) |
 | `skills` | the `skill://` URI of the `SKILL.md` of each skill served |
 | `prompts`, `agents` | the names served |
 
@@ -109,26 +109,26 @@ note is logged once, as a warning `plugin <name>: <note>`, when the plugin is ad
 
 **PLUG-15.** A namespace of None is the server's own name, the `name` its `QuickMCP` was built with:
 a plugin added with none is the server's own, and its skills are named folders under
-`skill://<server>`. A namespace of `""` is the root, which adds no segment. Any other namespace is
+`skill://<server>`. There is no root: a skill is always a named folder under a namespace, and an
+empty or blank namespace (`""`, `" "`, `/`) is refused with a `ValueError`. Any other namespace is
 the caller's choice, such as a library, and loses its leading and trailing `/`. Each `/` segment of a
 namespace must be a usable name, which is not `.` or `..`. A usable name is one non-empty token with
 no whitespace, no control or other invisible character, no `/` and no `@`. A namespace that breaks
 this, the server's name included when it is the default, is refused with a `ValueError`, before
 anything is read.
 
-**PLUG-16.** A skill is served at `skill://[<namespace>/]<path>/SKILL.md`, where `<path>` is the
+**PLUG-16.** A skill is served at `skill://<namespace>/<path>/SKILL.md`, where `<path>` is the
 folders from the skills folder it was found in down to its own, the skill's folder last (PLUG-19). So
 on a server named `selenium-flow`, `skills/lint/` is `skill://selenium-flow/lint/SKILL.md` by default,
-`skill://kit/lint/SKILL.md` under `kit` and `skill://lint/SKILL.md` at the root, and
+`skill://kit/lint/SKILL.md` under `kit`, and
 `skills/tools/lint/` is `skill://selenium-flow/tools/lint/SKILL.md`. A declared skills folder that is
 a skill itself is its own name. A skill's sections, resources and helpers are files in its own
 folder, read through its `SKILL.md`.
 
-**PLUG-17.** A prompt's and an agent's name is its own under the server's name and at the root: a
-host already reads both from one server. Under any other namespace it is prefixed with the
-namespace, its `/` written `_`, and a `_`: `greet` under `kit` is `kit_greet`. So a plugin under the
-server's name and one at the root share prompt and agent names, and a name both serve clashes
-(PLUG-18).
+**PLUG-17.** A prompt's and an agent's name is its own under the server's name: a
+host already reads both from one server. Under any other explicit namespace it is prefixed with the
+namespace, its `/` written `_`, and a `_`: `greet` under `kit` is `kit_greet`. Two plugins under the
+server's name share prompt and agent names, and a name both serve clashes (PLUG-18).
 
 **PLUG-18.** Plugins added under one namespace merge: their skills, prompts and agents are served side
 by side. A skill URI, a prompt name or an agent name that an earlier plugin serves refuses the new
