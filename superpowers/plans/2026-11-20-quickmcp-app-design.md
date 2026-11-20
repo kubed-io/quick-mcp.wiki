@@ -1,11 +1,16 @@
 # QuickMCP, the container and the facade: design
 
-> **History.** Approved by Dr K, and built on main except `kubed.mcp.skills`, which waits on
-> selenium-flow#193. What it asked for now lives in the living spec: [app](../specs/app.md)
+> **History.** Approved by Dr K, and built on main, `kubed.mcp.skills` lifted from
+> selenium-flow#194 last. What it asked for now lives in the living spec: [app](../specs/app.md)
 > (APP-2 to APP-10), [container](../specs/container.md) (DI-2 to DI-16),
-> [facade](../specs/facade.md) (FAC-2 to FAC-9, with FAC-7 for `kubed.mcp.skills` still
-> *(proposed)*) and [package](../specs/package.md) (PKG-9, PKG-21).
+> [facade](../specs/facade.md) (FAC-2 to FAC-9), [skills](../specs/skills.md) (SKL-1 to SKL-23)
+> and [package](../specs/package.md) (PKG-9, PKG-21).
 > **Overtaken:**
+> - `kubed.mcp.skills` is not "the supported skills API with sf's overrides" for a server to call:
+>   it is the serving rules a plugin layer applies, and re-exports only `Skill` (FAC-7, SKL-1).
+>   A server will register a plugin, not skills; until that layer lands, `serve()` composes them
+>   (SKL-4). The provider serves any catalogue, nested paths included, and derives its folders
+>   per request (SKL-2, SKL-3);
 > - a factory is wired by its annotations, so the `lambda settings: Grid(...)` example cannot be;
 >   a factory names its types, `def grid(settings: Settings) -> Grid` (DI-3);
 > - `run()` also takes the HTTP transport's own options, `path`, `middleware` and

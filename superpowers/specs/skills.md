@@ -1,0 +1,153 @@
+# Skills
+
+The rules every served skill follows: how a catalogue of skills becomes resources, what is listed
+and what is only read, the folders as directory resources with their index files, and the Skills
+extension. The plugin layer applies them to the skills of every plugin it serves; a server does not
+call them on its own. This area covers `kubed/mcp/skills.py` and
+`kubed.mcp.protocol.AdvertiseLegacyExtensions`.
+
+## Use cases
+
+- An agent connects to a bare server, reads `skill://<name>/SKILL.md`, and follows its `skill://`
+  links to the rest of the skill, with nothing installed on the client.
+- A host that implements the Skills extension lists the server's skills, fetches one and verifies
+  every file against its digest.
+- A host that reads directory resources lists a skill's root and descends into `references`; a
+  model behind a proxy that refuses unknown methods reads `<folder>/_index.md` instead.
+- A plugin's skill that FastMCP refuses is not served, and an error names the folder and the reason.
+- A catalogue that depends on the request (a scope, a mode) is built per request, and its folders
+  and indexes follow it.
+
+## Neighbours
+
+**SKL-1.** FastMCP's skills API (`Skill`, `SkillCatalogProvider`, the Skills extension and its
+results) does what it does properly, and this area only adds to it. The names re-exported are the
+[facade](facade.md)'s (FAC-7). Fetching a plugin folder and deciding which of its skills are served
+belong to the plugin layer. `QuickMCP` has no skills method of its own (APP-4).
+
+## The catalogue
+
+**SKL-2.** A catalogue maps a path to a `Skill`. The path's last segment is the skill's name, and
+the segments before it are the URI's: `demo` serves `skill://demo/SKILL.md`, and
+`lib/folder/demo` serves `skill://lib/folder/demo/SKILL.md`. Skills keyed by name alone are a
+catalogue of one-segment paths. FastMCP refuses a path that does not end in its skill's name, or
+that nests one skill inside another.
+
+**SKL-3.** `EntryOnlySkillProvider` is a `SkillCatalogProvider` subclass serving one catalogue,
+given to it or returned per request by an override of `load_skills()`, which FastMCP calls once per
+MCP request. Everything SKL-6 to SKL-19 say of a skill's files, folders, titles and reserved names
+is derived from the catalogue served for the request, never fixed when the provider is built.
+
+**SKL-4.** `serve(server, skills)` adds one `EntryOnlySkillProvider`, `skills` itself when it is
+one. The provider brings the extension (SKL-20), which FastMCP registers once however many providers
+bring it. The first call on a server also adds `AdvertiseLegacyExtensions` for the extension
+(SKL-22) and `NameTheIndex` (SKL-18); a later call adds neither again.
+
+## Loading
+
+**SKL-5.** `load_skill(path)` reads a skill folder with FastMCP's `Skill.from_directory`, and is
+strict: a folder FastMCP refuses (its frontmatter, a name that is not the folder's, a symlink or
+special file, more than 512 files or 16 MiB) returns None, with one error naming the folder and the
+reason. A folder with no `SKILL.md` is no skill: None, with a warning. A loaded skill comes back
+without its reserved files (SKL-6).
+
+## Reserved names
+
+**SKL-6.** A file named `_index.json` or `_index.md`, in any folder, and a `_manifest` at a skill's
+root, are never served: their URIs read as a folder's index (SKL-15) and as the manifest (SKL-9).
+`without_reserved(skill)` returns the skill without them, with a warning naming each, and the same
+skill when there are none. A folder with such a name is named in a warning too; its files stay in
+the skill. A `_manifest` below the root is an ordinary file or folder.
+
+**SKL-7.** A catalogue given to `EntryOnlySkillProvider` goes through `without_reserved`. One that
+`load_skills()` returns is served without its reserved files, silently, so the warnings come once,
+when a skill is built, and never per request.
+
+## Listing and reading
+
+**SKL-8.** `resources/list` shows one row per skill, its `SKILL.md`, with the skill's description.
+No other file, no folder, no index and no manifest is listed, as a resource or as a template.
+
+**SKL-9.** Every file of a skill reads by its exact URI, `skill://<path>/<file>`, as FastMCP serves
+it: the bytes in the skill, as UTF-8 text for a `text/*` media type and as a blob otherwise, a `.md`
+file as `text/markdown` with its frontmatter kept. `skill://<path>/_manifest` is FastMCP's file
+listing, every file with its size and SHA-256. FastMCP's `Client.read_skill` reads and verifies a
+whole skill through it, with or without the Skills extension.
+
+**SKL-10.** A file's description is the skill's description for `SKILL.md`; the first `# ` heading
+outside a code fence for a Markdown file; and `File from <name> skill` for any other file, a
+Markdown file with no heading or that is not UTF-8 included. A read by URI and a folder listing give
+the same description.
+
+## Folders
+
+**SKL-11.** Every folder a skill's files sit in, the root included, is a directory resource: its
+URI is the skill's root, `skill://<path>`, or `skill://<path>/<folder>`, with no trailing slash;
+its `mimeType` is `inode/directory`; its `name` is `<path>/<folder>`; its description is
+`A folder of the <name> skill`. A directory with no file under it is no folder, and neither is a
+folder with an index's name, any folder under one, or a `_manifest` folder at the root. The
+segments of a nested catalogue path above a skill, such as `skill://lib`, are no folder.
+
+**SKL-12.** A folder's children are its direct files, each the `Resource` row `resources/list`
+would show for it (`SKILL.md`'s is its listed row), and its direct subfolders as directory
+resources, sorted by URI. The manifest and the indexes are never children.
+
+**SKL-13.** `Folders` is the contract a provider meets to have folders: an async
+`children(uri) -> list[dict] | None`, the children of the folder at `uri` as wire `Resource`
+dicts, or None when the provider has no folder there. `EntryOnlySkillProvider` meets it. The
+extension (SKL-21) and `NameTheIndex` (SKL-18) ask every provider in `server.providers` that has
+one, per request, and take the first answer that is not None.
+
+**SKL-14.** `resources/directory/read` takes a required, non-empty `uri` and an optional `cursor`,
+and returns `{"resources": [...]}`, a page of at most 100 children, with `nextCursor` while more
+remain. It matches `uri` exactly as sent. A `uri` that names no folder, a file's or one with a
+trailing slash included, fails with `-32602` and `Directory not found`. A `cursor` is the decimal
+offset of a child, from 1 to one less than the number of children; any other fails with `-32602`
+and `Invalid directory cursor`.
+
+**SKL-15.** Beside each folder are two files, read with plain `resources/read`, so they pass a
+proxy that refuses methods it does not know:
+
+| File | Media type | Body |
+|---|---|---|
+| `<folder>/_index.json` | `application/json` | the `resources` array `resources/directory/read` returns, every page joined |
+| `<folder>/_index.md` | `text/markdown` | one `<uri>: <description>` line per child, in the same order, a description's newlines collapsed |
+
+**SKL-16.** A read of an index normalises its URI as every `resources/read` does, so
+`skill://demo/x/../references/_index.md` is the `references` index, while
+`resources/directory/read` refuses `skill://demo/x/../references` (SKL-14).
+
+**SKL-17.** `_manifest` and the indexes answer different questions: the manifest is every file of
+one skill, recursive, with sizes and digests, for fetching and verifying a whole skill; an index is
+one folder's direct children, for browsing.
+
+**SKL-18.** A folder serves no content. `resources/read` of a folder URI fails as a missing URI
+does, `-32602` with `data` `{"uri": <uri>}`, and `NameTheIndex` makes the message name the index:
+`Resource not found: '<uri>'. <uri> is a folder: read <uri>/_index.md to list it.` On the server,
+`read_resource` raises `FolderNotFound`, whose `miss` is what a tool that reads resources for a
+client says: `no resource at '<uri>'. ` and the same hint.
+
+**SKL-19.** One request loads a catalogue once, whatever it reads: a folder listing, an index, a
+file, a folder miss or `skills/list`.
+
+## The Skills extension
+
+**SKL-20.** `SkillsExtension` is FastMCP's Skills extension (`io.modelcontextprotocol/skills`) with
+only what it lacks. It declares `{"directoryRead": true}`, binds FastMCP's own `skills/list` and
+`skills/get` handlers for every protocol version, and adds `resources/directory/read`. Its
+`clone()` is the same class, so a server that mounts one serving skills registers this extension,
+not FastMCP's. Each addition goes when FastMCP ships it.
+
+**SKL-21.** `resources/directory/read` answers from the server's providers (SKL-13), inside a
+FastMCP `Context`, so a catalogue loaded per request is loaded once for it.
+
+**SKL-22.** `AdvertiseLegacyExtensions(declared)` is a middleware that adds each extension in
+`declared` to a legacy `initialize` reply's `capabilities.extensions`, beside any already there.
+FastMCP declares extensions only in `server/discover`, though it answers their methods in both eras.
+
+**SKL-23.** The entries, their results and their caching are FastMCP's: an entry names every file
+of a skill, `SKILL.md` included, with its `sha256:` digest and size, and is offered only while
+every file it names reads, for this caller, as the file it lists. `skills/list` returns
+`{"resultType": "complete", "ttlMs": 0, "cacheScope": "private", "skills": [...]}`, sorted by URI,
+and pages as FastMCP pages every list. `skills/get` returns the same envelope with `skill`, and any
+URI but an entry's `SKILL.md` fails with `-32602` and `Unknown skill URI: <uri>`.

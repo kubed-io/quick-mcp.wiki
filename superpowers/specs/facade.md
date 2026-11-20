@@ -2,7 +2,8 @@
 
 The FastMCP and MCP SDK names a server imports, re-exported from `kubed.mcp` so a server imports
 neither directly, and the one reader of a request's query and headers. This area covers
-`kubed/mcp/__init__.py`, `protocol.py`, `auth.py` and `request.py`.
+`kubed/mcp/__init__.py`, `protocol.py`, `auth.py` and `request.py`, and the names
+`kubed.mcp.skills` re-exports.
 
 ## Use cases
 
@@ -23,14 +24,15 @@ server.
 
 ## The modules
 
-**FAC-2.** Four modules, each with an explicit `__all__`:
+**FAC-2.** Five modules, each with an explicit `__all__`:
 
 | Module | `__all__` |
 |---|---|
 | `kubed.mcp` | `QuickMCP`, `Serving`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
-| `kubed.mcp.protocol` | `ServerExtension`, `MethodBinding`, `Provider`, `Tool`, `PromptsAsTools`, `VersionSpec`, `MCPError`, `PARSE_ERROR`, `INVALID_REQUEST`, `METHOD_NOT_FOUND`, `INVALID_PARAMS`, `INTERNAL_ERROR`, `RequestParams`, `PaginatedRequestParams`, `client_supports_extension`, `MODERN_PROTOCOL_VERSIONS`, `AppConfig`, `ResourceCSP`, `UI_EXTENSION_ID`, `ToolAnnotations`, `PromptReference`, `ResourceTemplateReference`, `InputRequiredPromptResult`, `TaskConfig`, `TasksExtension`, `types` |
+| `kubed.mcp.protocol` | `AdvertiseLegacyExtensions` ([skills](skills.md), SKL-22), `ServerExtension`, `MethodBinding`, `Provider`, `Tool`, `PromptsAsTools`, `VersionSpec`, `MCPError`, `PARSE_ERROR`, `INVALID_REQUEST`, `METHOD_NOT_FOUND`, `INVALID_PARAMS`, `INTERNAL_ERROR`, `RequestParams`, `PaginatedRequestParams`, `client_supports_extension`, `MODERN_PROTOCOL_VERSIONS`, `AppConfig`, `ResourceCSP`, `UI_EXTENSION_ID`, `ToolAnnotations`, `PromptReference`, `ResourceTemplateReference`, `InputRequiredPromptResult`, `TaskConfig`, `TasksExtension`, `types` |
 | `kubed.mcp.auth` | `AuthProvider`, `TokenVerifier`, `JWTVerifier`, `MultiAuth`, `AccessToken`, `get_access_token` |
 | `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
+| `kubed.mcp.skills` | `Skill`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
 
 **FAC-3.** A re-export is the same object as FastMCP's or the SDK's, so `isinstance` and pydantic
 keep working. Its repr and a traceback still name the module it came from.
@@ -45,8 +47,10 @@ with `DeprecationWarning` as an error, and checks each re-export is the original
 extra. Without it, importing `TasksExtension` raises an `ImportError` naming the extra, and the
 rest of `kubed.mcp.protocol` imports as usual.
 
-**FAC-7.** `kubed.mcp.skills`: the supported FastMCP skills API, with the overrides selenium-flow
-serves its skill with. *(proposed)*
+**FAC-7.** `kubed.mcp.skills` re-exports one FastMCP name, `Skill`, the snapshot a catalogue holds;
+its other names are this package's own building blocks for the plugin layer
+([skills](skills.md)). No other `fastmcp.skills` name is re-exported: FastMCP's providers and
+results stay behind them.
 
 ## Reading a request
 
