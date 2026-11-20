@@ -52,6 +52,10 @@ config when `serving` is None. With neither, it refuses with a `TypeError` befor
 propagate, so FastMCP's records reach whatever handlers the server configured. It sets no level.
 
 **APP-10.** On `stdio`, `run()` serves with `transport="stdio"` and `show_banner=False`, and
-nothing else. On any other transport it serves with that transport, `host`, `port`, `log_level`
-and `show_banner=False`, plus `http_options` unchanged (`path`, `middleware`, `uvicorn_config`).
+nothing else. On any other transport it serves with that transport, `host`, `port` and
+`show_banner=False`, plus `http_options` unchanged (`path`, `middleware`, `uvicorn_config`).
 No banner is ever printed, so FastMCP never asks PyPI for a newer release at start.
+
+**APP-11.** `run()` never passes `log_level` to FastMCP. Given one, FastMCP's run puts its own
+handlers back on the `fastmcp` logger and stops it propagating, undoing APP-9 for the life of the
+process. The level is the server's logging's to set.
