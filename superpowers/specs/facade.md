@@ -62,3 +62,7 @@ lowercased; query parameter names keep their case. Off HTTP, as on stdio, it ret
 when the task was submitted, every header included. `request_values()` returns those with no query
 parameters, after passing them through `snapshot` when the caller gives one, so a server can
 rewrite what a worker must not trust.
+
+**FAC-10.** `request_values(request)` reads a given Starlette `Request`, such as a custom route's,
+by the rules of FAC-8: lists, lowercased header names. It needs no live MCP request. `snapshot`
+does not apply to a given request, which has its own headers; it is for FAC-9's worker alone.

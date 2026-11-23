@@ -43,6 +43,15 @@ runs after it ends, also when it fails.
 an option or added later. It opens the per-call slot transients are kept in (DI-8), so every
 middleware and handler of a request sees the same call.
 
+**APP-13.** `mcp.websocket_route(path, endpoint, *, name=None)` serves a Starlette WebSocket endpoint
+at `path` on the HTTP app, beside the custom routes. `path` is used as given, as `custom_route`'s
+is, so a prefix is the caller's to put in it. It is the one place `QuickMCP` touches FastMCP's
+private route list, which has no public way to add a WebSocket route. Nothing is served on stdio.
+
+**APP-14.** `await mcp.get_tool(name)` is FastMCP's own, passed through: the tool as registered, with
+its full schema and none of what a caller is shown, or None. It is never built from `list_tools`,
+which is shaped per caller. An injected parameter is not in its schema (DI-14).
+
 **APP-12.** `mcp.add_plugin(address, *, namespace=None)` serves a plugin and returns it (PLUG-2,
 PLUG-3), `mcp.add_loader(loader)` registers a loader for its schemes (PLUG-9), and `mcp.plugins` is
 the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s own, not FastMCP's.
