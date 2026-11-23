@@ -2,7 +2,7 @@
 
 > **History.** Approved by Dr K on 2026-11-20 as quick-mcp's public entry point for material: a server
 > registers a plugin, and the core serves it. Built on main: what it asked for now lives in the living
-> spec, [plugins](../specs/plugins.md) (PLUG-1 to PLUG-35), [app](../specs/app.md) (APP-12) and
+> spec, [plugins](../specs/plugins.md) (PLUG-1 to PLUG-40), [app](../specs/app.md) (APP-12) and
 > [package](../specs/package.md) (PKG-9), with [skills](../specs/skills.md) (SKL-1 to SKL-23) as its
 > skills part.
 > **Overtaken:**
@@ -19,6 +19,11 @@
 >   noted and not served: both stay with kb's switch (PLUG-13, PLUG-21, PLUG-28);
 > - the agents extension is declared once a server has a plugin, whatever it holds (PLUG-27);
 >   selenium-flow's "agents only with the skill" is its own `mcp.skill` switch, not a core rule.
+> **Built (11-23, for 0.1.1):** Layout and names, as approved by Dr K: commands and agents at any
+> depth with `_`-joined names, skills one level only, usable names, the manifest's `skills` adding to
+> the scan and the default-folder note (PLUG-13, PLUG-16, PLUG-19, PLUG-21, PLUG-22, PLUG-28,
+> PLUG-29, PLUG-37 to PLUG-40). It overtakes the two bullets above that kept a declared `skills`
+> replacing its folder and read commands and agents flat.
 
 ## Why
 
@@ -91,7 +96,7 @@ A `Plugin` is read from its folder by the core, never by a loader:
 The manifest reader is lifted from kb's `plugins/manifest.py`, which already does all of this, under
 kb's own spec.
 
-## Layout and names (Dr K, 11-20; *proposed*: the code reads agents and commands flat today)
+## Layout and names (Dr K, 11-20; built 11-23)
 
 The standard answers this, not us. There are three sources, in this order:
 1. **The Claude Code plugin docs:** code.claude.com plugins, the manifest-reference and components pages.

@@ -18,6 +18,8 @@ as MCP prompts, agents through the agents extension. This area covers `kubed/mcp
   refused, naming the plugin that holds it.
 - A published manifest names a component path outside its plugin; the path is dropped with a
   warning, and the rest of the plugin serves.
+- A plugin groups its commands and agents in folders, as Claude Code reads them: `commands/db/migrate.md`
+  is Claude Code's `/<plugin>:db:migrate` and the MCP prompt `db_migrate`.
 - A person picks a command in a host's prompt picker, fills in its arguments and sends it.
 - A host that implements the agents extension lists a server's agents and runs one as a subagent.
 
@@ -95,19 +97,30 @@ segment is dropped, noted `<field> path '<path>' leaves the plugin root`, and th
 are kept. A path that does not start with `./` is kept and noted
 `<field> path '<path>' does not start with ./`. A path given twice is read once.
 
-**PLUG-13.** A kind the manifest declares is read from the paths it declares and nothing else; a kind it
-does not declare is read from its conventional folder, `skills/`, `commands/` or `agents/`, when that is
-a folder inside the root. `skills` paths are folders; `commands` paths are folders or `.md` files;
-`agents` paths are `.md` files, and any other is dropped, noted `agents entry '<path>' is not a .md
-file`. A `commands` object map is noted `commands object map is not served` and serves no command.
+**PLUG-13.** Each kind's conventional folder, `skills/`, `commands/` or `agents/`, is read when it is a
+folder inside the root, as Claude Code does:
+- a manifest's `skills` **adds** to the conventional `skills/`, which is read first;
+- a manifest's `commands` or `agents` **replaces** the conventional folder: only its paths are read
+  (PLUG-38).
+
+`skills` paths are folders; `commands` paths are folders or `.md` files; `agents` paths are `.md` files
+only, never a folder, and any other is dropped, noted `agents entry '<path>' is not a .md file`. A
+`commands` object map is noted `commands object map is not served` and serves no command.
 
 **PLUG-14.** A note says what the manifest or the folder got wrong without failing the plugin. Each
 note is logged once, as a warning `plugin <name>: <note>`, when the plugin is added, and kept in
 `Plugin.components.notes`.
 
+**PLUG-38.** When a manifest's `commands` or `agents` leaves that kind's conventional folder unread, the
+plugin notes `Default <folder>/ folder is ignored because the manifest sets "<key>"`, Claude Code's own
+wording. A declared path that is the folder, a path inside it, or the root reads it, and earns no note:
+`"agents": ["./agents/reviewer.md"]` and `"commands": "./commands/"` are quiet. A `commands` object map
+serves nothing (PLUG-13), so it is noted too.
+
 **PLUG-36.** A commands or agents folder that cannot be listed, a `PermissionError` on NFS for one, is
-a note, `<kind> entry '<path>' cannot be listed: <error>`, logged once as PLUG-14's warning, and that
-entry serves nothing. The rest of the plugin is served, the other kinds and the other entries of that
+a note, `<kind> entry '<path>' cannot be listed: <error>`, `<path>` that folder's from the plugin root,
+logged once as PLUG-14's warning, and nothing in it is served; a subfolder that cannot be listed is
+noted the same way, and the rest of its entry serves. The rest of the plugin is served, the other kinds and the other entries of that
 kind included: no folder that cannot be listed stops the plugin, or the server, from loading.
 
 ## Namespaces
@@ -118,19 +131,19 @@ a plugin added with none is the server's own, and its skills are named folders u
 empty or blank namespace (`""`, `" "`, `/`) is refused with a `ValueError`. Any other namespace is
 the caller's choice, such as a library, and loses its leading and trailing `/`. Each `/` segment of a
 namespace must be a usable name, which is not `.` or `..`. A usable name is one non-empty token with
-no whitespace, no control or other invisible character, no `/` and no `@`. A namespace that breaks
+no whitespace, no control or other invisible character, no `/`, no `@` and no `:`, Claude Code's
+segment separator (kb PLG-21, AGT-6). A namespace that breaks
 this, the server's name included when it is the default, is refused with a `ValueError`, before
 anything is read.
 
-**PLUG-16.** A skill is served at `skill://<namespace>/<path>/SKILL.md`, where `<path>` is the
-folders from the skills folder it was found in down to its own, the skill's folder last (PLUG-19). So
-on a server named `selenium-flow`, `skills/lint/` is `skill://selenium-flow/lint/SKILL.md` by default,
-`skill://kit/lint/SKILL.md` under `kit`, and
-`skills/tools/lint/` is `skill://selenium-flow/tools/lint/SKILL.md`. A declared skills folder that is
-a skill itself is its own name. A skill's sections, resources and helpers are files in its own
+**PLUG-16.** A skill is served at `skill://<namespace>/<name>/SKILL.md`, `<name>` being its folder's
+name, one level below the skills folder it was found in (PLUG-19). So on a server named
+`selenium-flow`, `skills/lint/` is `skill://selenium-flow/lint/SKILL.md` by default and
+`skill://kit/lint/SKILL.md` under `kit`. A declared skills folder that is a skill itself is its own
+name. A skill's sections, resources and helpers are files in its own
 folder, read through its `SKILL.md`.
 
-**PLUG-17.** A prompt's and an agent's name is its own under the server's name: a
+**PLUG-17.** A prompt's and an agent's name is its own (PLUG-37) under the server's name: a
 host already reads both from one server. Under any other explicit namespace it is prefixed with the
 namespace, its `/` written `_`, and a `_`: `greet` under `kit` is `kit_greet`. Two plugins under the
 server's name share prompt and agent names, and a name both serve clashes (PLUG-18).
@@ -138,32 +151,61 @@ server's name share prompt and agent names, and a name both serve clashes (PLUG-
 **PLUG-18.** Plugins added under one namespace merge: their skills, prompts and agents are served side
 by side. A skill URI, a prompt name or an agent name that an earlier plugin serves refuses the new
 plugin (PLUG-3), with the reason `<what> is already served by plugin <name>`. Within one plugin the
-first is served and a later one with the same URI or name is skipped, with a warning. For a prompt or
+first in path order is served and a later one with the same URI or name is skipped, with a warning: so
+`agents/review/security.md` (`review_security`) wins over `agents/review_security.md`. For a prompt or
 an agent the warning names both files: `agent <name> is already served by <first path>; <second path>
 is skipped`, and likewise `prompt <name> ...`.
 
 ## Skills
 
-**PLUG-19.** A plugin's skills are, in each of its skills folders, every folder holding a `SKILL.md`,
-in path order. A skill owns everything under its folder, so no folder below one is searched, and a dot
-folder is never searched. A declared skills path that is not a folder inside the root is noted
-`skills entry '<path>' is not a folder in the plugin`.
+**PLUG-19.** A plugin's skills are, in each of its skills folders, every folder directly in it holding a
+`SKILL.md`, in name order: one level only, as Claude Code loads them. A skill owns everything under its
+folder, so no folder below one is searched, and a dot folder is never searched. A declared skills path
+that is not a folder inside the root is noted `skills entry '<path>' is not a folder in the plugin`.
+
+**PLUG-40.** A `SKILL.md` deeper in a skills folder, `skills/group/nested/SKILL.md`, is not served,
+and noted `<path> is not served: a skill is one folder below its skills folder`, its path from the
+plugin root. One that another skills folder serves, a declared `.` reading `skills/x/` say, is not
+noted.
 
 **PLUG-20.** Each skill is loaded strictly with `load_skill` (SKL-5): one FastMCP refuses is not
 served, with an error naming its folder and the reason, and the rest of the plugin is served. The
 skills a plugin serves are one catalogue, keyed by their paths (PLUG-16), served with `serve()`
 (SKL-4). A plugin that serves no skill adds no provider, so on its own it brings no Skills extension.
 
+## Layout and names
+
+**PLUG-37.** A plugin is laid out and named as Claude Code reads it with `--plugin-dir` (material
+delivery F63), and an MCP name is Claude Code's local name with its `:` segment separator written `_`,
+kb's translation (kb PLG-25, PRM-41 to PRM-44, AGT-5 to AGT-8). The plugin segment of the local name
+is the namespace: no prefix under the server's own, `<namespace>_` under another (PLUG-17).
+
+| Kind | In the plugin | Claude Code, locally | MCP name | MCP address |
+|---|---|---|---|---|
+| skill | `skills/<name>/SKILL.md`, one level only | `<plugin>:<name>` | the skill's `name` | `skill://<namespace>/<name>/SKILL.md` |
+| command | `commands/<a>/…/<stem>.md`, any depth | `/<plugin>:<a>:…:<stem>` | `<a>_…_<stem>` | a prompt |
+| agent | `agents/<a>/…/<file>.md`, any depth | `<plugin>:<a>:…:<name>` | `<a>_…_<name>`, `<name>` the frontmatter's, else the stem | `agents/list`, `agents/get` |
+
+So `commands/db/migrate.md` is the prompt `db_migrate`, `kb_db_migrate` under `kb`, and
+`agents/review/security.md` named `security` is the agent `review_security`.
+
+**PLUG-39.** Every segment of a command's or an agent's name, and the name they join into, must be a
+usable name (PLUG-15). A file whose name is not, `agents/x@y/r.md`, is skipped with a warning naming the
+file and `agent name '<name>' is not a usable name`, or `prompt name '<name>' …` for a command, and never
+claims the name: a later file with a usable one is served under it.
+
 ## Commands as prompts
 
-**PLUG-21.** A plugin's command files are the `*.md` files directly in each of its commands folders,
-in name order, and each `.md` file its manifest lists. Subfolders are not read. A listed file that is
-not a regular file inside the root is noted `commands entry '<path>' is not in the plugin`, and a
-listed folder that is not a folder inside it `commands entry '<path>' is not a folder in the plugin`.
-A file in a folder that resolves outside the root is not read.
+**PLUG-21.** A plugin's command files are the `*.md` files at any depth in each of its commands
+folders, in path order, and each `.md` file its manifest lists. A dot folder or dot file below the
+folder is not read. A listed file that is not a regular file inside the root is noted
+`commands entry '<path>' is not in the plugin`, and a listed folder that is not a folder inside it
+`commands entry '<path>' is not a folder in the plugin`. A file that resolves outside the root is not
+read.
 
-**PLUG-22.** A command is served as an MCP prompt named by its file name without `.md` (PLUG-17). A
-file whose name is not a usable name is skipped, with a warning.
+**PLUG-22.** A command is served as an MCP prompt named as PLUG-37 says: the folders between its
+commands folder and the file, then its file name without `.md`, joined with `_`. A listed file is its
+stem alone. Commands take no `name` frontmatter.
 
 **PLUG-23.** A command file is YAML frontmatter and a body. The header opens only on a first line that
 is exactly `---`, trailing whitespace allowed, and ends at the next such line, so a `---` inside a
@@ -194,14 +236,19 @@ required argument not given fails with `Missing required arguments: <names>`.
 it to a legacy `initialize`. The methods answer any caller. A server with no plugin binds neither:
 they fail with `Method not found`. No `notifications/agents/list_changed` is sent.
 
-**PLUG-28.** A plugin's agent files are the `*.md` files directly in its `agents/` folder, in name
-order, or the `.md` files its manifest lists, noted as commands' are (PLUG-21). An agent is never a
-resource, a prompt or a tool: the server serves definitions, and the host runs them.
+**PLUG-28.** A plugin's agent files are the `*.md` files at any depth in its `agents/` folder, in path
+order, read as commands' are (PLUG-21), or else the `.md` files its manifest lists (PLUG-13). An agent's
+name is the folders between `agents/` and the file, then its frontmatter `name`, else its file stem,
+joined with `_` (PLUG-37); a listed file takes no folder segment. The `name` replaces only the file's
+segment. There is no folder form: `agents/explorer/AGENT.md` named `explorer` is the agent
+`explorer_explorer`, and with no `name` it is `explorer_AGENT`. An agent is never a resource, a prompt
+or a tool: the server serves definitions, and the host runs them.
 
 **PLUG-29.** An agent file is skipped, with a warning `agent file <path> is skipped: <reason>`, when it
 cannot be read as UTF-8; it has no frontmatter, one whose YAML does not parse, or one that is not a
-non-empty mapping; its frontmatter does not survive a trip through JSON; its `name` is not a usable
-name (PLUG-15); or it has no non-empty string `description`.
+non-empty mapping; its frontmatter does not survive a trip through JSON; its `name` is set but not a
+non-empty string; the name it builds is not usable (PLUG-39); or it has no non-empty string
+`description`. The plugin's other agents are unaffected.
 
 **PLUG-30.** `agents/list` returns `{"resultType": "complete", "ttlMs": 0, "cacheScope": "private",
 "agents": [...]}`, a card for every agent of every plugin, in name order: `name` (PLUG-17);
