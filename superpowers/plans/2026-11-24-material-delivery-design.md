@@ -3,9 +3,8 @@
 > **History.** Written 2026-11-24, for Dr K. It refines a cross-repo design (selenium-flow, mcp-kb,
 > the hook plugins) into kubed-mcp's own requirements. Those are *(proposed)* in the living spec:
 > [plugins](../specs/plugins.md) (PLUG-50 to PLUG-72), [delivery](../specs/delivery.md) (DLV-1 to
-> DLV-14) and [bundles](../specs/bundles.md) (BND-1 to BND-12). PLUG-41 to PLUG-49 hold the first
-> step (one provider set, `manifest=`, `skipped`), which is built separately. Nothing else here is
-> built yet.
+> DLV-14) and [bundles](../specs/bundles.md) (BND-1 to BND-12). The first step is built (quick-mcp#17):
+> PLUG-41 to PLUG-44, one provider set, `manifest=` and `skipped`. Nothing else here is built yet.
 
 ## Why
 
@@ -100,7 +99,7 @@ two things:
 
 | # | Step | Requirements | Parity |
 |---|---|---|---|
-| 1 | One provider set, `manifest=`, `Plugin.skipped` | PLUG-41 to PLUG-49 | none |
+| 1 | One provider set, `manifest=`, `Plugin.skipped` (built) | PLUG-41 to PLUG-44 | none |
 | 2 | Plugin sets served whole, per-request views, rewriters, a replaceable `file` loader; release 0.2.0 | PLUG-50 to PLUG-61 | none |
 | 3 | Prompt and agent names: `command_reader`, the first-segment prefix, an agent clash renamed `name@plugin` | PLUG-62 to PLUG-65 | none for selenium-flow |
 | 4 | Prompts and agents as unlisted resources, their folders and indexes | PLUG-66 to PLUG-72 | additions only |
