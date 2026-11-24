@@ -32,13 +32,14 @@ adds under which namespace, belong to that server.
 
 ## The API
 
-**PLUG-2.** `mcp.add_plugin(address, *, namespace=None)` takes a string or a path, picks the loader
-by the address's scheme (PLUG-7), reads the folder it materialises (PLUG-10 to PLUG-14), serves every
-kind the plugin ships, and returns the registered `Plugin`.
+**PLUG-2.** `mcp.add_plugin(address, *, namespace=None, manifest=None)` takes a string or a path,
+picks the loader by the address's scheme (PLUG-7), reads the folder it materialises (PLUG-10 to
+PLUG-14), with `manifest` its marketplace entry (PLUG-42), serves every kind the plugin ships, and
+returns the registered `Plugin`.
 
 **PLUG-3.** A plugin that does not load is refused with a `PluginError`, a `ValueError`, whose message
 is `plugin <address> is not served: <reason>`. It is refused when no loader answers its scheme, its
-loader fails, its folder is not a folder, its manifest is refused (PLUG-11) or it would serve
+loader fails, its folder is not a folder, its manifest or entry is refused (PLUG-11, PLUG-43) or it would serve
 something already served (PLUG-18). Everything is read and checked before anything is served, so a
 refused plugin serves nothing and is not in `mcp.plugins`.
 
@@ -57,7 +58,8 @@ were added.
 | `skills` | the `skill://` URI of the `SKILL.md` of each skill served |
 | `prompts`, `agents` | the names served |
 
-`read_plugin(root)` returns the first five fields from a folder, with no namespace and nothing served.
+`read_plugin(root, manifest=None)` returns the first five fields from a folder, with no namespace and
+nothing served.
 
 **PLUG-41.** A server has one skills provider, one prompts provider and one agents extension,
 whatever its plugins: an `EntryOnlySkillProvider` (SKL-3) whose `load_skills()` is every plugin's
@@ -130,6 +132,23 @@ a note, `<kind> entry '<path>' cannot be listed: <error>`, `<path>` that folder'
 logged once as PLUG-14's warning, and nothing in it is served; a subfolder that cannot be listed is
 noted the same way, and the rest of its entry serves. The rest of the plugin is served, the other kinds and the other entries of that
 kind included: no folder that cannot be listed stops the plugin, or the server, from loading.
+
+**PLUG-42.** `manifest` is the plugin's marketplace entry, a mapping, merged with its `plugin.json` as
+Claude Code merges them (its marketplace reference, "How an entry combines with plugin.json"):
+- with no `plugin.json` (PLUG-10), the entry is the manifest, whatever its `strict` says;
+- beside one, the entry's `skills`, `commands` and `agents` are appended to the file's, kind by kind,
+  and a kind either declares counts as declared (PLUG-13, PLUG-38);
+- the entry's paths are published content too: PLUG-11 to PLUG-13 read and check them as the file's,
+  with the same notes;
+- the entry's `name` and `description` win over the file's, and the file's `version` over the
+  entry's. `source` and every other field are not read: the loader has fetched the plugin already.
+
+**PLUG-43.** Beside a `plugin.json`, an entry with `strict: false` that names any of `skills`,
+`commands`, `agents`, `hooks`, `outputStyles` or `themes` refuses the plugin (PLUG-3), as Claude Code
+fails to load it: `conflicting manifests: both plugin.json and the marketplace entry specify
+components, and the entry is strict: false`. One that names none is ordinary, and `strict` other than
+`false` is the default, `true`. An entry that is not a mapping refuses the plugin with
+`the marketplace entry must be a JSON object`.
 
 ## Namespaces
 
