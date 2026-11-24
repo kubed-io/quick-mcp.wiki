@@ -20,13 +20,13 @@ never asks for it carries nothing.
 
 ## Neighbours
 
-**TEL-1.** *(proposed)* The `telemetry` extra and what it holds are the [package](package.md)'s
+**TEL-1.** The `telemetry` extra and what it holds are the [package](package.md)'s
 (PKG-22). The server's lifespan and its shutdown are the [app](app.md)'s (APP-5). Which deployment sets
 which address, and what sits between the server and its backends, belong to that deployment.
 
 ## Settings
 
-**TEL-2.** *(proposed)* `QuickMCP` reads the config's `telemetry` attribute when it has one, as it
+**TEL-2.** `QuickMCP` reads the config's `telemetry` attribute when it has one, as it
 reads the serving settings (APP-7). That attribute and the serving fields are the only settings it
 reads. A config without `telemetry` turns every signal off. `Telemetry` is a `Protocol` of read-only
 attributes. A server's own config section satisfies it, and `QuickMCP` never knows that config's
@@ -37,43 +37,43 @@ class:
 | `profiles` | `str \| None` | `None` | Pyroscope server address. Profiles are on when it is set |
 | `profile_cpu` | `bool` | `True` | Sample CPU while profiles are on |
 | `profile_memory` | `bool` | `True` | Sample allocations while profiles are on |
-| `otel` | `bool` | `False` | Run OpenTelemetry: traces and metrics, as the `OTEL_*` variables configure them |
-| `tags` | `dict[str, str]` | `{}` | Labels on every profile, and resource attributes on every trace and metric |
+| `otel` | `bool` | `False` | Run OpenTelemetry: traces and metrics, as the `OTEL_*` variables configure them (TEL-11, *proposed*) |
+| `tags` | `dict[str, str]` | `{}` | Labels on every profile, and resource attributes on every trace and metric (TEL-12, *proposed*) |
 
-**TEL-3.** *(proposed)* `kubed.mcp` exports `TelemetrySettings`, a pydantic model with those fields
+**TEL-3.** `kubed.mcp` exports `TelemetrySettings`, a pydantic model with those fields
 and defaults. A server embeds it as its config's `telemetry` section. How the section maps to
 environment variables and flags is the server's own config loading.
 
-**TEL-4.** *(proposed)* A signal switched on whose package is missing logs one warning naming the
+**TEL-4.** A signal switched on whose package is missing logs one warning naming the
 `telemetry` extra, and the server serves without that signal. A signal switched off imports nothing.
 
 ## Lifetime
 
-**TEL-5.** *(proposed)* Every signal that is on starts once per process, before the server serves,
+**TEL-5.** Every signal that is on starts once per process, before the server serves,
 and stops after the server's lifespan ends, before the container's shutdown (APP-5). It stops also when
 the lifespan fails. The signals belong to the process, so the first `QuickMCP` to start them owns
 them: its settings apply, and they stop when its lifespan ends. A later `QuickMCP` in the same process
 starts nothing that's already running.
 
-**TEL-6.** *(proposed)* A signal that fails to start logs the error and the server serves without it.
+**TEL-6.** A signal that fails to start logs the error and the server serves without it.
 Telemetry never stops a server from serving.
 
 ## Profiles
 
-**TEL-7.** *(proposed)* Profiles use `pyroscope-io`. They push to the `profiles` address under the
+**TEL-7.** Profiles use `pyroscope-io`. They push to the `profiles` address under the
 server's service name: `OTEL_SERVICE_NAME` when it's set, otherwise the name `QuickMCP` was built
 with. Profiles and traces therefore share one name, which is what a trace backend matches to open a
 span's profile.
 
-**TEL-8.** *(proposed)* `profile_cpu` turns on CPU sampling (the SDK's `cpu_enabled`), and
+**TEL-8.** `profile_cpu` turns on CPU sampling (the SDK's `cpu_enabled`), and
 `profile_memory` turns on allocation sampling (`mem_enabled`), which yields allocated and in-use
 objects and bytes. Either runs without the other. With both off, profiles start nothing.
 
-**TEL-9.** *(proposed)* Each profile is labelled with `tags`. It also gets `namespace` and `pod` when
+**TEL-9.** Each profile is labelled with `tags`. It also gets `namespace` and `pod` when
 the `POD_NAMESPACE` and `POD_NAME` environment variables are set, as the Kubernetes downward API sets
 them. A key in `tags` overrides the one from the environment.
 
-**TEL-10.** *(proposed)* Profiles carry no per-call labels. The profiler's labels belong to an OS
+**TEL-10.** Profiles carry no per-call labels. The profiler's labels belong to an OS
 thread, and an async server runs many calls on one, so a tool's name would land on other tools' samples.
 
 ## OpenTelemetry

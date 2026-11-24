@@ -1,7 +1,7 @@
 # Telemetry: design
 
-> **History.** Proposed; nothing is built. What it asks for is in the living spec as *(proposed)*:
-> [telemetry](../specs/telemetry.md) (TEL-1 to TEL-17) and [package](../specs/package.md) (PKG-22).
+> **History.** TEL-1 to TEL-10 are built (#25). TEL-11 to TEL-17 and PKG-22 are still *(proposed)*
+> in the living spec: [telemetry](../specs/telemetry.md) and [package](../specs/package.md).
 > **Overtaken:** nothing yet.
 
 ## Why
