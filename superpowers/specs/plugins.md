@@ -94,8 +94,9 @@ none, a bare path included, is a `file` address.
 another host is refused, and so is a path that is not a folder: `<path> is not a folder`.
 
 **PLUG-9.** `mcp.add_loader(loader)` registers a loader for each of its schemes. `LocalLoader` is
-always registered. A loader naming no scheme, or a scheme that already has one, is refused with a
-`ValueError`. An address whose scheme has no loader is refused with the reason
+registered for `file` until the server adds its own (PLUG-61). A loader naming no scheme, or a
+scheme that already has one, is refused with a `ValueError`. An address whose scheme has no loader
+is refused with the reason
 `no loader for <scheme>:// addresses: register one with mcp.add_loader()`.
 
 ## The manifest
@@ -349,14 +350,14 @@ runs only when a build is made (PLUG-55), so the key must decide it. A `fn()` th
 build that fails, fails the request with its error. A request made inside a request, a tool's
 `ctx.read_resource`, shares its pin.
 
-**PLUG-54.** For one request every skill, folder, index, manifest, entry, prompt and
-agent comes from the plugins the view admits. A plugin the view does not admit is absent for that
-request: not listed, and a read, `skills/get`, `prompts/get` or `agents/get` of its address or
-name fails as an absent one does, with the same code and message.
+**PLUG-54.** For one request every skill, folder, index, manifest, entry, prompt and agent comes
+from the plugins the view admits. A plugin the view does not admit is absent for that request: not
+listed, and a read, `skills/get`, `prompts/get` or `agents/get` of its address or name fails as an
+absent one does, with the same code and message.
 
-**PLUG-55.** What a request is served is built once per (generation, view key) and
-reused: at most 64 such builds are kept, the least recently used dropped first. A new generation
-never reuses an older one's build.
+**PLUG-55.** What a request is served is built once per (generation, view key) and reused: at most
+64 such builds are kept, the least recently used dropped first. A new generation never reuses an
+older one's build.
 
 ## Rewriting
 
@@ -401,9 +402,9 @@ qualified name resolves in the first admitted plugin of that manifest name servi
 
 ## Loaders, again
 
-**PLUG-61.** *(proposed)* A loader the server adds for `file` replaces the built-in `LocalLoader`
-(PLUG-8). Any other scheme a loader already answers refuses a second loader for it (PLUG-9). This
-replaces PLUG-9's refusal for `file`.
+**PLUG-61.** A loader the server adds for `file` replaces the built-in `LocalLoader` (PLUG-8). Any
+other scheme a loader already answers refuses a second loader for it (PLUG-9). This replaces
+PLUG-9's refusal for `file`.
 
 ## Readers and names
 

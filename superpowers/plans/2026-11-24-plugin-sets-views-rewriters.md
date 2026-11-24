@@ -2,7 +2,7 @@
 
 > **History.** Written 2026-11-24 for quick-mcp#27 (closes #18, step 2 of
 > [material delivery](2026-11-24-material-delivery-design.md)). What it builds lives in the living
-> spec: [plugins](../specs/plugins.md) (PLUG-50 to PLUG-61). Nothing in it is built yet.
+> spec: [plugins](../specs/plugins.md) (PLUG-50 to PLUG-61). Built in #27.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -74,10 +74,12 @@ The spec says what is served. These are the builder's calls, agreed on #18 and #
     `MappingProxyType`, since one build shares it.
 - **Indexes are rendered per build** (Dr K's ruling), when the chain is non-empty:
   - **Rendering.** Every folder of every built skill gets its `_index.md` and `_index.json`. They
-    are rendered by a throwaway `EntryOnlySkillProvider` over the build's catalogue.
-  - **The throwaway.** It is kept on the `_Build` (`_renderer`). FastMCP keys its per-request
+    are rendered by a throwaway `EntryOnlySkillProvider` per built skill, since a folder lists its
+    own skill alone, and both files of a folder from one listing (the final review: one renderer
+    over the whole catalogue made a build quadratic in its skills).
+  - **The throwaways.** They are kept on the `_Build` (`_renderers`). FastMCP keys its per-request
     catalogue by `id(provider)` in `_request_state`, which nested Contexts share (skills/provider.py:472,
-    context.py:278-280). So its id must not be reused while a request can still see its entries.
+    context.py:278-280). So no id may be reused while a request can still see its entries.
   - **Rewriting.** The rendered text is rewritten with `kind="index"`, `path` the folder's
     root-relative path, and `uri` the index's URI.
   - **No fallback.** With a non-empty chain, an index URI that the build does not hold reads as
