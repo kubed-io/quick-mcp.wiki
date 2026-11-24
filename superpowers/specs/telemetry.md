@@ -44,7 +44,7 @@ class:
 and defaults, each described in one sentence. It refuses unknown keys, so a typo inside a server's
 `telemetry` section stops the boot. A server's config embeds it as its `telemetry` section, or
 subclasses it as a section of its own. How the section maps to environment variables and flags is the
-server's own config loading.
+server's own config loading. Importing it imports no FastMCP ([facade](facade.md), FAC-11).
 
 **TEL-4.** A signal switched on whose package is missing logs one warning naming the
 `telemetry` extra, and the server serves without that signal. A signal switched off imports nothing.
@@ -126,10 +126,12 @@ logs once, by the error's type, and the server serves without it.
 
 **TEL-15.** Log records written inside a span carry `otelTraceID` and `otelSpanID`,
 through OpenTelemetry's logging instrumentation. Records are exported over OTLP only when
-`OTEL_LOGS_EXPORTER` says so. Turning `otel` on doesn't change a server's logging: root's handlers,
-their formats and its level stay as the server set them, and records only gain the correlation
-fields. The one exception is an `OTEL_LOGS_EXPORTER` that exports records, which adds OpenTelemetry's
-own handler to root.
+`OTEL_LOGS_EXPORTER` says so. Turning `otel` on doesn't change a server's logging: `QuickMCP` records
+root's handlers and level before it configures OpenTelemetry or instruments logging, and restores
+both after, so root's handlers, their formats and its level stay as the server set them, and records
+only gain the correlation fields. The one exception is an `OTEL_LOGS_EXPORTER` that exports records:
+OpenTelemetry's handler then stays on root. On a root the server left bare it is the only handler,
+so warnings reach only the collector, and Python's `lastResort` no longer prints them.
 
 **TEL-16.** With `otel` on, `QuickMCP` adds FastMCP's `UsageMiddleware` first in the
 server's middleware, ahead of everything that can answer a request, with `user_id="omit"`. Every tool

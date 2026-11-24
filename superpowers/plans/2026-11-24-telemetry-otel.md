@@ -4,7 +4,7 @@
 > in the living spec: [telemetry](../specs/telemetry.md) TEL-11 to TEL-15, with TEL-3, TEL-5, TEL-6,
 > TEL-12, TEL-13 and TEL-15 edited. The research and Dr K's rulings are in
 > [the design](2026-11-24-telemetry-design.md).
-> **Overtaken:** nothing yet.
+> **Overtaken:** Row 11's handler rule is accepted (Dr K, 2026-11-24), and TEL-15 now states it.
 
 # Telemetry: OpenTelemetry Implementation Plan
 
@@ -94,16 +94,17 @@ plan review.
 
     PKG-22 keeps *(proposed)* until #15.
 11. **Telemetry doesn't change a server's logging (Dr K's 06:19 ruling).** In a process whose root
-    logger has no handlers, the logging instrumentor's `basicConfig` adds a stderr `StreamHandler` in
-    OpenTelemetry's format and drops root from WARNING to INFO, and uninstrumenting undoes neither.
-    So `_otel` records root's handlers and level before `initialize()` (or before `instrument()` on
-    the configured path) and restores both after it. Only the correlation fields on records stay.
-    **Mine, open to veto:** an OpenTelemetry `LoggingHandler` added during the call is kept only
-    while `OTEL_LOGS_EXPORTER` isn't `none`, because TEL-15 promises records go out over OTLP when it
-    says so, and that handler is how they do. Under `none` it's removed like the rest: kept, it drops
-    every record and stops `logging.lastResort` from printing a bare root's warnings (found in Task
-    3's review). At 0.66b2 the handler is the instrumentation's own,
-    `opentelemetry.instrumentation.logging.handler.LoggingHandler`, so both it and the SDK's count.
+    logger has no handlers, the logging instrumentor's `basicConfig` adds a stderr `StreamHandler`
+    in OpenTelemetry's format and drops root from WARNING to INFO, and uninstrumenting undoes
+    neither. So `_otel` records root's handlers and level before `initialize()` (or before
+    `instrument()` on the configured path) and restores both after it. Only the correlation fields
+    on records stay. **Mine, accepted by Dr K on 2026-11-24:** an OpenTelemetry `LoggingHandler`
+    added during the call is kept only while `OTEL_LOGS_EXPORTER` isn't `none`, because TEL-15
+    promises records go out over OTLP when it says so, and that handler is how they do. Under `none`
+    it's removed like the rest: kept, it drops every record and stops `logging.lastResort` from
+    printing a bare root's warnings (found in Task 3's review). At 0.66b2 the handler is the
+    instrumentation's own, `opentelemetry.instrumentation.logging.handler.LoggingHandler`, so both
+    it and the SDK's count.
 12. **A bounded stop.** `stop()` runs synchronously in the lifespan, before `container.aclose()`.
     Against a collector that's down, the batch span processor and the meter's shutdown can block about
     40 s. `MeterProvider.shutdown` takes `timeout_millis`. `TracerProvider.shutdown()` and

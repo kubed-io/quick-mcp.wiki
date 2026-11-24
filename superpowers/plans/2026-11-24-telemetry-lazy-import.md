@@ -3,8 +3,9 @@
 > **History.** Written 2026-11-24 for Dr K: the plan of record for #34, the last telemetry piece,
 > built in #35. It adds FAC-11, gives TEL-3 a sentence, writes Dr K's row 11 ruling into TEL-15, and
 > marks that ruling accepted in the [OpenTelemetry plan](2026-11-24-telemetry-otel.md). The rulings
-> behind it are in the [design](2026-11-24-telemetry-design.md). Not built yet.
-> **Overtaken:** nothing yet.
+> behind it are in the [design](2026-11-24-telemetry-design.md). Shipped in #35.
+> **Overtaken:** FAC-11's first sentence excepts `Telemetry` and `TelemetrySettings`, which import
+> eagerly (final review).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -55,7 +56,7 @@ requirements' exact text. Dr K's rulings on #34, not to reopen:
   package behaviour, and FAC-11 states it. `from kubed.mcp import protocol` and
   `import kubed.mcp.protocol` work as before. `__getattr__` does not import submodules on demand:
   doing so would add a second lazy table for something no consumer is documented to do. *(Mine,
-  open to veto.)*
+  accepted by Dr K on 2026-11-24.)*
 - **What moves to first use.** FastMCP's import-time work: its Rich handler on the `fastmcp` logger,
   and reading its `FASTMCP_*` settings. Both used to run at `import kubed.mcp` and now run when the
   first FastMCP-backed name is resolved. A server that writes `from kubed.mcp import QuickMCP` at

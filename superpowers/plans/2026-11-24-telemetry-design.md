@@ -1,12 +1,14 @@
 # Telemetry: design
 
-> **History.** Shipped in #25, #30 and #32. What it asked for now lives in the living spec:
-> [telemetry](../specs/telemetry.md) (TEL-1 to TEL-17), [package](../specs/package.md) (PKG-22) and
-> [app](../specs/app.md) (APP-6, where the call metrics sit).
+> **History.** Shipped in #25, #30, #32 and #35. What it asked for now lives in the living spec:
+> [telemetry](../specs/telemetry.md) (TEL-1 to TEL-17), [package](../specs/package.md) (PKG-22),
+> [app](../specs/app.md) (APP-6, where the call metrics sit) and [facade](../specs/facade.md)
+> (FAC-11).
 > **Overtaken:** "Open for the builder" is answered by the plan
 > [2026-11-24-telemetry-otel](2026-11-24-telemetry-otel.md), design rows 1 to 12. TEL-13 is reworded
-> by the plan [2026-11-24-telemetry-metrics](2026-11-24-telemetry-metrics.md): a provider already set
-> is kept, kind by kind, and only the providers `QuickMCP` set are shut down.
+> by the plan [2026-11-24-telemetry-metrics](2026-11-24-telemetry-metrics.md): a provider already
+> set is kept, kind by kind, and only the providers `QuickMCP` set are shut down. Row 11 of the
+> OpenTelemetry plan is accepted by Dr K, and TEL-15 says so.
 
 ## Why
 
@@ -209,6 +211,8 @@ One epic in kubed-io/quick-mcp, with one sub-issue per piece, in order:
 2. **OpenTelemetry and traces.** The standard configuration and its defaults, keeping an SDK that's
    already configured, the link to profiles, and trace ids on log records (TEL-11 to TEL-15).
 3. **Metrics.** FastMCP's call metrics, and metrics leaving as OpenTelemetry says (TEL-16, TEL-17).
+4. **Importing without FastMCP.** `kubed.mcp` resolves its names on first use, so a server's config
+   can embed `TelemetrySettings` in a layer that never loads FastMCP (FAC-11).
 
 mcp-kb already serves through `QuickMCP`, and selenium-flow moved to it in selenium-flow#196. Each server adopts a piece in an issue
 of its own, outside the epic, because a sub-issue's branch is

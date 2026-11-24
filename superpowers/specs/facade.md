@@ -67,3 +67,14 @@ rewrite what a worker must not trust.
 **FAC-10.** `request_values(request)` reads a given Starlette `Request`, such as a custom route's,
 by the rules of FAC-8: lists, lowercased header names. It needs no live MCP request. `snapshot`
 does not apply to a given request, which has its own headers; it is for FAC-9's worker alone.
+
+## Importing
+
+**FAC-11.** `kubed.mcp` resolves every name in its `__all__` but `Telemetry` and `TelemetrySettings`
+on first use. Importing `kubed.mcp` or `kubed.mcp.telemetry`, or `from kubed.mcp import
+TelemetrySettings`, imports no FastMCP or MCP SDK module, so a server's config layer can embed
+`TelemetrySettings` without loading FastMCP. The first FastMCP-backed name a caller uses imports it.
+`__all__` and `dir(kubed.mcp)` name every export as before, each the same object (FAC-3), and an
+unknown name raises `AttributeError` as in any module. A submodule such as `kubed.mcp.protocol` is
+reached by importing it. `kubed.mcp.telemetry` imports only pydantic and the standard library at
+module level.
