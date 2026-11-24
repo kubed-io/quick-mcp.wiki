@@ -29,7 +29,8 @@ which address, and what sits between the server and its backends, belong to that
 **TEL-2.** *(proposed)* `QuickMCP` reads the config's `telemetry` attribute when it has one, as it
 reads the serving settings (APP-7). That attribute and the serving fields are the only settings it
 reads. A config without `telemetry` turns every signal off. `Telemetry` is a `Protocol` of read-only
-attributes:
+attributes. A server's own config section satisfies it, and `QuickMCP` never knows that config's
+class:
 
 | Attribute | Type | Default | Meaning |
 |---|---|---|---|
@@ -118,6 +119,9 @@ through OpenTelemetry's logging instrumentation. Records are exported over OTLP 
 server's middleware, ahead of everything that can answer a request, with `user_id="omit"`. Every tool
 call and prompt render is then recorded on `mcp.server.operation.duration`, named and labelled by the
 OpenTelemetry MCP conventions. Unknown component names are left off, so the series stay bounded.
+Because it runs first, it records each request as the client sent it. That includes requests a
+server's own middleware rewrites further in, such as an address it strips a prefix from, and requests
+that middleware refuses.
 
 **TEL-17.** *(proposed)* Metrics leave the server as `OTEL_METRICS_EXPORTER` says: pushed over OTLP by
 default, or served for scraping on a port of their own with `prometheus`. `QuickMCP` adds no route to
