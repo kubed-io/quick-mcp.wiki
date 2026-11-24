@@ -122,17 +122,20 @@ two things:
 | 6 | `X-MCP-Via`, instructions per mode, self-description, a client's default | DLV-9 to DLV-14 | additions only; `mcp` unchanged |
 | 7 | Local bundles: marketplace, archives, link and placeholder translation | BND-1 to BND-12 | additions only |
 
-**Releases** (Dr K, 2026-11-24): the family ships at milestones and carries on after each. Dr K
-merges `issue-16` into main, and a release is cut:
-- 0.2.0: steps 1 to 3;
-- one after steps 4 to 6;
-- one after step 7.
+**Releases** (Dr K, 2026-11-24): nothing merges to main mid-epic. At each milestone a release
+candidate is cut from `issue-16` (publish.yml's `prerelease`, `X.Y.Z-rc.N`, which pip reads as
+`X.Y.ZrcN`), and the servers pin it:
+- 0.2.0rc1: steps 1 to 3;
+- the next rc after steps 4 to 6;
+- the next after step 7.
+
+0.2.0 itself comes from main when the epic's own PR merges.
 
 Adoption is outside the epic, one issue per piece:
 - **mcp-kb** (its epic mcp-kb#80) moves onto steps 2 to 4 in phases: skills, then prompts, agents
   and its index. It then drops `Kb-Listing` for `X-MCP-Listed` (step 5) and builds its archives
   (step 7).
-- **selenium-flow** adopts 0.2.0 first, after recording a golden of its plugin surface. It drops
+- **selenium-flow** adopts 0.2.0rc1 first, after recording a golden of its plugin surface. It drops
   its own resource mirror tools at step 5. Its VS Code sniffing becomes a row of kubed-mcp's
   client table (DLV-15). Its command placeholders get fixed at step 7.
 
