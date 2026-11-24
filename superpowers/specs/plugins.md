@@ -356,8 +356,8 @@ listed, and a read, `skills/get`, `prompts/get` or `agents/get` of its address o
 absent one does, with the same code and message.
 
 **PLUG-55.** What a request is served is built once per (generation, view key) and reused: at most
-64 such builds are kept, the least recently used dropped first. A new generation never reuses an
-older one's build.
+64 such builds are kept, the least recently used dropped first. Behind a gateway the key also holds
+the request's prefix ([GW-6](gateway.md)). A new generation never reuses an older one's build.
 
 ## Rewriting
 

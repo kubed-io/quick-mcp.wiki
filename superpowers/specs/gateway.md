@@ -24,7 +24,7 @@ addresses and the outgoing text.
 
 ## Neighbours
 
-**GW-1.** *(proposed)* Rewriters, the build and its key are the [plugin layer](plugins.md)'s
+**GW-1.** Rewriters, the build and its key are the [plugin layer](plugins.md)'s
 (PLUG-55 to PLUG-59). The other inputs and how they resolve are [delivery](delivery.md)'s (DLV-2,
 DLV-3). The resource tools (DLV-6), the instructions (DLV-11) and the `_meta` that reports what a
 request resolved (DLV-12) are delivery's too, and each takes the prefix as that requirement says.
@@ -32,19 +32,20 @@ Which route injects which prefix belongs to the deployment.
 
 ## The input
 
-**GW-2.** *(proposed)* A request may name its prefix as the header `X-MCP-Resource-Prefix` or the
+**GW-2.** A request may name its prefix as the header `X-MCP-Resource-Prefix` or the
 query parameter `prefix`, the header first. A route injects it as a header. Of a repeated one the
 first value is read, and an empty value is none. Spaces around a header's value are ignored. A space
 in the query value reads as `+`, since a URL's `+` decodes to a space. With neither, the request has
-no prefix.
+no prefix. A background task's worker has its request's headers but not its query, so it reads only
+a header's prefix.
 
-**GW-3.** *(proposed)* A valid prefix is a letter, then letters, digits, `+`, `-` or `.`, ending in
-`+`: `kb+`. An invalid one is dropped with a warning, once per connection, and the request has no
-prefix.
+**GW-3.** A valid prefix is a letter, then letters, digits, `+`, `-` or `.`, ending in
+`+`, at most 64 characters: `kb+`. An invalid one is dropped with a warning, once per connection,
+and the request has no prefix.
 
 ## Incoming addresses
 
-**GW-4.** *(proposed)* An address of a scheme the plugins serve (`skill://`, `prompts://`,
+**GW-4.** An address of a scheme the plugins serve (`skill://`, `prompts://`,
 `agents://`) in `resources/read`, `skills/get` and `resources/directory/read` is taken before any
 provider is asked, in this order, so every provider sees the plain address:
 
@@ -65,7 +66,7 @@ passed on untouched.
 
 ## Outgoing text
 
-**GW-5.** *(proposed)* With a prefix, every address of a scheme the plugins serve (`skill://`,
+**GW-5.** With a prefix, every address of a scheme the plugins serve (`skill://`,
 `prompts://`, `agents://`) in text a client reads is written `<prefix><address>`, except where the
 scheme follows a letter, digit, `+`, `-` or `.`, so `kb+skill://` and `myskill://` stay as they are.
 It is the last rewriter of every build (PLUG-56), so it runs after the server's own and sees their
@@ -74,16 +75,17 @@ agent files and folder indexes alike: a folder's `_index.md` and `_index.json` a
 the request's build and written as text, the URIs in `_index.json` included. With no prefix nothing
 is written, and a build is what it is without a gateway.
 
-**GW-6.** *(proposed)* The prefix is part of a build's key, beside the generation and the view's key
+**GW-6.** The prefix is part of a build's key, beside the generation and the view's key
 (PLUG-55): each (generation, view key, prefix) is built once, and a request with no prefix reuses no
-prefixed build.
+prefixed build. When more builds are kept than PLUG-55 allows, a prefixed build is dropped first, so
+a client naming prefixes never pushes out a build with none.
 
-**GW-7.** *(proposed)* A plugin prompt's rendered text is written with the prefix after its
+**GW-7.** A plugin prompt's rendered text is written with the prefix after its
 arguments are filled in, so an address an argument brings is prefixed too, and one already prefixed
 is not prefixed again. The instructions take the prefix as DLV-11 says, and the resource tools'
 results as DLV-6 says.
 
-**GW-8.** *(proposed)* A structured address is never prefixed, since the gateway prefixes it itself:
+**GW-8.** A structured address is never prefixed, since the gateway prefixes it itself:
 a listing row's `uri` and `name`, a template's `uriTemplate`, a Skills entry's `uri` and each file
 `uri`, a folder child's `uri`, and an agent's `_meta["io.kubed/agent"]` skills. A Skills entry's
 `frontmatter` is text and is prefixed, the same text its `SKILL.md` holds. A `_manifest` holds paths,
@@ -93,13 +95,13 @@ the files the prefix changed.
 **GW-9.** *(proposed)* The resolved prefix is reported in `_meta["io.kubed/delivery"]` as DLV-12
 says.
 
-**GW-10.** *(proposed)* The server's own resources, tools and prompts, those no plugin serves, are
+**GW-10.** The server's own resources, tools and prompts, those no plugin serves, are
 not rewritten. A server whose own text names its own addresses behind a gateway prefixes them itself
 (GW-11).
 
 ## For a server's own text
 
-**GW-11.** *(proposed)* `kubed.mcp.gateway.prefix()` returns the current request's prefix, resolved
+**GW-11.** `kubed.mcp.gateway.prefix()` returns the current request's prefix, resolved
 as GW-2 and GW-3 say, or None, and None outside a request. `kubed.mcp.gateway.prefixed(text,
 prefix)` returns `text` written by GW-5's rule under `prefix`, and `text` unchanged when `prefix` is
 None. A `prefix` GW-3 refuses raises `ValueError`.
