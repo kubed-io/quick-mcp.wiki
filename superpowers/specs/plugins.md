@@ -339,18 +339,21 @@ served (PLUG-51). `mcp.plugins` is the served set's plugins, in the order they w
 
 ## Views
 
-**PLUG-53.** *(proposed)* `mcp.plugin_view(fn)` sets the server's view. `fn()` runs once per MCP
+**PLUG-53.** `mcp.plugin_view(fn)` sets the server's view. `fn()` runs once per MCP
 request, inside it, so it can read the request (`request_values()`, FAC-9). It returns a `View`: a
 `key`, any hashable value, and `admits(plugin) -> bool`. A server with no view has one key and
 admits every plugin. A request with no HTTP request, on stdio, calls `fn()` the same way, and
-`request_values()` answers there as FAC-9 says.
+`request_values()` answers there as FAC-9 says. `View(key, admits)` is a frozen dataclass; `admits`
+runs only when a build is made (PLUG-55), so the key must decide it. A `fn()` that raises, or a
+build that fails, fails the request with its error. A request made inside a request, a tool's
+`ctx.read_resource`, shares its pin.
 
-**PLUG-54.** *(proposed)* For one request every skill, folder, index, manifest, entry, prompt and
+**PLUG-54.** For one request every skill, folder, index, manifest, entry, prompt and
 agent comes from the plugins the view admits. A plugin the view does not admit is absent for that
 request: not listed, and a read, `skills/get`, `prompts/get` or `agents/get` of its address or
 name fails as an absent one does, with the same code and message.
 
-**PLUG-55.** *(proposed)* What a request is served is built once per (generation, view key) and
+**PLUG-55.** What a request is served is built once per (generation, view key) and
 reused: at most 64 such builds are kept, the least recently used dropped first. A new generation
 never reuses an older one's build.
 
