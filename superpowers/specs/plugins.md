@@ -57,6 +57,7 @@ were added.
 | `namespace` | the namespace as served, the server's name unless the caller named one (PLUG-15) |
 | `skills` | the `skill://` URI of the `SKILL.md` of each skill served |
 | `prompts`, `agents` | the names served |
+| `skipped` | what the plugin ships and does not serve, as `(path, reason)` pairs (PLUG-44) |
 
 `read_plugin(root, manifest=None)` returns the first five fields from a folder, with no namespace and
 nothing served.
@@ -68,6 +69,14 @@ the plugins served once per call, in the order they were added, from one set tha
 replaces whole and nothing changes in place. A plugin's prompts are not the server's local prompts:
 a prompt the server adds itself under a plugin prompt's name is the one served, as FastMCP's local
 components come first.
+
+**PLUG-44.** `Plugin.skipped` holds, in the order read, each skill folder, command file and agent
+file the plugin ships and does not serve: a skill FastMCP refuses (PLUG-20), a command or an agent
+file skipped (PLUG-25, PLUG-29, PLUG-39), and a later one at a URI or name the plugin serves already
+(PLUG-18), whose reason is `<what> is already served by <first path>`. Each is the path from the
+plugin root, `/`-separated, and the reason its warning gives; a plugin that skips nothing has `()`.
+The warnings are logged as before. What the manifest or the layout got wrong is a note (PLUG-14),
+never a skip, and `read_plugin` reads no file of a kind, so its `skipped` is `()`.
 
 ## Loaders
 
