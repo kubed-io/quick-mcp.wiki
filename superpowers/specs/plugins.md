@@ -481,7 +481,7 @@ reports renames on `/health` (its AGT-14) from it.
 
 ## Prompts and agents as resources
 
-**PLUG-66.** *(proposed)* Each served prompt is also the resource `prompts://<namespace>/<path>`,
+**PLUG-66.** Each served prompt is also the resource `prompts://<namespace>/<path>`,
 and each served agent the resource `agents://<namespace>/<path>`. Addresses are by file, while
 names are by stem (PLUG-22, PLUG-28):
 - `<path>` is the file's path below the commands or agents folder it was read from;
@@ -507,7 +507,7 @@ PLUG-18); an agent's is skipped, as PLUG-64 skips a `<name>@<plugin>` that is ta
 (PLUG-64), and a skipped agent claims no name. A file whose address has `_index.md` or `_index.json` as a segment, its own file name
 included, is skipped with the reason `its address <address> is its folder's index` (SKL-11).
 
-**PLUG-67.** *(proposed)* These resources are listed only as [delivery](delivery.md) says (DLV-8),
+**PLUG-67.** These resources are listed only as [delivery](delivery.md) says (DLV-8),
 and by default they are not. They always read by their exact URI, under the view (PLUG-54).
 
 **PLUG-68.** *(proposed)* Every folder a served prompt or agent file sits in is a directory
@@ -549,7 +549,7 @@ namespace's folders from `prompts://<namespace>/_index.json`, and takes all of i
 MCP `name` added, and the server's own keys (PLUG-73). A reader registers every agent by walking
 the namespace's folders from `agents://<namespace>/_index.json`.
 
-**PLUG-71.** *(proposed)* The extensions are unchanged by these resources: `agents/list`,
+**PLUG-71.** The extensions are unchanged by these resources: `agents/list`,
 `agents/get` and `prompts/get` answer as before, from the same files.
 
 **PLUG-72.** *(proposed)* `prompts://` and `agents://` are reserved in a server that has a plugin:
