@@ -107,12 +107,14 @@ traces from one pod can then be joined. A tag's key is stripped of surrounding s
 key is blank or holds `,` or `=` is left off traces, with a warning: the variable can't carry it. A
 value arrives as given, spaces and commas included.
 
-**TEL-13.** An OpenTelemetry SDK that's already configured, by `opentelemetry-instrument`
-or by the server, is kept. `QuickMCP` neither configures it a second time nor replaces its providers.
-It still adds the span processor (TEL-14) to the tracer provider when that provider is the SDK's, and,
-once built, the call metrics (TEL-16, *proposed*), which use the global meter provider. When the signals stop, a provider
-that was already configured keeps running, and the span processor goes quiet. Logging instrumentation
-that's already on is kept, and stopping removes only what `QuickMCP` added.
+**TEL-13.** An OpenTelemetry provider that's already set, by `opentelemetry-instrument` or by the
+server, is kept. With a tracer provider set, `QuickMCP` doesn't configure OpenTelemetry a second
+time. With only some providers set, it configures the rest, and builds no second exporter for the
+ones it keeps. It still adds the span processor (TEL-14) to the tracer provider when that provider is the
+SDK's, and the call metrics (TEL-16) record to the global meter provider, whoever set it. When the
+signals stop, only the providers `QuickMCP` set are shut down: one that was already set keeps
+running, and the span processor goes quiet. Logging instrumentation that's already on is kept, and
+stopping removes only what `QuickMCP` added.
 
 **TEL-14.** With profiles on as well, `pyroscope-otel`'s span processor is added to the
 tracer provider, so a profile carries the id of the request span it was sampled in, and a trace backend
