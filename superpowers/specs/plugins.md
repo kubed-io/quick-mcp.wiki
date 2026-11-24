@@ -59,6 +59,14 @@ were added.
 
 `read_plugin(root)` returns the first five fields from a folder, with no namespace and nothing served.
 
+**PLUG-41.** A server has one skills provider, one prompts provider and one agents extension,
+whatever its plugins: an `EntryOnlySkillProvider` (SKL-3) whose `load_skills()` is every plugin's
+skills, a FastMCP provider of every plugin's commands, and the agents extension (PLUG-27). Each reads
+the plugins served once per call, in the order they were added, from one set that adding a plugin
+replaces whole and nothing changes in place. A plugin's prompts are not the server's local prompts:
+a prompt the server adds itself under a plugin prompt's name is the one served, as FastMCP's local
+components come first.
+
 ## Loaders
 
 **PLUG-6.** `PluginLoader` is a `Protocol`: `schemes`, a tuple of the address schemes it answers, and
@@ -170,8 +178,9 @@ noted.
 
 **PLUG-20.** Each skill is loaded strictly with `load_skill` (SKL-5): one FastMCP refuses is not
 served, with an error naming its folder and the reason, and the rest of the plugin is served. The
-skills a plugin serves are one catalogue, keyed by their paths (PLUG-16), served with `serve()`
-(SKL-4). A plugin that serves no skill adds no provider, so on its own it brings no Skills extension.
+skills every plugin serves are one catalogue, keyed by their paths (PLUG-16), served by one provider
+(PLUG-41) through `serve()` (SKL-4). It is added with the first plugin that serves a skill, so a
+server whose plugins serve none has no skills provider and no Skills extension.
 
 ## Layout and names
 
