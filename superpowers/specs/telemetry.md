@@ -1,0 +1,138 @@
+# Telemetry
+
+What a server reports about itself while it runs: continuous profiles to Pyroscope, and traces and
+metrics through OpenTelemetry, configured by OpenTelemetry's standard `OTEL_*` variables. Each is
+off until the server's config switches it on, and none of it is importable until the `telemetry` extra
+is installed. A server built on `QuickMCP` gets all of it without code of its own, and an install that
+never asks for it carries nothing.
+
+## Use cases
+
+- An operator profiles a server in production, CPU and memory, by setting one Pyroscope address in
+  its config. The server's code does not change.
+- An operator follows a tool call through its trace in any OTLP backend, and opens the profile of a
+  slow call from its span.
+- An operator charts calls, durations and failures per tool in any metrics backend, pushed over
+  OTLP, and the server adds counters of its own beside them.
+- A log line written during a traced call carries that call's trace id, so the backend joins the two.
+- Someone installs a server from PyPI without the extra: no telemetry package is installed or imported,
+  and the server runs as before. Their image builds can opt in with `kubed-mcp[telemetry]`.
+
+## Neighbours
+
+**TEL-1.** *(proposed)* The `telemetry` extra and what it holds are the [package](package.md)'s
+(PKG-22). The server's lifespan and its shutdown are the [app](app.md)'s (APP-5). Which deployment sets
+which address, and what sits between the server and its backends, belong to that deployment.
+
+## Settings
+
+**TEL-2.** *(proposed)* `QuickMCP` reads the config's `telemetry` attribute when it has one, as it
+reads the serving settings (APP-7). That attribute and the serving fields are the only settings it
+reads. A config without `telemetry` turns every signal off. `Telemetry` is a `Protocol` of read-only
+attributes:
+
+| Attribute | Type | Default | Meaning |
+|---|---|---|---|
+| `profiles` | `str \| None` | `None` | Pyroscope server address. Profiles are on when it is set |
+| `profile_cpu` | `bool` | `True` | Sample CPU while profiles are on |
+| `profile_memory` | `bool` | `True` | Sample allocations while profiles are on |
+| `otel` | `bool` | `False` | Run OpenTelemetry: traces and metrics, as the `OTEL_*` variables configure them |
+| `tags` | `dict[str, str]` | `{}` | Labels on every profile, and resource attributes on every trace and metric |
+
+**TEL-3.** *(proposed)* `kubed.mcp` exports `TelemetrySettings`, a pydantic model with those fields
+and defaults. A server embeds it as its config's `telemetry` section. How the section maps to
+environment variables and flags is the server's own config loading.
+
+**TEL-4.** *(proposed)* A signal switched on whose package is missing logs one warning naming the
+`telemetry` extra, and the server serves without that signal. A signal switched off imports nothing.
+
+## Lifetime
+
+**TEL-5.** *(proposed)* Every signal that is on starts once per process, before the server serves,
+and stops after the server's lifespan ends, before the container's shutdown (APP-5). It stops also when
+the lifespan fails. The signals belong to the process, so the first `QuickMCP` to start them owns
+them: its settings apply, and they stop when its lifespan ends. A later `QuickMCP` in the same process
+starts nothing that's already running.
+
+**TEL-6.** *(proposed)* A signal that fails to start logs the error and the server serves without it.
+Telemetry never stops a server from serving.
+
+## Profiles
+
+**TEL-7.** *(proposed)* Profiles use `pyroscope-io`. They push to the `profiles` address under the
+server's service name: `OTEL_SERVICE_NAME` when it's set, otherwise the name `QuickMCP` was built
+with. Profiles and traces therefore share one name, which is what a trace backend matches to open a
+span's profile.
+
+**TEL-8.** *(proposed)* `profile_cpu` turns on CPU sampling (the SDK's `cpu_enabled`), and
+`profile_memory` turns on allocation sampling (`mem_enabled`), which yields allocated and in-use
+objects and bytes. Either runs without the other. With both off, profiles start nothing.
+
+**TEL-9.** *(proposed)* Each profile is labelled with `tags`. It also gets `namespace` and `pod` when
+the `POD_NAMESPACE` and `POD_NAME` environment variables are set, as the Kubernetes downward API sets
+them. A key in `tags` overrides the one from the environment.
+
+**TEL-10.** *(proposed)* Profiles carry no per-call labels. The profiler's labels belong to an OS
+thread, and an async server runs many calls on one, so a tool's name would land on other tools' samples.
+
+## OpenTelemetry
+
+**TEL-11.** *(proposed)* With `otel` on, `QuickMCP` runs OpenTelemetry's standard configuration
+before serving, the one `opentelemetry-instrument` runs
+(`opentelemetry.instrumentation.auto_instrumentation.initialize()` with `opentelemetry-distro`).
+Which signals export, where to and how all come from the standard `OTEL_*` variables:
+`OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER`, `OTEL_EXPORTER_OTLP_*`,
+`OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES`. FastMCP's own spans for tools, prompts,
+resources and tasks are exported through it.
+
+**TEL-12.** *(proposed)* Before it configures, `QuickMCP` sets these defaults, each only when the
+variable is unset:
+
+| Variable | Default | Why |
+|---|---|---|
+| `OTEL_SERVICE_NAME` | the name `QuickMCP` was built with | traces and metrics are named after the server |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` | the extra carries the HTTP exporter, not gRPC |
+| `OTEL_LOGS_EXPORTER` | `none` | logs go where the server already sends them |
+| `OTEL_PYTHON_LOG_CORRELATION` | `true` | log records carry the trace they were written in (TEL-15) |
+
+`tags` are added to `OTEL_RESOURCE_ATTRIBUTES`, and so are `k8s.namespace.name` and `k8s.pod.name`
+from `POD_NAMESPACE` and `POD_NAME` when they're set (TEL-9). A key already there wins. Profiles and
+traces from one pod can then be joined.
+
+**TEL-13.** *(proposed)* An OpenTelemetry SDK that's already configured, by `opentelemetry-instrument`
+or by the server, is kept. `QuickMCP` neither configures it a second time nor replaces its providers.
+It still adds the span processor (TEL-14) to the tracer provider when that provider is the SDK's, and
+the call metrics (TEL-16), which use the global meter provider.
+
+**TEL-14.** *(proposed)* With profiles on as well, `pyroscope-otel`'s span processor is added to the
+tracer provider, so a profile carries the id of the request span it was sampled in, and a trace backend
+opens a span's profile. The link is exact while calls don't overlap. The processor labels the thread,
+and an async server runs overlapping calls on one, so samples taken during an overlap can carry another
+call's span. Work in a worker thread carries none.
+
+**TEL-15.** *(proposed)* Log records written inside a span carry `otelTraceID` and `otelSpanID`,
+through OpenTelemetry's logging instrumentation. Records are exported over OTLP only when
+`OTEL_LOGS_EXPORTER` says so.
+
+**TEL-16.** *(proposed)* With `otel` on, `QuickMCP` adds FastMCP's `UsageMiddleware` first in the
+server's middleware, ahead of everything that can answer a request, with `user_id="omit"`. Every tool
+call and prompt render is then recorded on `mcp.server.operation.duration`, named and labelled by the
+OpenTelemetry MCP conventions. Unknown component names are left off, so the series stay bounded.
+
+**TEL-17.** *(proposed)* Metrics leave the server as `OTEL_METRICS_EXPORTER` says: pushed over OTLP by
+default, or served for scraping on a port of their own with `prometheus`. `QuickMCP` adds no route to
+the server. A server's own instruments, from OpenTelemetry's global meter provider, leave the same way.
+
+## Not now
+
+- **eBPF profiling.** It needs a privileged agent on every node, and Dr K ruled that out.
+- **Per-call profile labels.** See TEL-10.
+- **A collector in front of the backends.** The addresses are config, so a deployment can put one in
+  without a change here.
+- **MCP instrumentation libraries and observability bootstrap libraries.** FastMCP traces itself
+  natively and records its own call metrics, and starting and stopping the signals is this area's own
+  job.
+- **A metrics route on the server's port.** Metrics are pushed, or scraped from the exporter's own
+  port (TEL-17).
+- **A user label on metrics.** It adds a series per user and needs a secret salt to hash safely
+  (TEL-16). Spans still carry `enduser.id` when the server has auth.

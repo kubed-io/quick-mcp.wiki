@@ -19,6 +19,7 @@ CONTRIBUTING.md.
 | [Facade](facade.md) | FAC | The FastMCP and MCP SDK names re-exported from `kubed.mcp`, `.protocol` and `.auth`, and `request_values()` |
 | [Plugins](plugins.md) | PLUG | `add_plugin`, `add_loader` and the registry, loaders, the Claude plugin manifest, namespaces, and serving a plugin's skills, its commands as prompts and its agents |
 | [Skills](skills.md) | SKL | The serving rules the plugin layer applies to every skill: catalogues, strict loading, the entry-only listing, reserved names, folders and their indexes, the Skills extension |
+| [Telemetry](telemetry.md) | TEL | The `Telemetry` settings, the signals' lifetime, profiles to Pyroscope, OpenTelemetry from the standard `OTEL_*` variables, the link from spans to profiles, trace ids on log records, and FastMCP's call metrics |
 
 An area file avoids the names of the wiki's top-level pages. A GitHub wiki addresses a page by its
 basename, ignoring case and folder, so `specs/home.md` would answer to the same address as
