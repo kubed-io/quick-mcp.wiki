@@ -12,7 +12,8 @@ and rewrite served text when a build is made, so mcp-kb can move onto `add_plugi
 **Architecture:** `Plugins` holds one `_State(generation, current)`, replaced in one assignment by
 `serve()`. A request pins that state and its view's build in its `_Call` slot on its first read, and
 the three providers read only the pinned build. A build is made from the read plugins, never the
-disk. It is memoised per (generation, view key), at most 64, and the rewriters run while it is made.
+disk. It is memoised per build key, at most 64, and the rewriters run while it is made. The build
+key is (generation, view key) for now, a tuple that #28 extends with the gateway prefix.
 
 **Tech Stack:** Python ≥ 3.11, FastMCP ≥ 4.2 < 5 (`fastmcp.skills`, `Provider`, extensions), pytest
 with `asyncio_mode = "auto"`, `fastmcp.utilities.tests.asgi_server` for headers.
@@ -27,7 +28,7 @@ hold the why.
 
 The spec says what is served. These are the builder's calls, agreed on #18 or made here:
 
-- **One build covers skills, prompts, agents and skill indexes** per (generation, view key), with
+- **One build covers skills, prompts, agents and skill indexes** per build key (`_key`, below), with
   `BUILDS = 64` kept, least recently used dropped first. `serve()`, `plugin_view()` and
   `add_rewriter()` each start a new, empty memo. A build that was begun against an older memo is
   returned to its request but never stored.
@@ -75,6 +76,24 @@ The spec says what is served. These are the builder's calls, agreed on #18 or ma
 - **`keep(plugin)`** finds the plugin among `current` by identity. One not served now raises
   `ValueError`, and a clash inside the set raises `PluginError`, as `add` does.
 - **PLUG-61:** only the built-in `LocalLoader` is replaceable, and only once.
+- **Room for the gateway prefix (#28, GW-1 to GW-10), which this step does not build.** #28 adds
+  the prefix to the build key (GW-6) and appends one rewriter that runs last, over index text too
+  (GW-5). So each of these is decided in exactly one method:
+  - **The build key** is `Plugins._key(state, view) -> tuple[Hashable, ...]`, which returns
+    `(state.generation, view.key)` now. `pinned()` computes it once per request and keeps it on the
+    `_Pin`. The memo is keyed by it, and `_make` is handed it. #28 appends the prefix to that tuple.
+    No other code builds a memo key or takes the tuple apart.
+  - **The run order** is `Plugins._chain(key) -> tuple[Rewriter, ...]`, which returns
+    `tuple(self._rewriters)` now, in the order added. Every rewriting `_make` does, indexes included,
+    runs `self._chain(key)`. "No rewriters" means that chain is empty.
+  - #28 adds its rewriter at the end of `_chain`'s result when the key carries a prefix. It is
+    never in `_rewriters`, so a server rewriter added later still runs before it. A request with no
+    prefix keeps an empty chain, and selenium-flow keeps its byte parity.
+  - **The prefix on a `Site`:** `Site` is frozen, and every field this step defines has no default.
+    #28 can add a defaulted field at the end without touching this step's code.
+  - Both seams are pinned by tests (Task 2, `test_the_build_key_is_one_extendable_value`; Task 3,
+    `test_the_chain_has_an_end_that_runs_last`), so #28 starts from behaviour that is already
+    tested.
 
 ## Global Constraints
 
@@ -326,14 +345,16 @@ async def test_a_kept_plugin_is_not_read_again(tmp_path):
     - `prompts: tuple[FilePrompt, ...]`
     - `agents: tuple[Agent, ...]`
     - `indexes: Mapping[str, TextResource | None]` (empty until Task 3)
-  - `@dataclass(frozen=True) class _Pin: state: _State; view: View; build: _Build`
+  - `_Key = tuple[Hashable, ...]`, the build key
+  - `@dataclass(frozen=True) class _Pin: state: _State; view: View; key: _Key; build: _Build`
   - `Plugins` gains:
     - `set_view(fn: Callable[[], View]) -> None`
+    - `_key(self, state: _State, view: View) -> _Key`, which returns `(state.generation, view.key)`.
+      It is the one place a build key is made; #28 extends it.
     - `async pinned() -> _Pin`
-    - `async _build_for(state: _State, view: View) -> _Build`
-    - `async _make(state: _State, view: View) -> _Build`
-    - `_builds: OrderedDict[tuple[int, Hashable], _Build]`, replaced by a new empty one in `serve`
-      and `set_view`
+    - `async _build_for(state: _State, view: View, key: _Key) -> _Build`
+    - `async _make(state: _State, view: View, key: _Key) -> _Build`
+    - `_builds: OrderedDict[_Key, _Build]`, replaced by a new empty one in `serve` and `set_view`
 - Produces, in `agents.py`: `AgentsExtension._agents(self) -> Awaitable[Sequence[Agent]]`
   (`async def`, default `return self._served()`), which `list_agents` and `get_agent` await. The
   sync `_served()` stays.
@@ -464,6 +485,20 @@ async def test_a_failing_view_fails_the_request(view):              # Review Foc
     async with Client(mcp.server) as client:
         with pytest.raises(MCPError):
             await request(client, "skills/list")
+
+async def test_the_build_key_is_one_extendable_value(monkeypatch):  # #28's seam (GW-6)
+    extra, built = {"now": "a"}, []
+    mcp = served((DEMO, None))
+    mcp.plugin_view(lambda: View("k", lambda plugin: built.append(extra["now"]) or True))
+    plain = type(mcp._plugins)._key
+    monkeypatch.setattr(type(mcp._plugins), "_key",
+                        lambda self, state, view: (*plain(self, state, view), extra["now"]))
+    for now in ("a", "b", "a"):
+        extra["now"] = now
+        async with Client(mcp.server) as client:
+            await client.list_prompts()
+    assert built == ["a", "b"]           # one view key, two build keys, each built once
+    assert plain(mcp._plugins, mcp._plugins._state, View("k", bool)) == (mcp.generation, "k")
 ```
 
   `listed_by(client)` is `plugin_server.listed`'s body over a client already open. Add it to
@@ -476,13 +511,15 @@ async def test_a_failing_view_fails_the_request(view):              # Review Foc
   - **`pinned()`:**
     - when `_CALL.get()` holds a slot with `self` in `pins`, return that pin;
     - else read `state = self._state`, then `view = self._view() if self._view else _EVERY`, then
-      `build = await self._build_for(state, view)`;
-    - store the pin in the slot when there is one, and return it.
+      `key = self._key(state, view)`, then `build = await self._build_for(state, view, key)`;
+    - store `_Pin(state, view, key, build)` in the slot when there is one, and return it.
   - **`_build_for`:**
     - capture `memo = self._builds`;
-    - on a hit, `move_to_end` and return;
-    - else `await self._make(state, view)`. Store it only when `memo is self._builds`, then
+    - on a hit for `key`, `move_to_end` and return;
+    - else `await self._make(state, view, key)`. Store it only when `memo is self._builds`, then
       `popitem(last=False)` while `len(memo) > BUILDS`.
+    - Nothing but `_key` builds or unpacks a key. `_make` takes the view's key from `view.key` and
+      the generation from `state`, never from the tuple.
   - **`_make`** (this task):
     - `admitted = tuple(s for s in state.current if view.admits(s.plugin))`;
     - the catalogue is every admitted `catalogue` merged in order, and the prompts and agents are
@@ -567,6 +604,10 @@ async def test_a_failing_view_fails_the_request(view):              # Review Foc
     - `by_name: Mapping[str, str]`
     - `prefix: str` (the `named` prompt and agent prefix)
   - `Plugins.add_rewriter(fn: Rewriter) -> None` appends to `_rewriters` and starts a new memo.
+  - `Plugins._chain(self, key: _Key) -> tuple[Rewriter, ...]` returns `tuple(self._rewriters)`. It
+    is the one place the run order is decided, and the end #28 appends its last rewriter to.
+    Every `run` in `_make`, indexes included, uses `chain = self._chain(key)`, computed once per
+    build. `not chain` is what "no rewriters" means.
   - `plugins.__all__` adds `Site`.
 - Produces, on `QuickMCP`: `add_rewriter(fn: Callable[[Site, str], str]) -> None`.
 
@@ -714,6 +755,21 @@ async def test_a_rewriter_added_later_rebuilds():                     # Review F
     assert (await listed(mcp))[0] == ["greet"]
     mcp.add_rewriter(lambda site, text: None if site.kind == "command" else text)
     assert (await listed(mcp))[0] == []
+
+async def test_the_chain_has_an_end_that_runs_last(monkeypatch):      # #28's seam (GW-5)
+    mcp = served((DEMO, None))
+    def last(site, text):
+        return text.replace("skill://", "gw+skill://")
+    plain = type(mcp._plugins)._chain
+    monkeypatch.setattr(type(mcp._plugins), "_chain",
+                        lambda self, key: (*plain(self, key), last))
+    async with Client(mcp.server) as client:      # no server rewriter: the end alone rewrites
+        index = (await client.read_resource("skill://t/demo-guide/_index.md"))[0].text
+    assert "gw+skill://t/demo-guide/SKILL.md" in index
+    mcp.add_rewriter(lambda site, text: text.replace("gw+", "early+"))  # added later, runs first
+    async with Client(mcp.server) as client:
+        entry = (await client.read_resource(ENTRY))[0].text
+    assert "gw+skill://demo-guide/references/GUIDE.md" in entry and "early+" not in entry
 ```
 
   `read_bytes` is `test_skills.read_bytes`. Move it to `skill_server.py` and import it in both.
@@ -726,8 +782,10 @@ async def test_a_rewriter_added_later_rebuilds():                     # Review F
     skips it with the same reason as today), then `parse_prompt`. It records `_File`s and
     `skill_dirs`. `skill_dirs` comes from `_skill_folders`' location, relative to the root, with
     `.` written `""`.
-  - **`_make` with no rewriter** is Task 2's.
-  - **`_make` with rewriters**, for each admitted served plugin, in order:
+  - **The chain.** `_make` starts with `chain = self._chain(key)`.
+  - **`_make` with an empty chain** is Task 2's.
+  - **`_make` with a chain**, for each admitted served plugin, in order (every `run` below is
+    `run(chain, site, text)`):
     - **skills:** `run` over each file `text_of` admits. When no text changed, reuse the skill. Else
       `Skill.from_files` the files, each changed one as UTF-8. A `ValueError` from it, or a `name`
       other than the original's, fails the skill.
