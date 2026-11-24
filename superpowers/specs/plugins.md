@@ -390,11 +390,14 @@ So does one that returns anything but a string, and a rewrite after which the fi
 as the skill, command or agent it was, under the same name. An index that fails is not served for
 that view: a read of it fails as a missing URI's does. The rest of the build is served.
 
-**PLUG-60.** *(proposed)* `kubed.mcp.plugins.to_mcp_form` is a rewriter that writes a plugin's local
+**PLUG-60.** `kubed.mcp.plugins.to_mcp_form` is a rewriter that writes a plugin's local
 forms as the addresses it is served at: `${CLAUDE_PLUGIN_ROOT}/<path>` and `${CLAUDE_SKILL_DIR}/<path>`
 inside a skill as the `skill://` URI of that file, and a qualified name, `<plugin>:<skill>`, of an
 admitted plugin's skill as its `SKILL.md` URI. A form that names nothing served stays as written. A
-server adds it as any rewriter.
+server adds it as any rewriter. `${CLAUDE_PLUGIN_ROOT}/<path>` is rewritten when `<path>` is at or
+below a skill folder the plugin serves, the deepest winning, and keeps the rest of the path. A
+qualified name resolves in the first admitted plugin of that manifest name serving the skill, and
+`/<plugin>:<name>`, a command, stays.
 
 ## Loaders, again
 
