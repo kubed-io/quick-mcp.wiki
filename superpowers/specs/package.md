@@ -59,10 +59,12 @@ the [facade](facade.md). The `tasks` extra adds
 `fastmcp[tasks]` in the same range. The `build` and `test` extras are for the repository's own
 pipeline and are never needed at runtime.
 
-**PKG-22.** *(proposed)* The `telemetry` extra holds every package the [telemetry](telemetry.md) area
-starts: `pyroscope-io`, `pyroscope-otel`, `opentelemetry-distro`, `opentelemetry-sdk`, `opentelemetry-exporter-otlp-proto-http`,
-`opentelemetry-exporter-prometheus` and `opentelemetry-instrumentation-logging`. None of them is a runtime dependency, so a plain `kubed-mcp`
-install carries none. A server's image that wants telemetry installs `kubed-mcp[telemetry]`.
+**PKG-22.** The `telemetry` extra holds every package the [telemetry](telemetry.md) area starts:
+`pyroscope-io`, `pyroscope-otel`, `opentelemetry-distro`, `opentelemetry-sdk`,
+`opentelemetry-exporter-otlp-proto-http`, `opentelemetry-exporter-prometheus` and
+`opentelemetry-instrumentation-logging`. None of them is a runtime dependency, so a plain
+`kubed-mcp` install carries none. A server's image that wants telemetry installs
+`kubed-mcp[telemetry]`.
 
 **PKG-21.** The package ships a `py.typed` marker, so a consumer's type checker reads the package's
 own annotations, and `Inject[T]` as `T` (DI-13).

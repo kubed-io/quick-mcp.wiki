@@ -109,12 +109,13 @@ value arrives as given, spaces and commas included.
 
 **TEL-13.** An OpenTelemetry provider that's already set, by `opentelemetry-instrument` or by the
 server, is kept. With a tracer provider set, `QuickMCP` doesn't configure OpenTelemetry a second
-time. With only some providers set, it configures the rest, and builds no second exporter for the
-ones it keeps. It still adds the span processor (TEL-14) to the tracer provider when that provider is the
-SDK's, and the call metrics (TEL-16) record to the global meter provider, whoever set it. When the
-signals stop, only the providers `QuickMCP` set are shut down: one that was already set keeps
-running, and the span processor goes quiet. Logging instrumentation that's already on is kept, and
-stopping removes only what `QuickMCP` added.
+time: a meter provider nobody set stays unset, and the call metrics (TEL-16) record nowhere until
+the server sets one. With a meter or logger provider set and no tracer provider, it configures the
+rest, and builds no second exporter for the ones it keeps. It still adds the span processor (TEL-14)
+to the tracer provider when that provider is the SDK's, and the call metrics record to the global
+meter provider, whoever set it. When the signals stop, only the providers `QuickMCP` set are shut
+down: one that was already set keeps running, and the span processor goes quiet. Logging
+instrumentation that's already on is kept, and stopping removes only what `QuickMCP` added.
 
 **TEL-14.** With profiles on as well, `pyroscope-otel`'s span processor is added to the
 tracer provider, so a profile carries the id of the request span it was sampled in, and a trace backend
@@ -130,7 +131,7 @@ their formats and its level stay as the server set them, and records only gain t
 fields. The one exception is an `OTEL_LOGS_EXPORTER` that exports records, which adds OpenTelemetry's
 own handler to root.
 
-**TEL-16.** *(proposed)* With `otel` on, `QuickMCP` adds FastMCP's `UsageMiddleware` first in the
+**TEL-16.** With `otel` on, `QuickMCP` adds FastMCP's `UsageMiddleware` first in the
 server's middleware, ahead of everything that can answer a request, with `user_id="omit"`. Every tool
 call and prompt render is then recorded on `mcp.server.operation.duration`, named and labelled by the
 OpenTelemetry MCP conventions. Unknown component names are left off, so the series stay bounded.
@@ -138,9 +139,10 @@ Because it runs first, it records each request as the client sent it. That inclu
 server's own middleware rewrites further in, such as an address it strips a prefix from, and requests
 that middleware refuses.
 
-**TEL-17.** *(proposed)* Metrics leave the server as `OTEL_METRICS_EXPORTER` says: pushed over OTLP by
-default, or served for scraping on a port of their own with `prometheus`. `QuickMCP` adds no route to
-the server. A server's own instruments, from OpenTelemetry's global meter provider, leave the same way.
+**TEL-17.** Metrics leave the server as `OTEL_METRICS_EXPORTER` says when `QuickMCP` configures the
+meter provider (TEL-13): pushed over OTLP by default, or served for scraping on a port of their own
+with `prometheus`. `QuickMCP` adds no route to the server. A server's own instruments, from
+OpenTelemetry's global meter provider, leave the same way.
 
 ## Not now
 

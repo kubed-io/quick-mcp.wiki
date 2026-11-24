@@ -39,9 +39,10 @@ type, `type(config)` (DI-12).
 **APP-5.** A `lifespan` option runs as the server's lifespan, and the container's shutdown (DI-10)
 runs after it ends, also when it fails.
 
-**APP-6.** `QuickMCP` puts one middleware of its own outermost on the server, before any passed as
-an option or added later. It opens the per-call slot transients are kept in (DI-8), so every
-middleware and handler of a request sees the same call.
+**APP-6.** `QuickMCP` puts one middleware of its own on the server, ahead of any passed as an option
+or added later. Only the call metrics (TEL-16) come before it, when `otel` is on, so they record
+what the client received. It opens the per-call slot transients are kept in (DI-8), so every
+middleware and handler inside it sees the same call.
 
 **APP-13.** `mcp.websocket_route(path, endpoint, *, name=None)` serves a Starlette WebSocket endpoint
 at `path` on the HTTP app, beside the custom routes. `path` is used as given, as `custom_route`'s

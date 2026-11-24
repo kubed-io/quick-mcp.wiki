@@ -3,8 +3,8 @@
 > **History.** Written 2026-11-24 for Dr K: the plan of record for the third telemetry piece, TEL-16
 > and TEL-17, as the [design](2026-11-24-telemetry-design.md) and its rulings settled them. It also
 > edits APP-6 and takes *(proposed)* off TEL-16, TEL-17 and PKG-22. Dr K's review of Task 1 added
-> Task 3 (TEL-13: never shut down a provider `QuickMCP` didn't install) and TEL-12's wording. Not built
-> yet.
+> Task 3 (TEL-13: never shut down a provider `QuickMCP` didn't install) and TEL-12's wording. Shipped in
+> #32.
 > **Overtaken:** nothing yet.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

@@ -1,10 +1,12 @@
 # Telemetry: design
 
-> **History.** TEL-1 to TEL-10 are built (#25), and TEL-11 to TEL-15 are built (#30). TEL-16, TEL-17
-> and PKG-22 are still *(proposed)* in the living spec: [telemetry](../specs/telemetry.md) and
-> [package](../specs/package.md).
+> **History.** Shipped in #25, #30 and #32. What it asked for now lives in the living spec:
+> [telemetry](../specs/telemetry.md) (TEL-1 to TEL-17), [package](../specs/package.md) (PKG-22) and
+> [app](../specs/app.md) (APP-6, where the call metrics sit).
 > **Overtaken:** "Open for the builder" is answered by the plan
-> [2026-11-24-telemetry-otel](2026-11-24-telemetry-otel.md), design rows 1 to 12.
+> [2026-11-24-telemetry-otel](2026-11-24-telemetry-otel.md), design rows 1 to 12. TEL-13 is reworded
+> by the plan [2026-11-24-telemetry-metrics](2026-11-24-telemetry-metrics.md): a provider already set
+> is kept, kind by kind, and only the providers `QuickMCP` set are shut down.
 
 ## Why
 
