@@ -156,6 +156,9 @@ telemetry = [
 
 `.github/workflows/test.yml`, the Install step: `run: pip install .[test,tasks,telemetry]`.
 
+*As built:* the code agent can't write workflow files, so the `test` extra pulls in
+`kubed-mcp[telemetry]` and the workflow's `pip install .[test,tasks]` installs pyroscope-io as it is.
+
 - [ ] **Step 5: Edit FAC-1 and FAC-2 in the wiki**
 
 FAC-1 gains: "`Telemetry` and `TelemetrySettings` are the [telemetry](telemetry.md) area's."
