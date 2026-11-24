@@ -22,6 +22,7 @@ CONTRIBUTING.md.
 | [Telemetry](telemetry.md) | TEL | The `Telemetry` settings, the signals' lifetime, profiles to Pyroscope, OpenTelemetry from the standard `OTEL_*` variables, the link from spans to profiles, trace ids on log records, and FastMCP's call metrics |
 | [Delivery](delivery.md) | DLV | What a client can take and what is listed for it: `X-MCP-Resources` and the resource tools, `X-MCP-Listed`, the `X-MCP-Via` preset, defaults per config and per client, instructions per request |
 | [Bundles](bundles.md) | BND | A server's plugins as a Claude Code marketplace: the routes, the archive per bundle, and translating served text back into a local plugin's forms |
+| [Gateway](gateway.md) | GW | Serving through a multiplexing gateway: the resource prefix a route injects, taken off incoming addresses and written into every address in served text |
 
 An area file avoids the names of the wiki's top-level pages. A GitHub wiki addresses a page by its
 basename, ignoring case and folder, so `specs/home.md` would answer to the same address as
