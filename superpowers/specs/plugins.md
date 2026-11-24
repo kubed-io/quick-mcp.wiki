@@ -481,29 +481,81 @@ reports renames on `/health` (its AGT-14) from it.
 ## Prompts and agents as resources
 
 **PLUG-66.** *(proposed)* Each served prompt is also the resource `prompts://<namespace>/<path>`,
-`<path>` being its file's path below its commands folder, and each served agent the resource
-`agents://<namespace>/<path>`, its file's path below the agents folder. Each reads as the file's
-bytes as served (PLUG-56), `text/markdown`, frontmatter kept: the same text a local install of the
-plugin holds before Claude Code reads it.
+and each served agent the resource `agents://<namespace>/<path>`. Addresses are by file, while
+names are by stem (PLUG-22, PLUG-28):
+- `<path>` is the file's path below the commands or agents folder it was read from;
+- a file the manifest lists by name is at its path below that kind's conventional folder
+  (`commands/`, `agents/`) when it is inside it, and below the plugin root otherwise: a listed
+  `./extra/x.md` is `prompts://<namespace>/extra/x.md`, the prompt `x`;
+- an address keeps its file's name: `x.prompt.md`, the prompt `x` (PLUG-62), is at `…/x.prompt.md`;
+- an agent served as `<name>@<plugin>` (PLUG-64) is at `agents://<namespace>/<name>@<plugin>.md`,
+  its served name, and a plugin that gets the plain name back (PLUG-50) has its file's address back.
 
-**PLUG-67.** *(proposed)* These resources are listed only as [delivery](delivery.md) says (DLV-6),
+An address is percent-quoted as a skill's URI is, with `/` and `@` kept. Each resource reads as the
+file as served (PLUG-56), `text/markdown`, frontmatter kept: with no rewriter, or one that leaves
+the file's text as it was, the file's bytes as read; otherwise the rewritten text. That is the
+same text a local install of the plugin holds before Claude Code reads it.
+
+An address is a claim, as a name is (PLUG-18), whatever namespace makes it. Within one plugin the
+first file read keeps it, and a later one is skipped whole, its prompt or agent included, with the
+warning naming both files and the reason `<address> is already served by <first path>`. A plugin
+with a file at an address that an earlier plugin in its set serves is refused (PLUG-3), with
+`<address> is already served by plugin <name>`; an agent's address is claimed after its name is
+decided. A file whose address has `_index.md` or `_index.json` as a segment, its own file name
+included, is skipped with the reason `its address <address> is its folder's index` (SKL-11).
+
+**PLUG-67.** *(proposed)* These resources are listed only as [delivery](delivery.md) says (DLV-8),
 and by default they are not. They always read by their exact URI, under the view (PLUG-54).
 
-**PLUG-68.** *(proposed)* Every folder a served prompt or agent file sits in, `prompts://<namespace>`
-and `agents://<namespace>` included, is a directory resource, with its children and its two index
-files, as a skill's folders are (SKL-11 to SKL-18), and `resources/directory/read` answers for it.
+**PLUG-68.** *(proposed)* Every folder a served prompt or agent file sits in is a directory
+resource, with its children and its two index files, as a skill's folders are (SKL-11 to SKL-18).
+The top folder is the namespace: for `grafana/loki`, `prompts://grafana/loki` is a folder, and
+`prompts://grafana` is one only when a plugin under `grafana` serves a prompt. A folder's children
+are the files and folders directly in it, from every plugin the view admits, sorted by URI:
+- a file's row is its resource: its MCP name, its prompt's or agent's description, `text/markdown`,
+  and its `_meta` (PLUG-69, PLUG-70);
+- a folder's row is `inode/directory`, named `<namespace>/<path>`, with the description
+  `A folder of prompts in <namespace>` or `A folder of agents in <namespace>`.
 
-**PLUG-69.** *(proposed)* `prompts://<namespace>/_index.json` also has, on each prompt's row,
-`_meta["io.kubed/prompt"]`: the prompt's MCP `name`, its `arguments` as `prompts/list` gives them,
-and the frontmatter's `disable-model-invocation` and `user-invocable` when the file sets them. A
-reader that registers prompts as commands takes all of it from that one read.
+An index is rendered and rewritten with the build (PLUG-56), as a skill folder's is. Its `Site`
+(PLUG-57) is the first admitted plugin with a file in the folder, and `path` is that folder's path
+in it: the file's root-relative folder, less one segment for each folder between the index's folder
+and the file.
 
-**PLUG-70.** *(proposed)* `agents://<namespace>/_index.json` also has, on each agent's row,
-`_meta["io.kubed/agent"]`: the agent's MCP `name` and what `agents/get` gives as its
-`_meta["io.kubed/agent"]` (PLUG-33), so one read gives everything needed to register every agent.
+`resources/directory/read` and `NameTheIndex` (SKL-14, SKL-18) answer for these folders from the
+server's first plugin, whatever its plugins serve. The agents extension (PLUG-27) binds
+`resources/directory/read`, and the Skills extension the plugin layer brings (PLUG-20) does not
+bind it again, so it is bound once. Only the Skills extension declares it (`directoryRead`, SKL-20).
+A server whose plugins serve no skill answers it without declaring it, and its indexes read with
+plain `resources/read` (SKL-15).
+
+**PLUG-69.** *(proposed)* Each prompt's row has `_meta["io.kubed/prompt"]`, both in whichever
+folder's `_index.json` holds it and in `resources/directory/read`. That holds:
+- the prompt's MCP `name`;
+- its `arguments` as `prompts/list` gives them;
+- each invocation key PLUG-23 names (`disable-model-invocation`, `user-invocable`,
+  `argument-hint`) that the served file's frontmatter sets, as written.
+
+The keys are read from the served file's frontmatter, so a reader's `Prompt` (PLUG-62) has them
+too. A file without a header that parses as a mapping adds none, and a value that does not
+survive a trip through JSON is left out. A reader registers every prompt by walking the
+namespace's folders from `prompts://<namespace>/_index.json`, and takes all of it from those reads.
+
+**PLUG-70.** *(proposed)* Each agent's row, in the same places, has as `_meta` everything
+`agents/get` gives as the agent's `_meta` (PLUG-31): `io.kubed/agent` (PLUG-33) with the agent's
+MCP `name` added, and the server's own keys (PLUG-73). A reader registers every agent by walking
+the namespace's folders from `agents://<namespace>/_index.json`.
 
 **PLUG-71.** *(proposed)* The extensions are unchanged by these resources: `agents/list`,
 `agents/get` and `prompts/get` answer as before, from the same files.
 
-**PLUG-72.** *(proposed)* `prompts://` and `agents://` are reserved in a server that has a plugin: a
-resource or template of the server's own under either scheme is refused when it is added.
+**PLUG-72.** *(proposed)* `prompts://` and `agents://` are reserved in a server that has a plugin:
+- once the server has a plugin, `mcp.resource` refuses a resource or template under either
+  scheme, compared in lowercase, with a `ValueError`;
+- a server that already has a resource or template of its own under either scheme cannot serve
+  its first plugin: `add_plugin` and `staging.add` refuse it (PLUG-3), and so does
+  `mcp.serve(staging)`, with the reason
+  `the server has its own resource at <uri>, and prompts:// and agents:// are the plugins'`.
+
+Resources that a server brings through `add_provider`, or adds on `mcp.server` directly, are not
+checked: the first provider to answer an address wins.
