@@ -54,7 +54,9 @@ The spec rows say what a client sees. These are the calls below them, each one t
 5. **Across plugins:**
    - `_owned` adds every prompt and agent file's URI;
    - `_carry` refuses a prompt's URI before entry, as it refuses a prompt's name;
-   - agent URIs are checked against the set's owners after `_enter`, before the plugin is appended.
+   - `_enter` checks each agent's URI against the set's owners once its name is decided, and an
+     agent whose URI is held is skipped (`_skip_agent`), never refusing the plugin (Dr K's ruling
+     on #36, PLUG-64). The skipped agent claims no name.
 
    A prompt URI is also refused at read (`_read`'s `_claim` with `owners`), as a prompt name is.
 6. **A text is served as it was read unless the build changed it.** `_Material.text` is
@@ -172,7 +174,7 @@ async def test_a_listed_file_outside_its_folder_is_at_its_root_path(tmp_path):
     # plugin.json {"name": "p", "commands": ["./extra/x.md", "./commands/db/y.md"],
     #              "agents": ["./more/scout.md", "./agents/sub/helper.md"]}
     assert commands == ["prompts://kit/db/y.md", "prompts://kit/extra/x.md"]
-    assert plugin.prompts == ("kit_y", "kit_x")  # names stay the stem (PLUG-22)
+    assert plugin.prompts == ("kit_x", "kit_y")  # manifest order; names stay the stem (PLUG-22)
     assert agents == ["agents://kit/more/scout.md", "agents://kit/sub/helper.md"]
 
 async def test_a_renamed_agent_is_at_its_served_name(tmp_path):
@@ -196,8 +198,13 @@ def test_a_later_plugins_address_refuses_it(tmp_path):
     # alpha under kit: commands/extra/a.md; beta under kit: manifest lists ./extra/a.md
     with pytest.raises(PluginError, match=r"prompts://kit/extra/a\.md is already served by plugin alpha"):
         mcp.add_plugin(beta, namespace="kit")
-    # and agents: alpha agents/x.md named y; beta agents/x.md named z, both under kit
-    with pytest.raises(PluginError, match=r"agents://kit/x\.md is already served by plugin alpha"): ...
+
+def test_a_later_plugins_agent_address_skips_the_agent(tmp_path, caplog):
+    # alpha agents/x.md named y; beta agents/x.md named z and agents/w.md, both under kit
+    beta = mcp.add_plugin(beta_root, namespace="kit")  # not refused (PLUG-64)
+    assert beta.agents == ("kit_w",)  # z never claimed its name; kit_ is PLUG-63's prefix
+    assert ("agents/x.md", "agents://kit/x.md is already served by plugin alpha") in beta.skipped
+    assert "agent file agents/x.md is skipped: agents://kit/x.md is already served by plugin alpha" in caplog.text
 
 @pytest.mark.parametrize("path", ["commands/_index.md", "commands/_index.json/x.md", "agents/_index.md"])
 def test_a_file_at_an_index_address_is_skipped(tmp_path, path):  # Review Focus 2
@@ -216,8 +223,9 @@ there are no address skips or refusals.
   which `skills._is_index` is true is skipped (warning `prompt <path> is skipped: <reason>` or
   `agent file <path> is skipped: <reason>`) before it is parsed. A command claims
   `((uri, uri), (f"prompt:{name}", f"prompt {name}"))` through `_claim` and an agent
-  `((uri, uri), (f"agent:{name}", f"agent {name}"))`, agents keeping `{}` for owners. `_carry` skips `agent:` and `agents://` keys before `_enter`, then raises on any
-  `agents://` key of `_owned(entered)` held in `self._owners`, before appending.
+  `((uri, uri), (f"agent:{name}", f"agent {name}"))`, agents keeping `{}` for owners. `_carry` skips `agent:` and `agents://` keys before `_enter`,
+  and `_enter` skips an agent whose URI, as its name gives it, is in `owners` or taken by an agent
+  entered before it, with the reason `<uri> is already served by plugin <owner>`.
 
 - [ ] **Step 4: Run** `pytest` and `ruff check .`. Expected: all pass, and
   `tests/test_readers_and_names.py` and `tests/test_rewriters.py` are unchanged. `Site.uri` for a

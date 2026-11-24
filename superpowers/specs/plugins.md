@@ -189,8 +189,8 @@ namespace's first segment and a `_` (PLUG-63): `greet` under `kit/tools` is `kit
 plugins under the server's name share prompt and agent names, and a name both serve clashes (PLUG-18).
 
 **PLUG-18.** Plugins added under one namespace merge: their skills, prompts and agents are served side
-by side. A skill URI or a prompt name that an earlier plugin serves refuses the new plugin (PLUG-3),
-with the reason `<what> is already served by plugin <name>`; an agent name that an earlier plugin
+by side. A skill URI, or a prompt's name or address (PLUG-66), that an earlier plugin serves refuses the
+new plugin (PLUG-3), with the reason `<what> is already served by plugin <name>`; an agent name that an earlier plugin
 serves is renamed or skipped as PLUG-64 says, never refusing the plugin. Within one plugin the
 first in path order is served and a later one with the same URI or name is skipped, with a warning: so
 `agents/review/security.md` (`review_security`) wins over `agents/review_security.md`. For a prompt or
@@ -454,8 +454,9 @@ a plugin kept into a set its earlier owner has left serves the plain name again.
 `<name>@<plugin>` that is served already, or that is not usable because `<plugin>` is not
 (PLUG-15), skips just that agent, with a warning and an entry in `skipped` (PLUG-44). The agents
 extension serves the renamed card and definition (PLUG-30, PLUG-31), and a build that re-parses the
-agent (PLUG-56) serves it under the name its set gave it. A skill URI or a prompt name that clashes
-still refuses the plugin (PLUG-18). This replaces PLUG-18 for agents across plugins; within one
+agent (PLUG-56) serves it under the name its set gave it, and an agent's address is claimed
+as PLUG-66 says. A skill URI or a prompt's name or address that clashes still refuses the plugin
+(PLUG-18). This replaces PLUG-18 for agents across plugins; within one
 plugin, the first in path order is served (PLUG-18).
 
 **PLUG-65.** `<name>@<plugin>` is the only served name that holds `@`, and a file can
@@ -498,10 +499,12 @@ same text a local install of the plugin holds before Claude Code reads it.
 
 An address is a claim, as a name is (PLUG-18), whatever namespace makes it. Within one plugin the
 first file read keeps it, and a later one is skipped whole, its prompt or agent included, with the
-warning naming both files and the reason `<address> is already served by <first path>`. A plugin
-with a file at an address that an earlier plugin in its set serves is refused (PLUG-3), with
-`<address> is already served by plugin <name>`; an agent's address is claimed after its name is
-decided. A file whose address has `_index.md` or `_index.json` as a segment, its own file name
+warning naming both files and the reason `<address> is already served by <first path>`. Across
+plugins, a prompt at an address an earlier plugin in its set serves refuses the plugin (PLUG-3,
+PLUG-18); an agent's is skipped, as PLUG-64 skips a `<name>@<plugin>` that is taken. Both say
+`<address> is already served by plugin <name>`, the agent's as a warning and an entry in `skipped`
+(PLUG-44). An agent's address is claimed after its name is decided, so it never refuses the plugin
+(PLUG-64), and a skipped agent claims no name. A file whose address has `_index.md` or `_index.json` as a segment, its own file name
 included, is skipped with the reason `its address <address> is its folder's index` (SKL-11).
 
 **PLUG-67.** *(proposed)* These resources are listed only as [delivery](delivery.md) says (DLV-8),
