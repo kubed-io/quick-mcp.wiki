@@ -395,23 +395,61 @@ replaces PLUG-9's refusal for `file`.
 
 ## Readers and names
 
-**PLUG-62.** *(proposed)* `mcp.command_reader(fn)` reads every command from then on: `fn(path, name,
-plugin)` returns a FastMCP `Prompt` to serve, or a string, the reason it is skipped (PLUG-25). The
-default reads PLUG-23 to PLUG-26. A server reads its own dialects through it, and every other rule
-here, the name, the namespace, the clash and the resources (PLUG-66), still applies.
+**PLUG-62.** *(proposed)* `mcp.command_reader(fn)` reads the commands of every plugin read from then
+on, and returns `fn`. `fn(text, path, name, plugin)` is given the command file's text as served,
+its `path` from the plugin root, `/`-separated, the `name` it is served under (PLUG-22, PLUG-63) and
+the `Plugin` it is in, and returns a FastMCP `Prompt` to serve, or a string: the reason the command
+is skipped. It runs:
+- once when the plugin is read, on the text as read: a string, a raise or any other result skips
+  the command (PLUG-44) with the warning `prompt <path> is skipped: <reason>`, and a `Prompt` claims
+  the name (PLUG-18);
+- again in each build (PLUG-55) whose text for the command differs from the text read, on that
+  text: there a skip fails the prompt for that build, as a rewriter does (PLUG-59);
+- never otherwise: with no rewriter, or text a build leaves unchanged, the first `Prompt` is served.
+
+A plugin is read and built by the reader set when it was read, and no build reads the disk. A
+`Prompt` named otherwise is served under the layer's name. The default reader,
+`kubed.mcp.prompts.read_command`, reads PLUG-23 to PLUG-26. Every other rule here, the name, the
+namespace, the clash, the gateway's prefix in what it renders (GW-7) and the resources (PLUG-66),
+applies to any reader's `Prompt`.
 
 **PLUG-63.** *(proposed)* Under a namespace other than the server's name, a prompt's and an agent's
 prefix is the namespace's first segment, `_`-joined: `greet` under `kit/tools` is `kit_greet`. This
-replaces PLUG-17's prefix of the whole namespace.
+replaces PLUG-17's prefix of the whole namespace. So two plugins under `grafana/loki` and
+`grafana/k6` that both serve `greet` clash on `grafana_greet`, and the later is refused (PLUG-18).
 
-**PLUG-64.** *(proposed)* An agent name that a plugin served earlier under the same prefix already
-holds does not refuse the new plugin: its agent is served as `<name>@<plugin>`, `<plugin>` the new
-plugin's manifest name, with a warning naming both plugins. The plugin served first keeps the plain
-name. A skill URI or a prompt name that clashes still refuses the plugin (PLUG-18). This replaces
-PLUG-18 for agents across plugins; within one plugin, the first in path order is served (PLUG-18).
+**PLUG-64.** *(proposed)* An agent's served name is decided when its plugin enters a set
+(`add` or `keep`, PLUG-50), against the agents of the plugins already in it. One whose name is
+already served there does not refuse the plugin: it is served as `<name>@<plugin>`, `<plugin>` the
+entering plugin's `name`, with the warning `agent <name> is already served by plugin <owner>, so
+plugin <plugin> serves it as <name>@<plugin>`. The plugin in the set first keeps the plain name, so
+a plugin kept into a set its earlier owner has left serves the plain name again. A
+`<name>@<plugin>` that is served already, or that is not usable because `<plugin>` is not
+(PLUG-15), skips just that agent, with a warning and an entry in `skipped` (PLUG-44). The agents
+extension serves the renamed card and definition (PLUG-30, PLUG-31), and a build that re-parses the
+agent (PLUG-56) serves it under the name its set gave it. A skill URI or a prompt name that clashes
+still refuses the plugin (PLUG-18). This replaces PLUG-18 for agents across plugins; within one
+plugin, the first in path order is served (PLUG-18).
 
 **PLUG-65.** *(proposed)* `<name>@<plugin>` is the only served name that holds `@`, and a file can
 never claim it, since a file's own name cannot hold `@` (PLUG-39).
+
+**PLUG-73.** *(proposed)* `mcp.agent_meta(fn)` adds a server's own keys to each agent's
+`agents/get` `_meta`, beside `io.kubed/agent` (PLUG-33), and returns `fn`; a second call replaces
+the first. `fn(name, plugin)` runs once per agent when its plugin enters a set (PLUG-64), after the
+agent's name is decided, with that name and the `Plugin` as it enters, and never on a read. It
+returns a dict, or None for nothing to add. A returned `io.kubed/agent` key is dropped with a
+warning, as is a result that is not a dict or does not survive a trip through JSON. An `fn` that
+raises leaves that agent unserved in that set, with an error naming the agent and the reason and an
+entry in `skipped`. The `agents/list` card is unchanged. mcp-kb serves
+`io.kubed.mcp-kb/agent` through it, for talent-show's `kb-agents`.
+
+**PLUG-74.** *(proposed)* `Plugin.agent_files` holds an `AgentFile(name, path, renamed)` for each
+agent the plugin serves in its set, in path order: `name` the served name, `path` its file's from
+the plugin root, `/`-separated as `skipped` writes it, and `renamed` True when it is served as
+`<name>@<plugin>` (PLUG-64). It is filled when the plugin enters a set, so `keep` updates it.
+`AgentFile` is exported from `kubed.mcp.plugins`. mcp-kb refuses agent files by path (its AGT-3) and
+reports renames on `/health` (its AGT-14) from it.
 
 ## Prompts and agents as resources
 
