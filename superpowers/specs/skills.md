@@ -40,8 +40,9 @@ is derived from the catalogue served for the request, never fixed when the provi
 
 **SKL-4.** `serve(server, skills)` adds one `EntryOnlySkillProvider`, `skills` itself when it is
 one. The provider brings the extension (SKL-20), which FastMCP registers once however many providers
-bring it. The first call on a server also adds `AdvertiseLegacyExtensions` for the extension
-(SKL-22) and `NameTheIndex` (SKL-18); a later call adds neither again.
+bring it. A call also adds `AdvertiseLegacyExtensions` for the extension (SKL-22) unless one on
+the server declares it already, and `NameTheIndex` (SKL-18) unless the server has one, so a later
+call adds neither again.
 
 ## Loading
 
@@ -134,7 +135,9 @@ file, a folder miss or `skills/list`.
 
 **SKL-20.** `SkillsExtension` is FastMCP's Skills extension (`io.modelcontextprotocol/skills`) with
 only what it lacks. It declares `{"directoryRead": true}`, binds FastMCP's own `skills/list` and
-`skills/get` handlers for every protocol version, and adds `resources/directory/read`. Its
+`skills/get` handlers for every protocol version, and adds `resources/directory/read`, unless an
+extension registered on the server before it binds it already (the plugin layer's agents extension,
+PLUG-68). Its
 `clone()` is the same class, so a server that mounts one serving skills registers this extension,
 not FastMCP's. Each addition goes when FastMCP ships it.
 

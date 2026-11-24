@@ -78,14 +78,16 @@ The spec rows say what a client sees. These are the calls below them, each one t
    address, from `<scheme>://<namespace>` down, is a folder. So with plugins under `kit` and
    `kit/tools`, `prompts://kit/tools` is a child of `prompts://kit`. Without a plugin under `kit`
    that serves a prompt, `prompts://kit` is no folder.
-10. **The folder methods ride on the agents extension.** `_Agents`, which the first plugin always
-    brings (PLUG-27), adds `_DirectoryRead(self).binding()` to its methods, and `_Agents.children`
-    asks every provider as `SkillsExtension.children` does. The Skills extension the plugin layer
-    brings is `_PluginSkillsExtension`, which is `SkillsExtension` without that binding and still
-    declares `directoryRead`. That binds the method once in every order, and no new extension id
-    is declared. `skills.serve` checks for `NameTheIndex` and for its legacy advertising
-    separately, so a prompts-only first plugin that added `NameTheIndex` does not stop a later
-    skills plugin from being advertised.
+10. **The folder methods ride on whichever extension comes first.** `_Agents`, which the first
+    plugin always brings (PLUG-27), binds `resources/directory/read` as `SkillsExtension` does,
+    and `_Agents.children` asks every provider as `SkillsExtension.children` does. Each leaves the
+    binding out when another extension already bound it (`skills._answered_elsewhere`, reading
+    FastMCP's `_extension_methods`), so it is bound once in every order, a server's own
+    `skills.serve` included, and no new extension id is declared. Built so in Task 4, replacing
+    this plan's `_PluginSkillsExtension`, which failed `skills.serve` then `add_plugin`, and a
+    prompts-only plugin then `skills.serve`. `skills.serve` checks for `NameTheIndex` and for its
+    legacy advertising separately, so a prompts-only first plugin that added `NameTheIndex` does
+    not stop a later skills plugin from being advertised.
 11. **"Has a plugin" is `Plugins._files is not None`.** That provider is added with the first plugin
     served and never removed, which is the moment PLUG-27 names. The reserved check (PLUG-72) reads
     the server's local resources and templates synchronously, because `add_plugin` is sync and is

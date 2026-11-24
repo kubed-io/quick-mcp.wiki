@@ -510,7 +510,7 @@ included, is skipped with the reason `its address <address> is its folder's inde
 **PLUG-67.** These resources are listed only as [delivery](delivery.md) says (DLV-8),
 and by default they are not. They always read by their exact URI, under the view (PLUG-54).
 
-**PLUG-68.** *(proposed)* Every folder a served prompt or agent file sits in is a directory
+**PLUG-68.** Every folder a served prompt or agent file sits in is a directory
 resource, with its children and its two index files, as a skill's folders are (SKL-11 to SKL-18).
 The top folder is the namespace: for `grafana/loki`, `prompts://grafana/loki` is a folder, and
 `prompts://grafana` is one only when a plugin under `grafana` serves a prompt. A folder's children
@@ -526,9 +526,11 @@ in it: the file's root-relative folder, less one segment for each folder between
 and the file.
 
 `resources/directory/read` and `NameTheIndex` (SKL-14, SKL-18) answer for these folders from the
-server's first plugin, whatever its plugins serve. The agents extension (PLUG-27) binds
-`resources/directory/read`, and the Skills extension the plugin layer brings (PLUG-20) does not
-bind it again, so it is bound once. Only the Skills extension declares it (`directoryRead`, SKL-20).
+server's first plugin, whatever its plugins serve. Whichever of the agents extension (PLUG-27) and
+the Skills extension (PLUG-20, or a server's own `serve()`, SKL-4) is registered first binds
+`resources/directory/read`, and the other does not bind it again, so it is bound once in every
+order. Either answers from every provider (SKL-21). Only the Skills extension declares it
+(`directoryRead`, SKL-20).
 A server whose plugins serve no skill answers it without declaring it, and its indexes read with
 plain `resources/read` (SKL-15).
 
