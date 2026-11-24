@@ -314,7 +314,8 @@ header as written. `skills` maps each name in the frontmatter's `skills` list th
 plugin serves to that skill's `SKILL.md` URI (PLUG-16); other names are left out, a `skills` that is
 not a list of strings counts as none, and the value is `{}` when none resolve.
 
-**PLUG-34.** An agent's instructions are its body as written. Nothing in them is rewritten.
+**PLUG-34.** An agent's instructions are its body as written, after the server's rewriters
+(PLUG-56); nothing else rewrites them.
 
 ## What is not served
 
@@ -359,7 +360,7 @@ never reuses an older one's build.
 
 ## Rewriting
 
-**PLUG-56.** *(proposed)* `mcp.add_rewriter(fn)` adds `fn(site, text) -> str` to an ordered list.
+**PLUG-56.** `mcp.add_rewriter(fn)` adds `fn(site, text) -> str` to an ordered list.
 The rewriters run in the order added over every text file a build serves (PLUG-55): a skill's text
 files, each command file and each agent file. They also run over each folder's `_index.md` and
 `_index.json`, which the layer renders for the build from what the build serves, whatever their
@@ -367,7 +368,7 @@ media type (PLUG-58); an index has no digest. They run when the build is made, n
 a skill's `_manifest`, its `skills/list` entry and its reads give the digest and size of the
 rewritten bytes. With no rewriter, a build serves the files as read.
 
-**PLUG-57.** *(proposed)* A `Site` is a frozen dataclass:
+**PLUG-57.** A `Site` is a frozen dataclass:
 
 | Field | Value |
 |---|---|
@@ -380,10 +381,10 @@ rewritten bytes. With no rewriter, a build serves the files as read.
 | `admitted` | the plugins the view admits, in the order served |
 | `skills` | each skill folder `plugin` serves, its root-relative path (`""` for the root itself) to the folder's `skill://` URI |
 
-**PLUG-58.** *(proposed)* A text file is one whose media type is `text/*` and whose bytes are UTF-8.
+**PLUG-58.** A text file is one whose media type is `text/*` and whose bytes are UTF-8.
 Any other file is served as it is, and no rewriter sees it.
 
-**PLUG-59.** *(proposed)* A rewriter that raises fails what it was rewriting: that skill, prompt or
+**PLUG-59.** A rewriter that raises fails what it was rewriting: that skill, prompt or
 agent is not served for that view, with an error naming the rewriter, the file and the reason.
 So does one that returns anything but a string, and a rewrite after which the file no longer reads
 as the skill, command or agent it was, under the same name. An index that fails is not served for
