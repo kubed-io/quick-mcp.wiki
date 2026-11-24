@@ -371,7 +371,8 @@ The algorithm `_plain` follows, because the tests leave choices in it:
 3. not dots                                   -> return uri
    split off the first "?" or "#" and what follows (kept as sent); split the path after "://"
    on "/"; drop "" and "."; ".." pops the last kept segment, or, with none kept, -> return
-   NOWHERE; return f"{scheme}://" + "/".join(kept) + the kept query or fragment
+   NOWHERE; return f"{scheme}://" + "/".join(kept) + "/" when the path ended in "/" and kept
+   is not empty (a trailing slash names no folder, SKL-11) + the kept query or fragment
 ```
 
 - [ ] **Step 1: Write the failing tests** in `tests/test_gateway_addresses.py`:
@@ -471,7 +472,9 @@ Expected: FAIL: `_plain` cannot be imported, and the prefixed reads miss.
     from None` when it gives one.
   - `on_request`: for `context.method` in `("skills/get", "resources/directory/read")` only, with
     `dots=False`. The message is a `Mapping` with a string `"uri"` (copied as `{**message, "uri":
-    passed}`) or a model with a string `uri` (copied with `model_copy`); anything else passes on.
+    passed}`); anything else passes on. FastMCP 4.2.5 hands an extension method its raw params as
+    a dict and folds back only a Mapping (`server/low_level.py:64-114`), so a model branch could
+    never take effect.
   - A read's contents name the URI the request carried: the `READS_BACK` test checks it. If FastMCP
     names them by the address passed down, `on_read_resource` returns the result with each
     content's URI set to `sent`.

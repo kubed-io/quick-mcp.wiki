@@ -53,7 +53,8 @@ provider is asked, in this order, so every provider sees the plain address:
 2. The request's own prefix is taken off.
 3. In `resources/read`, the address's dot segments are resolved, in its path alone: an empty or
    `.` segment goes, a `..` takes the segment before it, and a `..` with none before it resolves to
-   nothing. A query or fragment is kept as sent. `skills/get` and `resources/directory/read` match
+   nothing. A trailing `/` is kept, so it names no folder (SKL-11) and misses as it does without a
+   gateway. A query or fragment is kept as sent. `skills/get` and `resources/directory/read` match
    the address as sent (SKL-14), less the prefix.
 
 An address with any other prefix, or a prefixed one on a request with none, is left as sent and
