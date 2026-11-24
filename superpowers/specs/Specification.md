@@ -19,6 +19,8 @@ CONTRIBUTING.md.
 | [Facade](facade.md) | FAC | The FastMCP and MCP SDK names re-exported from `kubed.mcp`, `.protocol` and `.auth`, and `request_values()` |
 | [Plugins](plugins.md) | PLUG | `add_plugin`, `add_loader` and the registry, loaders, the Claude plugin manifest, namespaces, and serving a plugin's skills, its commands as prompts and its agents |
 | [Skills](skills.md) | SKL | The serving rules the plugin layer applies to every skill: catalogues, strict loading, the entry-only listing, reserved names, folders and their indexes, the Skills extension |
+| [Delivery](delivery.md) | DLV | What a client can take and what is listed for it: `X-MCP-Resources` and the resource tools, `X-MCP-Listed`, the `X-MCP-Via` preset, defaults per config and per client, instructions per request |
+| [Bundles](bundles.md) | BND | A server's plugins as a Claude Code marketplace: the routes, the archive per bundle, and translating served text back into a local plugin's forms |
 
 An area file avoids the names of the wiki's top-level pages. A GitHub wiki addresses a page by its
 basename, ignoring case and folder, so `specs/home.md` would answer to the same address as
