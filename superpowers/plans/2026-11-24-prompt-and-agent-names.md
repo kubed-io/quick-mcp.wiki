@@ -440,3 +440,53 @@ Expected: FAIL (`QuickMCP` has no `agent_meta`).
   `agents/get`."
 
 - [ ] **Step 6: Commit:** `feat: add a server's own agent _meta with mcp.agent_meta`
+
+---
+
+### Task 5: A command file's name drops a trailing `.prompt` (PLUG-22, PLUG-62)
+
+Added by Dr K on quick-mcp#33 after Task 4, for mcp-kb#82 (kb PLG-25, PRM-42). Copilot's prompt
+files are `x.prompt.md`, and VS Code runs one as `/x`: `.prompt.md` is the file type, not part of
+the name. Today the layer serves it as `x.prompt` (a dot is usable, PLUG-15), not as Copilot names it.
+
+**Files:**
+- Modify: `kubed/mcp/plugins.py` (`Plugins._read`, the command name)
+- Test: `tests/test_readers_and_names.py`
+- Modify: `docs/superpowers/specs/plugins.md` (PLUG-22, PLUG-37's table, PLUG-62), `CHANGELOG.md`
+
+**Interfaces:**
+- Produces: a command's last name segment is its file's stem with one trailing `.prompt` removed
+  (`x.prompt.md` is `x`, `x.prompt.prompt.md` is `x.prompt`). Nothing else in the
+  stem changes. The reader's `path`, the prompt resource's URI (PLUG-66) and agents are unchanged.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+async def test_a_prompt_files_name_drops_its_file_type(tmp_path):
+    root = write(tmp_path / "p", {"commands/x.prompt.md": command_md(),
+                                  "commands/db/x.prompt.md": command_md()})
+    assert (await listed(served((root, "kit"))))[0] == ["kit_db_x", "kit_x"]
+
+def test_a_command_and_a_prompt_file_of_one_name_clash(tmp_path, caplog):
+    # commands/x.md and commands/x.prompt.md: x.md is first in path order
+    assert plugin.prompts == ("kit_x",)
+    assert ("commands/x.prompt.md", "prompt kit_x is already served by commands/x.md") in plugin.skipped
+
+async def test_a_listed_prompt_file_outside_commands_is_its_stem(tmp_path):
+    # manifest={"commands": ["prompts/deep/x.prompt.md"]} serves kit_x
+```
+
+- [ ] **Step 2: Run them to see them fail.** Expected: FAIL (served as `kit_x.prompt`, and `x.md` beside it does not clash).
+
+- [ ] **Step 3: Implement.** In `_read`, the last segment is `path.stem.removesuffix(".prompt")`.
+
+- [ ] **Step 4: Run** `pytest` and `ruff check .`. Expected: all pass, and with no `.prompt.md`
+  file nothing served changes.
+
+- [ ] **Step 5: Spec and changelog.** PLUG-22: the file name without `.md` and one trailing
+  `.prompt`. PLUG-37's command row: `<stem>.md` or `<stem>.prompt.md`. PLUG-62: the rule, and that a
+  plugin's prompt files outside `commands/` are served by listing them, files or folders, as
+  `commands` entries in the manifest the server passes (PLUG-21). `### Added`: "A Copilot prompt
+  file, `x.prompt.md`, is served as the prompt `x`."
+
+- [ ] **Step 6: Commit:** `feat(plugins): name a prompt file x.prompt.md as the prompt x`

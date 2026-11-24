@@ -229,7 +229,9 @@ is the namespace: no prefix under the server's own, `<first segment>_` under ano
 | agent | `agents/<a>/…/<file>.md`, any depth | `<plugin>:<a>:…:<name>` | `<a>_…_<name>`, `<name>` the frontmatter's, else the stem | `agents/list`, `agents/get` |
 
 So `commands/db/migrate.md` is the prompt `db_migrate`, `kb_db_migrate` under `kb`, and
-`agents/review/security.md` named `security` is the agent `review_security`.
+`agents/review/security.md` named `security` is the agent `review_security`. One name follows
+Copilot, not Claude Code: a command file `x.prompt.md`, which Claude Code runs as
+`/<plugin>:x.prompt`, is the prompt `x` (PLUG-62).
 
 **PLUG-39.** Every segment of a command's or an agent's name, and the name they join into, must be a
 usable name (PLUG-15). A file whose name is not, `agents/x@y/r.md`, is skipped with a warning naming the
@@ -246,8 +248,8 @@ folder is not read. A listed file that is not a regular file inside the root is 
 read.
 
 **PLUG-22.** A command is served as an MCP prompt named as PLUG-37 says: the folders between its
-commands folder and the file, then its file name without `.md`, joined with `_`. A listed file is its
-stem alone. Commands take no `name` frontmatter.
+commands folder and the file, then its file name without `.md` and one trailing `.prompt` (PLUG-62),
+joined with `_`. A listed file is its last segment alone. Commands take no `name` frontmatter.
 
 **PLUG-23.** A command file is YAML frontmatter and a body. The header opens only on a first line that
 is exactly `---`, trailing whitespace allowed, and ends at the next such line, so a `---` inside a
@@ -430,6 +432,13 @@ A plugin is read and built by the reader set when it was read, and no build read
 `kubed.mcp.prompts.read_command`, reads PLUG-23 to PLUG-26. Every other rule here, the name, the
 namespace, the clash, the gateway's prefix in what it renders (GW-7) and the resources (PLUG-66),
 applies to any reader's `Prompt`.
+
+A command's last name segment drops one trailing `.prompt`: Copilot's `.prompt.md` is the file
+type, as VS Code runs `x.prompt.md` as `/x`, so `commands/db/x.prompt.md` is `db_x`, `kit_db_x`
+under `kit`. Only one is removed, `x.prompt.prompt.md` is `x.prompt`, and a name still not usable is
+skipped (PLUG-39). `x.md` beside `x.prompt.md` clash as PLUG-18 says. A plugin's prompt files
+outside `commands/` are served by listing them, files or folders, as `commands` entries in the
+manifest the server passes (PLUG-21).
 
 **PLUG-63.** Under a namespace other than the server's name, a prompt's and an agent's
 prefix is the namespace's first segment, `_`-joined: `greet` under `kit/tools` is `kit_greet`. This
