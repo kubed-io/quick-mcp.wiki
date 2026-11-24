@@ -35,8 +35,11 @@ URI, all three schemes in GW-4, and the `%2F` refusal. Read GW-1 to GW-11 before
   warning per connection; it does **not** fall back to the query (GW-3 as written). It is read
   where it is needed, never cached: the warning is what must be once, and `_first_time` sees to it.
 - **Warn once (GW-3, shared with DLV-5 at #21).** `kubed.mcp.request._first_time(name)` keeps a
-  `weakref.WeakKeyDictionary` from the request's session object (`get_context().session`) to the
-  names it has warned of. Off a request, it is always True.
+  bounded map (1024 connections, the oldest forgotten first) from the connection's
+  `get_context().session_id` to the names it has warned of. Off a request, it is always True.
+  FastMCP 4.2 builds a new session object per HTTP request, so the object is no key; its
+  `session_id` is stable for a handshake-era connection, and on the 2026-07-28 era every request
+  is its own connection, so a bad prefix warns on each.
 - **Outgoing (GW-5 to GW-8).** The build key is `(generation, view key, prefix)`. With a prefix,
   `_chain` is `(*rewriters, writer)`; the writer is `prefixed(text, prefix)` and runs on every
   `Site` the chain already sees: skill text files, commands, agents and both indexes (rendered from
@@ -117,8 +120,10 @@ URI, all three schemes in GW-4, and the `%2F` refusal. Read GW-1 to GW-11 before
   - `request._first_time(name: str) -> bool`
   - `tests/gateway_server.py`: `KIT_TREE: dict[str, str]`, `kit(tmp_path) -> QuickMCP` (plugin
     `kit` under namespace `lib`, server name `t`), and the async context manager
-    `over_http(mcp: QuickMCP, header: str | None = None, query: str | None = None)` yielding an open
-    `Client`. `query` is appended raw to the URL as `?prefix=<query>`, as `test_request.py` does.
+    `over_http(mcp: QuickMCP, header: str | None = None, query: str | None = None, mode: str =
+    "auto")` yielding an open `Client`. `query` is appended raw to the URL as `?prefix=<query>`, as
+    `test_request.py` does; `mode="legacy"` pins the handshake era, where a connection outlives a
+    request.
 
 `KIT_TREE` is, exactly:
 
@@ -198,8 +203,9 @@ Expected: FAIL, `ModuleNotFoundError: No module named 'kubed.mcp.gateway'`.
 
 - [ ] **Step 3: Implement `kubed/mcp/request.py: _first_time(name: str) -> bool`.** True the first
   time the current connection asks for `name`, then False; True whenever `get_context()` raises
-  `RuntimeError` or has no session. A module-level `weakref.WeakKeyDictionary[object, set[str]]`
-  keyed by `get_context().session`.
+  `RuntimeError` or has no session. A module-level `OrderedDict[str, set[str]]` keyed by
+  `get_context().session_id`, bounded at 1024 (the session object is new per request in
+  FastMCP 4.2, so a weak map by it warns every time).
 
 - [ ] **Step 4: Implement `kubed/mcp/gateway.py`.** Module docstring: why the module exists (a
   gateway rewrites structured fields, never text). `log = logging.getLogger(__name__)`.

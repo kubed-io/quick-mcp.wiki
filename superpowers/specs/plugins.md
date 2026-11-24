@@ -43,8 +43,8 @@ loader fails, its folder is not a folder, its manifest or entry is refused (PLUG
 something already served (PLUG-18). Everything is read and checked before anything is served, so a
 refused plugin serves nothing and is not in `mcp.plugins`.
 
-**PLUG-4.** `mcp.plugins` is the registry: a tuple of the plugins the server serves, in the order they
-were added.
+**PLUG-4.** `mcp.plugins` is the registry: a tuple of the plugins the served set holds, in the order
+they were added to it (PLUG-52).
 
 **PLUG-5.** A `Plugin` is a frozen dataclass:
 
@@ -94,8 +94,9 @@ none, a bare path included, is a `file` address.
 another host is refused, and so is a path that is not a folder: `<path> is not a folder`.
 
 **PLUG-9.** `mcp.add_loader(loader)` registers a loader for each of its schemes. `LocalLoader` is
-always registered. A loader naming no scheme, or a scheme that already has one, is refused with a
-`ValueError`. An address whose scheme has no loader is refused with the reason
+registered for `file` until the server adds its own (PLUG-61). A loader naming no scheme, or a
+scheme that already has one, is refused with a `ValueError`. An address whose scheme has no loader
+is refused with the reason
 `no loader for <scheme>:// addresses: register one with mcp.add_loader()`.
 
 ## The manifest
@@ -314,7 +315,8 @@ header as written. `skills` maps each name in the frontmatter's `skills` list th
 plugin serves to that skill's `SKILL.md` URI (PLUG-16); other names are left out, a `skills` that is
 not a list of strings counts as none, and the value is `{}` when none resolve.
 
-**PLUG-34.** An agent's instructions are its body as written. Nothing in them is rewritten.
+**PLUG-34.** An agent's instructions are its body as written, after the server's rewriters
+(PLUG-56); nothing else rewrites them.
 
 ## What is not served
 
@@ -323,75 +325,86 @@ beside it, and any file outside its skills, commands and agents are not served.
 
 ## Plugin sets
 
-**PLUG-50.** *(proposed)* `mcp.plugin_set()` returns a new, empty `PluginSet`, not yet served.
+**PLUG-50.** `mcp.plugin_set()` returns a new, empty `PluginSet`, not yet served.
 `staging.add(address, *, namespace=None, manifest=None)` reads and checks a plugin as `add_plugin`
 does (PLUG-2, PLUG-3) and returns it. A refused plugin raises its `PluginError` and leaves the set
 unchanged. `staging.keep(plugin)` carries a plugin the server serves now into the set without
 reading it again. A clash (PLUG-18, PLUG-64) is checked against the plugins already in the set.
 
-**PLUG-51.** *(proposed)* `mcp.serve(staging)` makes the set the one served, in one assignment, and
+**PLUG-51.** `mcp.serve(staging)` makes the set the one served, in one assignment, and
 moves `mcp.generation`, an `int`, on by one. A plugin left out of the set is no longer served:
 removing a plugin is serving a set without it. Served state is never rewritten in place. A request
 reads the served set once and keeps it to its end, so every read in it answers from one set.
 
-**PLUG-52.** *(proposed)* `mcp.add_plugin(...)` is a new set of the served plugins and the new one,
+**PLUG-52.** `mcp.add_plugin(...)` is a new set of the served plugins and the new one,
 served (PLUG-51). `mcp.plugins` is the served set's plugins, in the order they were added (PLUG-4).
 
 ## Views
 
-**PLUG-53.** *(proposed)* `mcp.plugin_view(fn)` sets the server's view. `fn()` runs once per MCP
+**PLUG-53.** `mcp.plugin_view(fn)` sets the server's view. `fn()` runs once per MCP
 request, inside it, so it can read the request (`request_values()`, FAC-9). It returns a `View`: a
 `key`, any hashable value, and `admits(plugin) -> bool`. A server with no view has one key and
 admits every plugin. A request with no HTTP request, on stdio, calls `fn()` the same way, and
-`request_values()` answers there as FAC-9 says.
+`request_values()` answers there as FAC-9 says. `View(key, admits)` is a frozen dataclass; `admits`
+runs only when a build is made (PLUG-55), so the key must decide it. A `fn()` that raises, or a
+build that fails, fails the request with its error. A request made inside a request, a tool's
+`ctx.read_resource`, shares its pin.
 
-**PLUG-54.** *(proposed)* For one request every skill, folder, index, manifest, entry, prompt and
-agent comes from the plugins the view admits. A plugin the view does not admit is absent for that
-request: not listed, and a read, `skills/get`, `prompts/get` or `agents/get` of its address or
-name fails as an absent one does, with the same code and message.
+**PLUG-54.** For one request every skill, folder, index, manifest, entry, prompt and agent comes
+from the plugins the view admits. A plugin the view does not admit is absent for that request: not
+listed, and a read, `skills/get`, `prompts/get` or `agents/get` of its address or name fails as an
+absent one does, with the same code and message.
 
-**PLUG-55.** *(proposed)* What a request is served is built once per (generation, view key) and
-reused: at most 64 such builds are kept, the least recently used dropped first. A new generation
-never reuses an older one's build.
+**PLUG-55.** What a request is served is built once per (generation, view key) and reused: at most
+64 such builds are kept, the least recently used dropped first. A new generation never reuses an
+older one's build.
 
 ## Rewriting
 
-**PLUG-56.** *(proposed)* `mcp.add_rewriter(fn)` adds `fn(site, text) -> str` to an ordered list.
+**PLUG-56.** `mcp.add_rewriter(fn)` adds `fn(site, text) -> str` to an ordered list.
 The rewriters run in the order added over every text file a build serves (PLUG-55): a skill's text
-files, each command file and each agent file. They run when the build is made, never on a read, so
+files, each command file and each agent file. They also run over each folder's `_index.md` and
+`_index.json`, which the layer renders for the build from what the build serves, whatever their
+media type (PLUG-58); an index has no digest. They run when the build is made, never on a read, so
 a skill's `_manifest`, its `skills/list` entry and its reads give the digest and size of the
-rewritten bytes.
+rewritten bytes. With no rewriter, a build serves the files as read.
 
-**PLUG-57.** *(proposed)* A `Site` is a frozen dataclass:
+**PLUG-57.** A `Site` is a frozen dataclass:
 
 | Field | Value |
 |---|---|
 | `plugin` | the `Plugin` the file is in |
 | `namespace` | the namespace it is served under |
-| `kind` | `skill`, `command` or `agent` |
-| `path` | the file's path in its plugin, root-relative |
-| `uri` | the address it is served at: its `skill://`, `prompts://` or `agents://` URI |
+| `kind` | `skill`, `command`, `agent` or `index` |
+| `path` | the file's path in its plugin, root-relative; for an index, its folder's |
+| `uri` | the address it is served at: its `skill://`, `prompts://` or `agents://` URI; for an index, the index's own |
 | `view` | the view's key, None without a view |
 | `admitted` | the plugins the view admits, in the order served |
+| `skills` | each skill folder `plugin` serves, its root-relative path (`""` for the root itself) to the folder's `skill://` URI |
 
-**PLUG-58.** *(proposed)* A text file is one whose media type is `text/*` and whose bytes are UTF-8.
+**PLUG-58.** A text file is one whose media type is `text/*` and whose bytes are UTF-8.
 Any other file is served as it is, and no rewriter sees it.
 
-**PLUG-59.** *(proposed)* A rewriter that raises fails what it was rewriting: that skill, prompt or
+**PLUG-59.** A rewriter that raises fails what it was rewriting: that skill, prompt or
 agent is not served for that view, with an error naming the rewriter, the file and the reason.
-The rest of the build is served.
+So does one that returns anything but a string, and a rewrite after which the file no longer reads
+as the skill, command or agent it was, under the same name. An index that fails is not served for
+that view: a read of it fails as a missing URI's does. The rest of the build is served.
 
-**PLUG-60.** *(proposed)* `kubed.mcp.plugins.to_mcp_form` is a rewriter that writes a plugin's local
+**PLUG-60.** `kubed.mcp.plugins.to_mcp_form` is a rewriter that writes a plugin's local
 forms as the addresses it is served at: `${CLAUDE_PLUGIN_ROOT}/<path>` and `${CLAUDE_SKILL_DIR}/<path>`
 inside a skill as the `skill://` URI of that file, and a qualified name, `<plugin>:<skill>`, of an
 admitted plugin's skill as its `SKILL.md` URI. A form that names nothing served stays as written. A
-server adds it as any rewriter.
+server adds it as any rewriter. `${CLAUDE_PLUGIN_ROOT}/<path>` is rewritten when `<path>` is at or
+below a skill folder the plugin serves, the deepest winning, and keeps the rest of the path. A
+qualified name resolves in the first admitted plugin of that manifest name serving the skill, and
+`/<plugin>:<name>`, a command, stays.
 
 ## Loaders, again
 
-**PLUG-61.** *(proposed)* A loader the server adds for `file` replaces the built-in `LocalLoader`
-(PLUG-8). Any other scheme a loader already answers refuses a second loader for it (PLUG-9). This
-replaces PLUG-9's refusal for `file`.
+**PLUG-61.** A loader the server adds for `file` replaces the built-in `LocalLoader` (PLUG-8). Any
+other scheme a loader already answers refuses a second loader for it (PLUG-9). This replaces
+PLUG-9's refusal for `file`.
 
 ## Readers and names
 

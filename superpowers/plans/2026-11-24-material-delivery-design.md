@@ -2,9 +2,10 @@
 
 > **History.** Written 2026-11-24, for Dr K. It refines a cross-repo design (selenium-flow, mcp-kb,
 > the hook plugins) into kubed-mcp's own requirements. Those are *(proposed)* in the living spec:
-> [plugins](../specs/plugins.md) (PLUG-50 to PLUG-72), [delivery](../specs/delivery.md) (DLV-1 to
-> DLV-14) and [bundles](../specs/bundles.md) (BND-1 to BND-12) and [gateway](../specs/gateway.md) (GW-1 to GW-10). The first step is built (quick-mcp#17):
-> PLUG-41 to PLUG-44, one provider set, `manifest=` and `skipped`. Nothing else here is built yet.
+> [plugins](../specs/plugins.md) (PLUG-62 to PLUG-72), [delivery](../specs/delivery.md) (DLV-1 to
+> DLV-14), [bundles](../specs/bundles.md) (BND-1 to BND-12) and [gateway](../specs/gateway.md)
+> (GW-1 to GW-11). The first step is built (quick-mcp#17): PLUG-41 to PLUG-44, one provider set,
+> `manifest=` and `skipped`. Step 2 is built (quick-mcp#27): PLUG-50 to PLUG-61.
 
 ## Why
 
