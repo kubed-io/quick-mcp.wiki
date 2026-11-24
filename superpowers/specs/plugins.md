@@ -56,8 +56,10 @@ they were added to it (PLUG-52).
 | `address` | the address as given, a path as its string |
 | `namespace` | the namespace as served, the server's name unless the caller named one (PLUG-15) |
 | `skills` | the `skill://` URI of the `SKILL.md` of each skill served |
-| `prompts`, `agents` | the names served |
+| `prompts` | the names served |
+| `agents` | the names served in its set, a clashing one as `<name>@<plugin>` (PLUG-64) |
 | `skipped` | what the plugin ships and does not serve, as `(path, reason)` pairs (PLUG-44) |
+| `agent_files` | an `AgentFile` for each agent served in its set (PLUG-74) |
 
 `read_plugin(root, manifest=None)` returns the first five fields from a folder, with no namespace and
 nothing served.
@@ -186,8 +188,9 @@ namespace's first segment and a `_` (PLUG-63): `greet` under `kit/tools` is `kit
 plugins under the server's name share prompt and agent names, and a name both serve clashes (PLUG-18).
 
 **PLUG-18.** Plugins added under one namespace merge: their skills, prompts and agents are served side
-by side. A skill URI, a prompt name or an agent name that an earlier plugin serves refuses the new
-plugin (PLUG-3), with the reason `<what> is already served by plugin <name>`. Within one plugin the
+by side. A skill URI or a prompt name that an earlier plugin serves refuses the new plugin (PLUG-3),
+with the reason `<what> is already served by plugin <name>`; an agent name that an earlier plugin
+serves is renamed or skipped as PLUG-64 says, never refusing the plugin. Within one plugin the
 first in path order is served and a later one with the same URI or name is skipped, with a warning: so
 `agents/review/security.md` (`review_security`) wins over `agents/review_security.md`. For a prompt or
 an agent the warning names both files: `agent <name> is already served by <first path>; <second path>
@@ -431,7 +434,7 @@ prefix is the namespace's first segment, `_`-joined: `greet` under `kit/tools` i
 replaces PLUG-17's prefix of the whole namespace. So two plugins under `grafana/loki` and
 `grafana/k6` that both serve `greet` clash on `grafana_greet`, and the later is refused (PLUG-18).
 
-**PLUG-64.** *(proposed)* An agent's served name is decided when its plugin enters a set
+**PLUG-64.** An agent's served name is decided when its plugin enters a set
 (`add` or `keep`, PLUG-50), against the agents of the plugins already in it. One whose name is
 already served there does not refuse the plugin: it is served as `<name>@<plugin>`, `<plugin>` the
 entering plugin's `name`, with the warning `agent <name> is already served by plugin <owner>, so
@@ -444,7 +447,7 @@ agent (PLUG-56) serves it under the name its set gave it. A skill URI or a promp
 still refuses the plugin (PLUG-18). This replaces PLUG-18 for agents across plugins; within one
 plugin, the first in path order is served (PLUG-18).
 
-**PLUG-65.** *(proposed)* `<name>@<plugin>` is the only served name that holds `@`, and a file can
+**PLUG-65.** `<name>@<plugin>` is the only served name that holds `@`, and a file can
 never claim it, since a file's own name cannot hold `@` (PLUG-39).
 
 **PLUG-73.** *(proposed)* `mcp.agent_meta(fn)` adds a server's own keys to each agent's
@@ -457,7 +460,7 @@ raises leaves that agent unserved in that set, with an error naming the agent an
 entry in `skipped`. The `agents/list` card is unchanged. mcp-kb serves
 `io.kubed.mcp-kb/agent` through it, for talent-show's `kb-agents`.
 
-**PLUG-74.** *(proposed)* `Plugin.agent_files` holds an `AgentFile(name, path, renamed)` for each
+**PLUG-74.** `Plugin.agent_files` holds an `AgentFile(name, path, renamed)` for each
 agent the plugin serves in its set, in path order: `name` the served name, `path` its file's from
 the plugin root, `/`-separated as `skipped` writes it, and `renamed` True when it is served as
 `<name>@<plugin>` (PLUG-64). It is filled when the plugin enters a set, so `keep` updates it.
