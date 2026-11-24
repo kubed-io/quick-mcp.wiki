@@ -532,7 +532,7 @@ bind it again, so it is bound once. Only the Skills extension declares it (`dire
 A server whose plugins serve no skill answers it without declaring it, and its indexes read with
 plain `resources/read` (SKL-15).
 
-**PLUG-69.** *(proposed)* Each prompt's row has `_meta["io.kubed/prompt"]`, both in whichever
+**PLUG-69.** Each prompt's row has `_meta["io.kubed/prompt"]`, both in whichever
 folder's `_index.json` holds it and in `resources/directory/read`. That holds:
 - the prompt's MCP `name`;
 - its `arguments` as `prompts/list` gives them;
@@ -544,7 +544,7 @@ too. A file without a header that parses as a mapping adds none, and a value tha
 survive a trip through JSON is left out. A reader registers every prompt by walking the
 namespace's folders from `prompts://<namespace>/_index.json`, and takes all of it from those reads.
 
-**PLUG-70.** *(proposed)* Each agent's row, in the same places, has as `_meta` everything
+**PLUG-70.** Each agent's row, in the same places, has as `_meta` everything
 `agents/get` gives as the agent's `_meta` (PLUG-31): `io.kubed/agent` (PLUG-33) with the agent's
 MCP `name` added, and the server's own keys (PLUG-73). A reader registers every agent by walking
 the namespace's folders from `agents://<namespace>/_index.json`.
