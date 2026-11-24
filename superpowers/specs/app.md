@@ -59,8 +59,9 @@ the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s 
 ## Running
 
 **APP-7.** `Serving` is a `Protocol` of three read-only attributes: `transport`, `host` and `port`.
-They are the only settings `QuickMCP` reads, never the rest of a config. A pydantic settings model
-with those fields satisfies it, and so does an `argparse.Namespace` that has them, whatever else
+They are the only serving settings `QuickMCP` reads; besides them it reads only the config's
+`telemetry` (see [telemetry](telemetry.md), TEL-2), never the rest of a config. A pydantic settings
+model with those fields satisfies it, and so does an `argparse.Namespace` that has them, whatever else
 either holds.
 
 **APP-8.** `mcp.run(serving=None, **http_options)` reads its `Serving` from `serving`, or from the

@@ -1,8 +1,8 @@
 # Telemetry: OpenTelemetry, traces and log correlation: plan
 
-> **History.** Planned in #30 (sub-issue #14 of epic #12), on #13's base merged in #25. What it builds
-> is in the living spec: [telemetry](../specs/telemetry.md) TEL-11 to TEL-15, with TEL-3, TEL-5,
-> TEL-6 and TEL-13 edited. The research and Dr K's rulings are in
+> **History.** Plan of record for #14, built in #30 (on #13's base, merged in #25). What it builds is
+> in the living spec: [telemetry](../specs/telemetry.md) TEL-11 to TEL-15, with TEL-3, TEL-5, TEL-6,
+> TEL-12, TEL-13 and TEL-15 edited. The research and Dr K's rulings are in
 > [the design](2026-11-24-telemetry-design.md).
 > **Overtaken:** nothing yet.
 
