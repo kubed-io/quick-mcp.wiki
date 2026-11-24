@@ -23,14 +23,19 @@ module. It is started after profiles, because the span link needs them, and stop
 `opentelemetry-instrumentation-logging` 0.66b2, `opentelemetry-sdk` /
 `opentelemetry-exporter-otlp-proto-http` 1.45.2, `pyroscope-otel` 1.1.0, `pyroscope-io` ≥1.2.
 
+**Approved** by Dr K on #30 at 06:19, run against FastMCP 4.2.5 with a real `initialize()`, with
+changes required. They are folded in below: design rows 11 and 12, and the tasks' tests marked
+*(review)*.
+
 **Spec:** [telemetry](../specs/telemetry.md) TEL-11 to TEL-15, and TEL-3 to TEL-6 for the parts this
 change edits. This plan is the spec of record for #30: it doesn't add a new spec file. The living spec
 is the spec, and Task 6 edits it.
 
 ## The design this plan settles
 
-Dr K approved these on #14 (the issue's notes, and his 04:09 comment). Rows marked **new** are mine
-from this round, found by reading 0.66b2's source. They are open to Dr K's veto.
+Dr K approved these on #14 (the issue's notes, and his 04:09 comment). Rows marked **new** are mine,
+found by reading 0.66b2's source, and Dr K approved them with the plan. Rows 11 and 12 come from his
+plan review.
 
 1. **Where it starts.** Inside `_start_signals`, in the same lifespan slot as profiles, before the
    user's lifespan. Profiles start first, then OpenTelemetry. At stop, OpenTelemetry stops first, so
@@ -82,11 +87,27 @@ from this round, found by reading 0.66b2's source. They are open to Dr K's veto.
      characters, ending in a full stop.
    - `model_config = ConfigDict(extra="forbid")`.
 10. **Packages.** These go into the `telemetry` extra:
-    - `opentelemetry-distro`, `opentelemetry-exporter-otlp-proto-http`,
-      `opentelemetry-instrumentation-logging` and `pyroscope-otel`;
+    - `opentelemetry-distro`, `opentelemetry-sdk` (`_otel` imports it directly),
+      `opentelemetry-exporter-otlp-proto-http`, `opentelemetry-instrumentation-logging` and
+      `pyroscope-otel`;
     - not `opentelemetry-distro[otlp]`, which pulls in gRPC.
 
     PKG-22 keeps *(proposed)* until #15.
+11. **Telemetry doesn't change a server's logging (Dr K's 06:19 ruling).** In a process whose root
+    logger has no handlers, the logging instrumentor's `basicConfig` adds a stderr `StreamHandler` in
+    OpenTelemetry's format and drops root from WARNING to INFO, and uninstrumenting undoes neither.
+    So `_otel` records root's handlers and level before `initialize()` (or before `instrument()` on
+    the configured path) and restores both after it. Only the correlation fields on records stay.
+    **Mine, open to veto:** an OpenTelemetry `LoggingHandler` added during the call is kept, because
+    TEL-15 promises records go out over OTLP when `OTEL_LOGS_EXPORTER` says so, and that handler is
+    how they do. Everything else added to root is removed.
+12. **A bounded stop.** `stop()` runs synchronously in the lifespan, before `container.aclose()`.
+    Against a collector that's down, the batch span processor and the meter's shutdown can block about
+    40 s. `MeterProvider.shutdown` takes `timeout_millis`. `TracerProvider.shutdown()` and
+    `LoggerProvider.shutdown()` take none at 1.45.2 (the batch processor's own 30 s default isn't
+    passed through), so each runs in a daemon thread joined for at most `_SHUTDOWN_SECONDS = 5`. One
+    that overruns is logged, `"OpenTelemetry did not stop in time: %s"` with `tracer`, `meter` or
+    `logger`, and left behind.
 
 ## Global Constraints
 
@@ -102,19 +123,31 @@ from this round, found by reading 0.66b2's source. They are open to Dr K's veto.
   `# noqa: BLE001  # TEL-6: logged by type only, never its text`, because ruff's BLE001 accepts only
   `log.exception` or `exc_info=True` as "logged".
 - The extra's floors are the versions tested: `opentelemetry-distro>=0.66b2,<1`,
-  `opentelemetry-instrumentation-logging>=0.66b2,<1`,
+  `opentelemetry-sdk>=1.45.2,<2`, `opentelemetry-instrumentation-logging>=0.66b2,<1`,
   `opentelemetry-exporter-otlp-proto-http>=1.45.2,<2`, `pyroscope-otel>=1.1,<2`.
 - `tests/` reaches no network. Every subprocess that runs the real `initialize()` sets
   `OTEL_METRICS_EXPORTER=none` and `OTEL_TRACES_EXPORTER=console`.
+- **Span assertions filter on `SpanKind.SERVER`** *(review)*. In-process, one `tools/call ping` gives
+  a `SERVER` span and a `CLIENT` span, plus `server/discover`, `tools/list` and `MCP send …`. The
+  `SERVER` span isn't a root there: the client's local span is its parent. In the console exporter's
+  JSON the kind reads `"SpanKind.SERVER"`.
+- **No stray real `initialize()` in-process** *(review)*. An autouse fixture patches
+  `kubed.mcp._otel.initialize` with a recorder, and fails the test in teardown if it was called,
+  unless the test opts in with `@pytest.mark.real_initialize` (registered in `pyproject.toml`). A
+  call that raised inside `start` would otherwise be caught and logged, and the test would pass.
+- The logging instrumentor wraps `logging.basicConfig`, `dictConfig` and `fileConfig` and never
+  restores them. That's harmless: no test asserts on them.
 - The checks, as CI runs them: `pip install '.[test,tasks]'`, then `ruff check .`,
   `ruff format --check .` and `pytest`. A workflow change is also checked with `zizmor .github/workflows`.
 - No real name, email or homelab hostname anywhere. Test addresses use `example.com`.
 
 ## Review Focus
 
-1. **A server that configures logging and then turns `otel` on** keeps its handler, its formatter
-   and its level. The instrumentor's `basicConfig` is a no-op only because root already has handlers.
-   Pinned in Task 4: `test_log_records_carry_the_trace_and_the_servers_format_survives`.
+1. **Telemetry doesn't change a server's logging** (design row 11). A server that configured logging
+   keeps its handler, its formatter and its level. One that configured none still has no handler and
+   WARNING after `initialize()`, though the instrumentor's `basicConfig` ran. Pinned in Task 3: the
+   `bare` subprocess, and in Task 4:
+   `test_log_records_carry_the_trace_and_the_servers_format_survives`.
 2. **A tag value with a comma, an `=` or a space** reaches the span's resource intact, not split into
    other attributes. Pinned in Task 3: `test_resource_attributes_merge_and_encode` and the console
    subprocess.
@@ -125,6 +158,10 @@ from this round, found by reading 0.66b2's source. They are open to Dr K's veto.
 5. **A second `QuickMCP` in the process after the first has stopped** serves, logs one warning, and
    neither configures nor touches the dead providers. Pinned in Task 3: the console subprocess, and
    `test_otel_after_the_owner_stopped_is_one_warning`.
+6. **A stop against a dead collector** returns in seconds, so `container.aclose()` still runs. Pinned
+   in Task 3: `test_a_provider_that_hangs_on_shutdown_is_left_behind`.
+7. **A renamed root span** leaves no stale `span_name` tag on the thread. Pinned in Task 5:
+   `test_a_renamed_span_leaves_no_tag_behind`.
 
 ---
 
@@ -205,8 +242,8 @@ def test_a_server_can_subclass_the_section() -> None:
 ### Task 3: OpenTelemetry's standard configuration, its defaults, and its stop
 
 **Files:**
-- Modify: `pyproject.toml`. Add the four packages to the `telemetry` extra, with a comment on the
-  floors (Global Constraints).
+- Modify: `pyproject.toml`. Add the five packages to the `telemetry` extra, with a comment on the
+  floors (Global Constraints), and register the `real_initialize` marker.
 - Modify: `.github/workflows/lint.yml`:
   - the `deps` job runs `pip install --editable '.[telemetry]'`;
   - its comment says the extra is audited because the servers' images ship it, and the test extra
@@ -237,10 +274,20 @@ def test_a_server_can_subclass_the_section() -> None:
     It then sets `OTEL_RESOURCE_ATTRIBUTES` to `_resource_attributes(...)`, unless the result is empty.
   - `_sdk_configured() -> bool`: the global tracer provider isn't a `ProxyTracerProvider`.
   - `_without_tracebacks() -> ContextManager[None]`. That's the filter from design row 4.
+  - `_logging_kept() -> ContextManager[None]` *(review)*. That's design row 11. On entry it records
+    `list(root.handlers)` and `root.level`. On exit, even on error, root's level is put back, and
+    root's handlers become the recorded ones plus any added meanwhile that are an
+    `opentelemetry.sdk._logs.LoggingHandler`. `start` wraps `initialize()` in it.
+  - `_SHUTDOWN_SECONDS = 5`, and `_shutdown(kind: str, provider: object) -> None` *(review)*. That's
+    design row 12. The meter provider gets `shutdown(timeout_millis=_SHUTDOWN_SECONDS * 1000)`. The
+    tracer and logger providers' `shutdown()` runs in a daemon `threading.Thread`, joined for
+    `_SHUTDOWN_SECONDS`. A thread still alive is logged as a warning,
+    `"OpenTelemetry did not stop in time: %s"` with `kind`. A failure inside the thread is logged by
+    type, as below.
   - `class _Otel` with `__init__(self, *, owned: bool, logging_instrumented: bool, link: _ProfileLink | None = None)`
     and `stop(self) -> None`, which never raises. Task 5 defines `_ProfileLink`. Until then, annotate
     `link` as `object | None`, or ruff's F821 fails. The order is: close `link`, uninstrument logging if
-    `logging_instrumented`, then, if `owned`, shut down each global tracer, meter and logger provider
+    `logging_instrumented`, then, if `owned`, `_shutdown` each global tracer, meter and logger provider
     that has `shutdown`, each in its own `try`, and set `_stopped = True`. A failure is logged as
     `"OpenTelemetry did not stop cleanly: %s"`.
   - `start(name: str, settings: Telemetry, profiles: ModuleType | None) -> _Otel | None`, which
@@ -250,7 +297,7 @@ def test_a_server_can_subclass_the_section() -> None:
     - Otherwise it calls `_set_defaults`, then takes one of two paths:
       - `_sdk_configured()` → Task 4's path;
       - otherwise it notes whether logging is instrumented, then runs
-        `with _without_tracebacks(): initialize(swallow_exceptions=False)`. It returns
+        `with _logging_kept(), _without_tracebacks(): initialize(swallow_exceptions=False)`. It returns
         `_Otel(owned=True, logging_instrumented=<it is now and wasn't before>)`.
     - If `initialize` raises, it logs `"OpenTelemetry did not start; serving without it: %s"`. If
       `_sdk_configured()` is now true, it shuts those providers down and sets `_stopped`. It then
@@ -277,20 +324,53 @@ def test_resource_attributes_merge_and_encode(monkeypatch) -> None:
     pairs = dict(p.split("=", 1) for p in merged.split(","))
     assert pairs == {"team": "preset", "k8s.namespace.name": "tools", "k8s.pod.name": "pinned", "tier": "x%20y%2Cz"}
 
+def test_defaults_fill_only_what_is_unset(monkeypatch) -> None:  # (review)
+    from kubed.mcp._otel import _set_defaults
+    defaults = {
+        "OTEL_SERVICE_NAME": "named",
+        "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+        "OTEL_LOGS_EXPORTER": "none",
+        "OTEL_PYTHON_LOG_CORRELATION": "true",
+    }
+    for variable in defaults:
+        monkeypatch.delenv(variable, raising=False)
+    _set_defaults("named", {})
+    assert {v: os.environ[v] for v in defaults} == defaults
+    preset = {"OTEL_SERVICE_NAME": "mine", "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
+              "OTEL_LOGS_EXPORTER": "otlp", "OTEL_PYTHON_LOG_CORRELATION": "false"}
+    for variable, value in preset.items():
+        monkeypatch.setenv(variable, value)
+    _set_defaults("named", {})
+    assert {v: os.environ[v] for v in defaults} == preset
+
 def test_the_real_configuration_exports_a_named_tagged_span() -> None:
     # tests/otel_child.py console: two servers in turn, the first with otel on.
     # Child env: OTEL_* cleared, then OTEL_TRACES_EXPORTER=console, OTEL_METRICS_EXPORTER=none,
     # POD_NAMESPACE=tools, POD_NAME=sf-0, OTEL_RESOURCE_ATTRIBUTES=team=preset;
     # settings TelemetrySettings(otel=True, tags={"team": "a", "tier": "x y,z"}), name "traced".
-    spans = [o for o in _json_objects(out.stdout) if o.get("name") == "tools/call ping"]
-    assert len(spans) == 1
-    attributes = spans[0]["resource"]["attributes"]
+    # Its tools: ping, and log, which writes logging.getLogger("tests.tool").warning("inside")
+    # through the child's handler, Formatter("%(message)s trace=%(otelTraceID)s").
+    server = [o for o in _json_objects(out.stdout) if o.get("kind") == "SpanKind.SERVER"]  # (review)
+    assert sorted(o["name"] for o in server) == ["tools/call log", "tools/call ping"]
+    attributes = server[0]["resource"]["attributes"]
     assert attributes["service.name"] == "traced"
     assert (attributes["team"], attributes["tier"]) == ("preset", "x y,z")
     assert (attributes["k8s.namespace.name"], attributes["k8s.pod.name"]) == ("tools", "sf-0")
+    # TEL-15 on the initialize() path (review): the record carries the server span's trace
+    log_span = next(o for o in server if o["name"] == "tools/call log")
+    assert f"inside trace={log_span['context']['trace_id'].removeprefix('0x')}" in out.stderr
     # the second server, otel on after the first stopped: served, and said why not
     assert "second served pong" in out.stderr
     assert out.stderr.count("OpenTelemetry runs once per process") == 1
+
+def test_otel_leaves_a_bare_root_logger_bare() -> None:  # (review: Dr K's logging ruling)
+    # tests/otel_child.py bare: no basicConfig. otel on; inside the log tool, and again after the
+    # server stopped, the child prints json {"handlers": [type names on root], "level": root.level}
+    # to stdout, each on a line starting "root=".
+    for line in (l for l in out.stdout.splitlines() if l.startswith("root=")):
+        seen = json.loads(line.removeprefix("root="))
+        assert [h for h in seen["handlers"] if h != "LoggingHandler"] == []
+        assert seen["level"] == logging.WARNING
 
 def test_otel_off_imports_no_sdk() -> None:
     # tests/otel_child.py off: no telemetry, TelemetrySettings(), and TelemetrySettings(otel=False, tags=...),
@@ -317,8 +397,14 @@ async def test_otel_missing_is_one_warning_and_the_server_serves(monkeypatch, ca
     assert "kubed-mcp[telemetry]" in records[0].getMessage()
 
 async def test_otel_after_the_owner_stopped_is_one_warning(monkeypatch, caplog) -> None:
-    # kubed.mcp._otel._stopped = True; initialize patched to fail the test if called
+    # kubed.mcp._otel._stopped = True; the autouse guard fails the test if initialize is called
     ...  # ping answers "pong"; one WARNING naming "once per process"
+
+def test_a_provider_that_hangs_on_shutdown_is_left_behind(monkeypatch, caplog) -> None:  # (review)
+    # _SHUTDOWN_SECONDS -> 0.1; a tracer provider whose shutdown() waits on a threading.Event the
+    # test sets afterwards. _Otel(owned=True, logging_instrumented=False).stop() returns within 2 s,
+    # logs one WARNING "OpenTelemetry did not stop in time: tracer", and sets _stopped.
+    # A meter provider fake records the timeout_millis it was given: 100.
 
 def test_every_package_the_extra_names_is_installed() -> None:
     # CI installs the extra, so there these must import: initialize takes swallow_exceptions,
@@ -330,9 +416,15 @@ def test_every_package_the_extra_names_is_installed() -> None:
   - `_json_objects(text: str) -> list[dict]` is a test helper. It walks the text with
     `json.JSONDecoder().raw_decode`, because the console exporter writes one pretty-printed object
     per span.
-  - The child configures `logging.basicConfig(stream=sys.stderr)` before serving. It runs each server
-    with `async with Client(mcp.server)` and writes its own lines to stderr.
-  - Both subprocess tests use `timeout=60`.
+  - In `console` and `off` modes the child configures
+    `logging.basicConfig(stream=sys.stderr, format="%(message)s trace=%(otelTraceID)s")`, with a
+    record factory default of `otelTraceID="-"` so lines written outside the instrumentation still
+    format. `bare` configures nothing. It runs each server with `async with Client(mcp.server)` and
+    writes its own lines to stderr.
+  - The subprocess tests use `timeout=60`.
+  - The autouse `_no_stray_initialize` fixture is the Global Constraints' guard. Its opt-in is
+    `@pytest.mark.real_initialize`, which `test_a_failed_configure_logs_no_traceback_from_any_logger`
+    carries.
   - The autouse `_clean` fixture now restores `os.environ` whole, as a snapshot it puts back,
     because `_set_defaults` writes to it directly. It also resets
     `kubed.mcp._otel._stopped` when that module is loaded.
@@ -352,13 +444,18 @@ def test_every_package_the_extra_names_is_installed() -> None:
 - Consumes: `_Otel`, `_sdk_configured`, `_set_defaults` (Task 3).
 - Produces: `start`'s configured path. It doesn't call `initialize`. If
   `LoggingInstrumentor().is_instrumented_by_opentelemetry` is false, it calls
-  `LoggingInstrumentor().instrument()`, which reads the `OTEL_PYTHON_LOG_CORRELATION` default. It
-  returns `_Otel(owned=False, logging_instrumented=<we did>)`.
+  `LoggingInstrumentor().instrument()` inside `_logging_kept()` *(review)*, which reads the
+  `OTEL_PYTHON_LOG_CORRELATION` default. It returns `_Otel(owned=False, logging_instrumented=<we did>)`.
 - Test fixture `traced` (session-scoped):
   - an SDK `TracerProvider(resource=Resource.create({"service.name": "preset"}))` with a
     `SimpleSpanProcessor(InMemorySpanExporter())`, set once with `trace.set_tracer_provider`;
-  - it yields `(provider, exporter)`;
+  - it then asserts `trace.get_tracer_provider() is provider` *(review)*, because
+    `set_tracer_provider` only warns when one was set before;
+  - it yields `(provider, exporter)`, and in teardown uninstruments `LoggingInstrumentor` if a test
+    left it instrumented *(review)*;
   - a function fixture `spans` clears the exporter and returns it.
+- `server_spans(spans)`, a test helper *(review)*: the names of the finished spans whose `kind` is
+  `SpanKind.SERVER`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -369,7 +466,7 @@ async def test_a_configured_sdk_keeps_its_providers(traced, spans, monkeypatch) 
     async with Client(served("kept", TelemetrySettings(otel=True)).server) as client:
         assert (await client.call_tool("ping", {})).data == "pong"
     assert trace.get_tracer_provider() is provider
-    assert [s.name for s in spans.get_finished_spans()] == ["tools/call ping"]
+    assert server_spans(spans) == ["tools/call ping"]  # (review)
     with provider.get_tracer("t").start_as_current_span("after"):
         pass
     assert "after" in [s.name for s in spans.get_finished_spans()]  # never shut down
@@ -380,14 +477,19 @@ async def test_log_records_carry_the_trace_and_the_servers_format_survives(trace
     # added to root before the server starts; the tool logs logging.getLogger("tests.tool").warning("inside").
     factory = logging.getLogRecordFactory()
     ...  # serve, call the logging tool
-    span = next(s for s in spans.get_finished_spans() if s.name == "tools/call log")
+    span = next(s for s in spans.get_finished_spans()
+                if s.kind is SpanKind.SERVER and s.name == "tools/call log")  # (review)
     record = next(r for r in keep.records if r.getMessage() == "inside")
     assert record.otelTraceID == format(span.context.trace_id, "032x")
     assert record.otelSpanID != "0"
     assert keep in logging.getLogger().handlers
     assert keep.formatter is formatter and formatter._fmt == "%(levelname)s|%(message)s"
+    assert logging.getLogger().level == level_before  # (review: design row 11)
     assert logging.getLogRecordFactory() is factory  # uninstrumented at stop
 ```
+
+  Under pytest root always has capture handlers, so the instrumentor's `basicConfig` is a no-op
+  here. The bare root is pinned only by Task 3's `bare` subprocess.
 
 - [ ] **Step 2: Run them to see them fail:** `pytest tests/test_telemetry.py -k "configured_sdk or log_records" -v`. Expected: FAIL (`initialize` called, or no `otelTraceID`).
 - [ ] **Step 3: Implement** the configured path.
@@ -407,6 +509,12 @@ async def test_log_records_carry_the_trace_and_the_servers_format_survives(trace
     - `__init__(self, inner: SpanProcessor)`;
     - `on_start` / `on_end` delegate while it's open and never raise; the first failure is logged
       once, by type, as `"Span profiles failed: %s"`;
+    - *(review)* a renamed span: FastMCP's span starts as `tools/call` and is renamed later, and
+      `PyroscopeSpanProcessor.on_end` removes the `span_name` tag by the span's *current* name, so
+      the `tools/call` tag it added stays on the thread. `on_start` stores the name it started with,
+      by span id. `on_end`, after delegating, calls
+      `pyroscope.remove_thread_tag("span_name", <the start name>)` when the two differ, and drops
+      the entry. An entry is dropped at `close()` too;
     - `shutdown()` returns `None`, and `force_flush(timeout_millis=30000)` returns `True`;
     - `close()` stops delegating.
   - `_link_profiles(provider: object) -> _ProfileLink | None`. It acts only when `profiles` is not
@@ -422,7 +530,9 @@ async def test_log_records_carry_the_trace_and_the_servers_format_survives(trace
 
 - [ ] **Step 1: Write the failing tests.** The fixture `span_profiles` adds a fake `pyroscope.otel`
   module to `sys.modules` beside the `pyroscope` fake. Its `PyroscopeSpanProcessor` records
-  `("start", span.name)` and `("end", span.name)` in `EVENTS`.
+  `("start", span.name)` and `("end", span.name)` in `EVENTS`, only for a root span, by the real
+  one's test (`span.parent is None or span.parent.is_remote`) *(review)*. A fake that records every
+  span hides that in-process the root is the client's span, not the server's.
 
 ```python
 async def test_profiles_and_otel_link_each_root_span(pyroscope, span_profiles, traced, spans) -> None:
@@ -445,6 +555,20 @@ async def test_otel_without_profiles_adds_no_link(traced, spans, monkeypatch) ->
     monkeypatch.delitem(sys.modules, "pyroscope.otel", raising=False)
     ...  # otel on, profiles off: serve and ping
     assert "pyroscope.otel" not in sys.modules
+
+async def test_pyroscope_otel_missing_is_one_warning(pyroscope, traced, spans, monkeypatch, caplog) -> None:  # (review)
+    monkeypatch.setitem(sys.modules, "pyroscope.otel", None)
+    ...  # profiles and otel on: serve and ping, which answers "pong"
+    warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
+    assert [r.getMessage() for r in warnings] == [
+        "Span profiles are on, but pyroscope-otel is not installed: install kubed-mcp[telemetry]"]
+    assert server_spans(spans) == ["tools/call ping"]
+
+def test_a_renamed_span_leaves_no_tag_behind(pyroscope_tags, traced) -> None:  # (review)
+    # the real PyroscopeSpanProcessor inside _ProfileLink, on a provider of the test's own;
+    # pyroscope.add_thread_tag / remove_thread_tag patched to keep a live dict of the thread's tags.
+    # A root span started as "tools/call", span.update_name("tools/call ping"), then ended.
+    assert pyroscope_tags == {}
 ```
 
 - [ ] **Step 2: Run them to see them fail:** `pytest tests/test_telemetry.py -k "link" -v`. Expected: FAIL (no processor events).
@@ -483,6 +607,11 @@ async def test_otel_without_profiles_adds_no_link(traced, spans, monkeypatch) ->
     traceback, and the server serves without it. Telemetry never stops a server from serving."
   - **TEL-13** gains: "When the signals stop, a provider that was already configured keeps running,
     and the span processor goes quiet."
+  - **TEL-15** gains *(review: Dr K's ruling)*: "Turning `otel` on doesn't change a server's logging:
+    root's handlers, their formats and its level stay as the server set them. Records only gain the
+    correlation fields."
+  - **TEL-5** gains as well: "Stopping waits a few seconds at most for each provider, so a collector
+    that's down delays a shutdown by seconds, not minutes."
   - PKG-22 and TEL-16 / TEL-17 keep *(proposed)*.
 - [ ] **Step 3: Update the design's History header.**
   - Profiles shipped in #25 (TEL-1 to TEL-10). OpenTelemetry and traces shipped in #30 (TEL-11 to
@@ -498,4 +627,4 @@ async def test_otel_without_profiles_adds_no_link(traced, spans, monkeypatch) ->
   - `pytest` and `ruff check .`. Expected: pass.
 - [ ] **Step 6: Commit.** Commit the wiki on its `issue-14` branch, never `master`, and push it.
   Then commit the `docs` pointer bump here, with `CHANGELOG.md`:
-  `docs(telemetry): TEL-11 to TEL-15 are built; record TEL-3, TEL-5, TEL-6 and TEL-13`
+  `docs(telemetry): TEL-11 to TEL-15 are built; record TEL-3, TEL-5, TEL-6, TEL-13 and TEL-15`
