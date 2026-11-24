@@ -358,9 +358,11 @@ never reuses an older one's build.
 
 **PLUG-56.** *(proposed)* `mcp.add_rewriter(fn)` adds `fn(site, text) -> str` to an ordered list.
 The rewriters run in the order added over every text file a build serves (PLUG-55): a skill's text
-files, each command file and each agent file. They run when the build is made, never on a read, so
+files, each command file and each agent file. They also run over each folder's `_index.md` and
+`_index.json`, which the layer renders for the build from what the build serves, whatever their
+media type (PLUG-58); an index has no digest. They run when the build is made, never on a read, so
 a skill's `_manifest`, its `skills/list` entry and its reads give the digest and size of the
-rewritten bytes.
+rewritten bytes. With no rewriter, a build serves the files as read.
 
 **PLUG-57.** *(proposed)* A `Site` is a frozen dataclass:
 
@@ -368,18 +370,21 @@ rewritten bytes.
 |---|---|
 | `plugin` | the `Plugin` the file is in |
 | `namespace` | the namespace it is served under |
-| `kind` | `skill`, `command` or `agent` |
-| `path` | the file's path in its plugin, root-relative |
-| `uri` | the address it is served at: its `skill://`, `prompts://` or `agents://` URI |
+| `kind` | `skill`, `command`, `agent` or `index` |
+| `path` | the file's path in its plugin, root-relative; for an index, its folder's |
+| `uri` | the address it is served at: its `skill://`, `prompts://` or `agents://` URI; for an index, the index's own |
 | `view` | the view's key, None without a view |
 | `admitted` | the plugins the view admits, in the order served |
+| `skills` | each skill folder `plugin` serves, its root-relative path (`""` for the root itself) to the folder's `skill://` URI |
 
 **PLUG-58.** *(proposed)* A text file is one whose media type is `text/*` and whose bytes are UTF-8.
 Any other file is served as it is, and no rewriter sees it.
 
 **PLUG-59.** *(proposed)* A rewriter that raises fails what it was rewriting: that skill, prompt or
 agent is not served for that view, with an error naming the rewriter, the file and the reason.
-The rest of the build is served.
+So does one that returns anything but a string, and a rewrite after which the file no longer reads
+as the skill, command or agent it was, under the same name. An index that fails is not served for
+that view: a read of it fails as a missing URI's does. The rest of the build is served.
 
 **PLUG-60.** *(proposed)* `kubed.mcp.plugins.to_mcp_form` is a rewriter that writes a plugin's local
 forms as the addresses it is served at: `${CLAUDE_PLUGIN_ROOT}/<path>` and `${CLAUDE_SKILL_DIR}/<path>`
