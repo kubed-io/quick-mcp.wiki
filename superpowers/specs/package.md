@@ -60,7 +60,7 @@ the [facade](facade.md). The `tasks` extra adds
 pipeline and are never needed at runtime.
 
 **PKG-22.** *(proposed)* The `telemetry` extra holds every package the [telemetry](telemetry.md) area
-starts: `pyroscope-io`, `pyroscope-otel`, `opentelemetry-distro`, `opentelemetry-exporter-otlp-proto-http`,
+starts: `pyroscope-io`, `pyroscope-otel`, `opentelemetry-distro`, `opentelemetry-sdk`, `opentelemetry-exporter-otlp-proto-http`,
 `opentelemetry-exporter-prometheus` and `opentelemetry-instrumentation-logging`. None of them is a runtime dependency, so a plain `kubed-mcp`
 install carries none. A server's image that wants telemetry installs `kubed-mcp[telemetry]`.
 

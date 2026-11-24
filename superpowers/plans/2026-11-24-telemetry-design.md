@@ -1,8 +1,10 @@
 # Telemetry: design
 
-> **History.** Proposed; nothing is built. What it asks for is in the living spec as *(proposed)*:
-> [telemetry](../specs/telemetry.md) (TEL-1 to TEL-17) and [package](../specs/package.md) (PKG-22).
-> **Overtaken:** nothing yet.
+> **History.** TEL-1 to TEL-10 are built (#25), and TEL-11 to TEL-15 are built (#30). TEL-16, TEL-17
+> and PKG-22 are still *(proposed)* in the living spec: [telemetry](../specs/telemetry.md) and
+> [package](../specs/package.md).
+> **Overtaken:** "Open for the builder" is answered by the plan
+> [2026-11-24-telemetry-otel](2026-11-24-telemetry-otel.md), design rows 1 to 12.
 
 ## Why
 
