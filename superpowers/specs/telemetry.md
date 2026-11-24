@@ -103,8 +103,9 @@ variable is unset or empty:
 
 `tags` are added to `OTEL_RESOURCE_ATTRIBUTES`, and so are `k8s.namespace.name` and `k8s.pod.name`
 from `POD_NAMESPACE` and `POD_NAME` when they're set (TEL-9). A key already there wins. Profiles and
-traces from one pod can then be joined. A tag whose key holds `,` or `=` is left off traces, with a
-warning: the variable can't carry it.
+traces from one pod can then be joined. A tag's key is stripped of surrounding spaces, and a tag whose
+key is blank or holds `,` or `=` is left off traces, with a warning: the variable can't carry it. A
+value arrives as given, spaces and commas included.
 
 **TEL-13.** An OpenTelemetry SDK that's already configured, by `opentelemetry-instrument`
 or by the server, is kept. `QuickMCP` neither configures it a second time nor replaces its providers.

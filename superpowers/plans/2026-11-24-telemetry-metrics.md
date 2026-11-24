@@ -2,7 +2,9 @@
 
 > **History.** Written 2026-11-24 for Dr K: the plan of record for the third telemetry piece, TEL-16
 > and TEL-17, as the [design](2026-11-24-telemetry-design.md) and its rulings settled them. It also
-> edits APP-6 and takes *(proposed)* off TEL-1 to TEL-17 and PKG-22. Not built yet.
+> edits APP-6 and takes *(proposed)* off TEL-16, TEL-17 and PKG-22. Dr K's review of Task 1 added
+> Task 3 (TEL-13: never shut down a provider `QuickMCP` didn't install) and TEL-12's wording. Not built
+> yet.
 > **Overtaken:** nothing yet.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
@@ -60,10 +62,10 @@ APP-6, and [package](../specs/package.md) PKG-22. The rulings are in the
 - `tests/` reach no network. The Prometheus test scrapes `localhost` in a child process.
 - Checks, as CI runs them, after `pip install -e .[test,tasks]`: `ruff check .`,
   `ruff format --check .`, and `pytest`.
-- Wiki edits are commits in the `docs/` submodule on the wiki branch `issue-15`, pushed, then one
-  pointer bump here. Never push the wiki's `master`. Spec text is present tense, with no issue
+- Wiki edits are left in the `docs/` checkout. The job commits them on the wiki branch `issue-15`
+  and moves the pointer here. No git runs inside `docs/`, and the wiki's `master` is never pushed. Spec text is present tense, with no issue
   numbers and no names but Dr K.
-- `.github/` is not touched. The job can't write it (see "Left for Dr K" in Task 3).
+- `.github/` is not touched. The job can't write it (see "Settled by Dr K" in Task 4).
 
 ## Review Focus
 
@@ -311,7 +313,104 @@ git add pyproject.toml tests/otel_child.py tests/test_telemetry.py
 git commit -m "feat(telemetry): add the Prometheus exporter to the telemetry extra"
 ```
 
-### Task 3: The spec, the history and the changelog
+### Task 3: A provider `QuickMCP` didn't install is never shut down (TEL-13)
+
+Added at Dr K's review of Task 1. Today `_sdk_configured()` reads only the tracer provider. A process
+that set its own `MeterProvider` and no tracer provider still gets `initialize()`, and the stop counts
+every provider as ours, so it shuts that process's meter provider down. Metrics are this change's, so
+the fix is this change's.
+
+**Files:**
+- Modify: `kubed/mcp/_otel.py` (`start`, `_Otel`)
+- Modify: `tests/otel_child.py` (an `own_meter` mode)
+- Test: `tests/test_telemetry.py`
+- Modify (wiki): `docs/superpowers/specs/telemetry.md` (TEL-13)
+
+**Interfaces:**
+- Consumes: `_Otel`, `start` and `_sdk_configured` from #14. Task 1's call metrics, through the real
+  `QuickMCP` only. `_child(mode, **env)`.
+- Produces: `_Otel(owned=…)`, where `owned` names the providers this start installed, as a
+  frozenset of `"tracer"`, `"meter"` and `"logger"`. It replaces the bool. The existing tests that
+  build `_Otel(owned=True, …)` pass every kind.
+
+**The design.**
+- Before `initialize()`, record which of the tracer, meter and logger providers are already set:
+  the global isn't OpenTelemetry's proxy. After it, the providers `initialize()` installed are the
+  kinds that weren't set before and are now. The stop shuts down only those. Dr K's ruling names the
+  tracer and the meter. The logger provider is held to the same rule, because `initialize()` sets one
+  too.
+- A provider that's already set has its exporter variable (`OTEL_TRACES_EXPORTER`,
+  `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER`) set to `none` for the call to `initialize()`, then
+  put back as it was. Otherwise `initialize()` builds a second pipeline that nothing records to,
+  whose set is refused. With `prometheus`, that pipeline would hold the port. Check this against the
+  installed SDK first. If `initialize()` doesn't build the exporter when the provider is set, leave
+  this out and say so.
+- Unchanged: a tracer provider that's already set still skips `initialize()` (`_sdk_configured()`),
+  with nothing owned.
+- The failure path (`initialize()` raised) still stops what it installed, with the same rule.
+
+- [ ] **Step 1: Write the failing tests**
+
+Child mode `own_meter`: `MeterProvider(metric_readers=[InMemoryMetricReader()])`, set globally, and
+no tracer provider. One server, `TelemetrySettings(otel=True)`, with a tool `ping`. Serve, ping once,
+and leave the `Client` block, so the lifespan ends and the signals stop. Then print one JSON line:
+`kept` (whether `metrics.get_meter_provider()` is still that provider), `points` (the
+`mcp.server.operation.duration` points for `gen_ai.tool.name="ping"`, read from the reader *after* the
+stop) and `tracer_is_sdk` (whether the tracer provider is the SDK's, so `initialize()` ran).
+
+```python
+def test_a_meter_provider_the_process_set_is_kept_and_records_the_calls() -> None:
+    out = _child("own_meter")
+    result = json.loads(out.stdout.splitlines()[-1])
+    assert result == {"kept": True, "points": 1, "tracer_is_sdk": True}
+```
+
+In-process, with `monkeypatch` rather than real globals, a unit test of the rule: when only the meter
+is set before, `start` returns an `_Otel` whose `owned` is `{"tracer", "logger"}` (or whatever
+`initialize()` installed in the monkeypatched run). Its `stop()` calls `shutdown` on the tracer and
+the logger providers and never on the meter's. Use stand-in providers that count their `shutdown`
+calls, and a stand-in `initialize` that sets them, as the existing failure-path tests do around
+line 879.
+
+If the exporter override is kept: a test that `OTEL_METRICS_EXPORTER` reads `none` inside the
+stand-in `initialize` and is back to its value after `start`.
+
+- [ ] **Step 2: Run them, verify they fail**
+
+Run: `pytest tests/test_telemetry.py -k "kept or owned or own_meter" -v`
+Expected: FAIL. The child prints `kept` false, or its reader collects nothing after the shut-down
+provider, and the unit test sees the meter's `shutdown` called.
+
+- [ ] **Step 3: Implement it in `kubed/mcp/_otel.py`**
+
+As the design says, with the house `# noqa: BLE001  # TEL-6: logged by type only, never its text`
+on any broad `except`, and every failure logged by type only.
+
+- [ ] **Step 4: TEL-13 in `telemetry.md`, to read exactly:**
+
+```markdown
+**TEL-13.** An OpenTelemetry provider that's already set, by `opentelemetry-instrument` or by the
+server, is kept. With a tracer provider set, `QuickMCP` doesn't configure OpenTelemetry a second
+time. With only some providers set, it configures the rest, and builds no second exporter for the
+ones it keeps. It still adds the span processor (TEL-14) to the tracer provider when that provider is the
+SDK's, and the call metrics (TEL-16) record to the global meter provider, whoever set it. When the
+signals stop, only the providers `QuickMCP` set are shut down: one that was already set keeps
+running, and the span processor goes quiet. Logging instrumentation that's already on is kept, and
+stopping removes only what `QuickMCP` added.
+```
+
+If Step 3 left the exporter override out, drop ", and builds no second exporter for the ones it keeps".
+
+- [ ] **Step 5: Full checks**
+
+Run: `ruff check . && ruff format --check . && pytest`
+Expected: all pass.
+
+- [ ] **Step 6: Commit**
+
+`telemetry: shut down only the providers initialize() installed (#15)`
+
+### Task 4: The spec, the history and the changelog
 
 **Files:**
 - Modify (wiki, branch `issue-15`): `docs/superpowers/specs/telemetry.md`, `docs/superpowers/specs/package.md`,
@@ -320,14 +419,15 @@ git commit -m "feat(telemetry): add the Prometheus exporter to the telemetry ext
 - Modify: `CHANGELOG.md` (`[Unreleased]` › `Added`), then the `docs` pointer
 
 **Interfaces:**
-- Consumes: Tasks 1 and 2, built and green.
+- Consumes: Tasks 1 to 3, built and green.
 - Produces: nothing code reads.
 
-- [ ] **Step 1: Take *(proposed)* off TEL-1 to TEL-17 in `telemetry.md`**
+- [ ] **Step 1: Take *(proposed)* off TEL-16 and TEL-17 in `telemetry.md`**
 
-#13 and #14 built TEL-1 to TEL-15 but left the tag on every one of them. Before taking each tag off,
-read the requirement against the code on this branch. If a requirement isn't true of the code, keep
-its tag and name it in the PR rather than rewording it. Change no requirement's text.
+TEL-1 to TEL-15 already carry no tag: #14's wiki commit is folded into this branch's wiki, and TEL-1
+to TEL-15 were checked against the code there. TEL-12's wording already matches the code, and Task 3
+rewrites TEL-13. Read TEL-16 and TEL-17 against the code on this branch before taking their tags
+off. If one isn't true of the code, keep its tag and name it in the PR rather than rewording it.
 
 - [ ] **Step 2: PKG-22 in `package.md`**
 
@@ -351,7 +451,7 @@ middleware and handler inside it sees the same call.
 In `2026-11-24-telemetry-design.md`, replace the header with:
 
 ```markdown
-> **History.** Shipped in #13, #14 and #15. What it asked for now lives in the living spec:
+> **History.** Shipped in #25, #30 and #32. What it asked for now lives in the living spec:
 > [telemetry](../specs/telemetry.md) (TEL-1 to TEL-17), [package](../specs/package.md) (PKG-22) and
 > [app](../specs/app.md) (APP-6, where the call metrics sit).
 > **Overtaken:** nothing yet.
@@ -359,15 +459,12 @@ In `2026-11-24-telemetry-design.md`, replace the header with:
 
 Keep any TEL id that Step 1 left tagged out of the "lives in" list, and name it under
 **Overtaken:** as still proposed. In this plan's own header, replace "Not built yet." with
-"Shipped in #15."
+"Shipped in #32."
 
-- [ ] **Step 5: Commit and push the wiki, then bump the pointer**
+- [ ] **Step 5: The wiki commit**
 
-```bash
-git -C docs switch issue-15   # create it from the current pin if it doesn't exist
-git -C docs add superpowers && git -C docs commit -m "telemetry: the call metrics ship (TEL-16, TEL-17); APP-6"
-git -C docs push origin issue-15
-```
+Leave the wiki edits in the `docs/` checkout. The job commits them on the wiki branch `issue-15` and
+moves the pointer here. No git runs inside `docs/`.
 
 - [ ] **Step 6: The changelog line, under `[Unreleased]` › `### Added`, after the `telemetry.otel` line**
 
@@ -385,7 +482,6 @@ git add CHANGELOG.md docs
 git commit -m "docs: the call metrics in the spec and the changelog"
 ```
 
-**Left for Dr K, not this job:** the deps audit in `.github/workflows/lint.yml` still runs
-`pip install --editable .`, so it doesn't audit the extra's packages, `prometheus_client` included.
-#14's Hardening 2 (install `.[telemetry]` there) has to be committed on `issue-12` by hand before
-`main`.
+**Settled by Dr K:** the deps audit in `.github/workflows/lint.yml` installs `.[telemetry]`
+(`ee317bb` on `issue-12`, merged here as `ddd90ee`), so it audits `prometheus_client` once Task 2
+adds it.
