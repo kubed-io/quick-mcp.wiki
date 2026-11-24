@@ -206,8 +206,7 @@ One epic in kubed-io/quick-mcp, with one sub-issue per piece, in order:
    already configured, the link to profiles, and trace ids on log records (TEL-11 to TEL-15).
 3. **Metrics.** FastMCP's call metrics, and metrics leaving as OpenTelemetry says (TEL-16, TEL-17).
 
-mcp-kb already serves through `QuickMCP`. selenium-flow still builds `FastMCP` itself, and moves to
-`QuickMCP` in selenium-flow#196, so its adoption waits for that. Each server adopts a piece in an issue
+mcp-kb already serves through `QuickMCP`, and selenium-flow moved to it in selenium-flow#196. Each server adopts a piece in an issue
 of its own, outside the epic, because a sub-issue's branch is
 cut from its parent's in the same repository: a `telemetry` section in its config, its image
 installing the extra, and its deployment setting the address.
