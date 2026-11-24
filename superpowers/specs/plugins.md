@@ -408,7 +408,7 @@ PLUG-9's refusal for `file`.
 
 ## Readers and names
 
-**PLUG-62.** *(proposed)* `mcp.command_reader(fn)` reads the commands of every plugin read from then
+**PLUG-62.** `mcp.command_reader(fn)` reads the commands of every plugin read from then
 on, and returns `fn`. `fn(text, path, name, plugin)` is given the command file's text as served,
 its `path` from the plugin root, `/`-separated, the `name` it is served under (PLUG-22, PLUG-63) and
 the `Plugin` it is in, and returns a FastMCP `Prompt` to serve, or a string: the reason the command
