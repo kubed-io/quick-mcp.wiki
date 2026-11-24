@@ -75,10 +75,11 @@ components come first.
 **PLUG-44.** `Plugin.skipped` holds, in the order read, each skill folder, command file and agent
 file the plugin ships and does not serve: a skill FastMCP refuses (PLUG-20), a command or an agent
 file skipped (PLUG-25, PLUG-29, PLUG-39), and a later one at a URI or name the plugin serves already
-(PLUG-18), whose reason is `<what> is already served by <first path>`. Each is the path from the
-plugin root, `/`-separated, and the reason its warning gives; a plugin that skips nothing has `()`.
-The warnings are logged as before. What the manifest or the layout got wrong is a note (PLUG-14),
-never a skip, and `read_plugin` reads no file of a kind, so its `skipped` is `()`.
+(PLUG-18), whose reason is `<what> is already served by <first path>`; then the agents its set
+skips (PLUG-64, PLUG-73). Each is the path from the plugin root, `/`-separated, and the reason its
+warning gives; a plugin that skips nothing has `()`. The warnings are logged as before. What the
+manifest or the layout got wrong is a note (PLUG-14), never a skip, and `read_plugin` reads no file
+of a kind, so its `skipped` is `()`.
 
 ## Loaders
 
@@ -304,7 +305,7 @@ strings, else `[]`. It has one page: any `cursor` fails with `-32602` and `Inval
 | `instructions` | the body, its line endings `\n`, stripped; absent when blank |
 | `modelRoutingHint` | from `model` (PLUG-32); absent when none applies |
 | `tools` | always `[]`: the extension allows only the answering server's tools, and an agent's are the host's to grant |
-| `_meta` | `{"io.kubed/agent": {"frontmatter": …, "skills": {…}}}` (PLUG-33) |
+| `_meta` | `{"io.kubed/agent": {"frontmatter": …, "skills": {…}}}` (PLUG-33), and the server's own keys beside it (PLUG-73) |
 
 An unknown name fails with `-32602`, `Agent not found` and `data: {"reason": "agent_not_found"}`.
 Each result is a deep copy.
@@ -316,7 +317,8 @@ Each result is a deep copy.
 **PLUG-33.** `_meta["io.kubed/agent"]` is the shape every kubed server shares. `frontmatter` is the
 header as written. `skills` maps each name in the frontmatter's `skills` list that names a skill its
 plugin serves to that skill's `SKILL.md` URI (PLUG-16); other names are left out, a `skills` that is
-not a list of strings counts as none, and the value is `{}` when none resolve.
+not a list of strings counts as none, and the value is `{}` when none resolve. A server's own keys
+(PLUG-73) sit beside it and never replace it.
 
 **PLUG-34.** An agent's instructions are its body as written, after the server's rewriters
 (PLUG-56); nothing else rewrites them.
@@ -450,7 +452,7 @@ plugin, the first in path order is served (PLUG-18).
 **PLUG-65.** `<name>@<plugin>` is the only served name that holds `@`, and a file can
 never claim it, since a file's own name cannot hold `@` (PLUG-39).
 
-**PLUG-73.** *(proposed)* `mcp.agent_meta(fn)` adds a server's own keys to each agent's
+**PLUG-73.** `mcp.agent_meta(fn)` adds a server's own keys to each agent's
 `agents/get` `_meta`, beside `io.kubed/agent` (PLUG-33), and returns `fn`; a second call replaces
 the first. `fn(name, plugin)` runs once per agent when its plugin enters a set (PLUG-64), after the
 agent's name is decided, with that name and the `Plugin` as it enters, and never on a read. It
