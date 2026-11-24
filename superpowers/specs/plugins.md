@@ -43,8 +43,8 @@ loader fails, its folder is not a folder, its manifest or entry is refused (PLUG
 something already served (PLUG-18). Everything is read and checked before anything is served, so a
 refused plugin serves nothing and is not in `mcp.plugins`.
 
-**PLUG-4.** `mcp.plugins` is the registry: a tuple of the plugins the server serves, in the order they
-were added.
+**PLUG-4.** `mcp.plugins` is the registry: a tuple of the plugins the served set holds, in the order
+they were added to it (PLUG-52).
 
 **PLUG-5.** A `Plugin` is a frozen dataclass:
 
@@ -323,18 +323,18 @@ beside it, and any file outside its skills, commands and agents are not served.
 
 ## Plugin sets
 
-**PLUG-50.** *(proposed)* `mcp.plugin_set()` returns a new, empty `PluginSet`, not yet served.
+**PLUG-50.** `mcp.plugin_set()` returns a new, empty `PluginSet`, not yet served.
 `staging.add(address, *, namespace=None, manifest=None)` reads and checks a plugin as `add_plugin`
 does (PLUG-2, PLUG-3) and returns it. A refused plugin raises its `PluginError` and leaves the set
 unchanged. `staging.keep(plugin)` carries a plugin the server serves now into the set without
 reading it again. A clash (PLUG-18, PLUG-64) is checked against the plugins already in the set.
 
-**PLUG-51.** *(proposed)* `mcp.serve(staging)` makes the set the one served, in one assignment, and
+**PLUG-51.** `mcp.serve(staging)` makes the set the one served, in one assignment, and
 moves `mcp.generation`, an `int`, on by one. A plugin left out of the set is no longer served:
 removing a plugin is serving a set without it. Served state is never rewritten in place. A request
 reads the served set once and keeps it to its end, so every read in it answers from one set.
 
-**PLUG-52.** *(proposed)* `mcp.add_plugin(...)` is a new set of the served plugins and the new one,
+**PLUG-52.** `mcp.add_plugin(...)` is a new set of the served plugins and the new one,
 served (PLUG-51). `mcp.plugins` is the served set's plugins, in the order they were added (PLUG-4).
 
 ## Views
