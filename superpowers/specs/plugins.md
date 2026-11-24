@@ -320,3 +320,125 @@ not a list of strings counts as none, and the value is `{}` when none resolve.
 
 **PLUG-35.** A plugin's hooks, its `.mcp.json` and `mcpServers`, its output styles, a marketplace
 beside it, and any file outside its skills, commands and agents are not served.
+
+## Plugin sets
+
+**PLUG-50.** *(proposed)* `mcp.plugin_set()` returns a new, empty `PluginSet`, not yet served.
+`staging.add(address, *, namespace=None, manifest=None)` reads and checks a plugin as `add_plugin`
+does (PLUG-2, PLUG-3) and returns it. A refused plugin raises its `PluginError` and leaves the set
+unchanged. `staging.keep(plugin)` carries a plugin the server serves now into the set without
+reading it again. A clash (PLUG-18, PLUG-64) is checked against the plugins already in the set.
+
+**PLUG-51.** *(proposed)* `mcp.serve(staging)` makes the set the one served, in one assignment, and
+moves `mcp.generation`, an `int`, on by one. A plugin left out of the set is no longer served:
+removing a plugin is serving a set without it. Served state is never rewritten in place. A request
+reads the served set once and keeps it to its end, so every read in it answers from one set.
+
+**PLUG-52.** *(proposed)* `mcp.add_plugin(...)` is a new set of the served plugins and the new one,
+served (PLUG-51). `mcp.plugins` is the served set's plugins, in the order they were added (PLUG-4).
+
+## Views
+
+**PLUG-53.** *(proposed)* `mcp.plugin_view(fn)` sets the server's view. `fn()` runs once per MCP
+request, inside it, so it can read the request (`request_values()`, FAC-9). It returns a `View`: a
+`key`, any hashable value, and `admits(plugin) -> bool`. A server with no view has one key and
+admits every plugin. A request with no HTTP request, on stdio, calls `fn()` the same way, and
+`request_values()` answers there as FAC-9 says.
+
+**PLUG-54.** *(proposed)* For one request every skill, folder, index, manifest, entry, prompt and
+agent comes from the plugins the view admits. A plugin the view does not admit is absent for that
+request: not listed, and a read, `skills/get`, `prompts/get` or `agents/get` of its address or
+name fails as an absent one does, with the same code and message.
+
+**PLUG-55.** *(proposed)* What a request is served is built once per (generation, view key) and
+reused: at most 64 such builds are kept, the least recently used dropped first. A new generation
+never reuses an older one's build.
+
+## Rewriting
+
+**PLUG-56.** *(proposed)* `mcp.add_rewriter(fn)` adds `fn(site, text) -> str` to an ordered list.
+The rewriters run in the order added over every text file a build serves (PLUG-55): a skill's text
+files, each command file and each agent file. They run when the build is made, never on a read, so
+a skill's `_manifest`, its `skills/list` entry and its reads give the digest and size of the
+rewritten bytes.
+
+**PLUG-57.** *(proposed)* A `Site` is a frozen dataclass:
+
+| Field | Value |
+|---|---|
+| `plugin` | the `Plugin` the file is in |
+| `namespace` | the namespace it is served under |
+| `kind` | `skill`, `command` or `agent` |
+| `path` | the file's path in its plugin, root-relative |
+| `uri` | the address it is served at: its `skill://`, `prompts://` or `agents://` URI |
+| `view` | the view's key, None without a view |
+| `admitted` | the plugins the view admits, in the order served |
+
+**PLUG-58.** *(proposed)* A text file is one whose media type is `text/*` and whose bytes are UTF-8.
+Any other file is served as it is, and no rewriter sees it.
+
+**PLUG-59.** *(proposed)* A rewriter that raises fails what it was rewriting: that skill, prompt or
+agent is not served for that view, with an error naming the rewriter, the file and the reason.
+The rest of the build is served.
+
+**PLUG-60.** *(proposed)* `kubed.mcp.plugins.to_mcp_form` is a rewriter that writes a plugin's local
+forms as the addresses it is served at: `${CLAUDE_PLUGIN_ROOT}/<path>` and `${CLAUDE_SKILL_DIR}/<path>`
+inside a skill as the `skill://` URI of that file, and a qualified name, `<plugin>:<skill>`, of an
+admitted plugin's skill as its `SKILL.md` URI. A form that names nothing served stays as written. A
+server adds it as any rewriter.
+
+## Loaders, again
+
+**PLUG-61.** *(proposed)* A loader the server adds for `file` replaces the built-in `LocalLoader`
+(PLUG-8). Any other scheme a loader already answers refuses a second loader for it (PLUG-9). This
+replaces PLUG-9's refusal for `file`.
+
+## Readers and names
+
+**PLUG-62.** *(proposed)* `mcp.command_reader(fn)` reads every command from then on: `fn(path, name,
+plugin)` returns a FastMCP `Prompt` to serve, or a string, the reason it is skipped (PLUG-25). The
+default reads PLUG-23 to PLUG-26. A server reads its own dialects through it, and every other rule
+here, the name, the namespace, the clash and the resources (PLUG-66), still applies.
+
+**PLUG-63.** *(proposed)* Under a namespace other than the server's name, a prompt's and an agent's
+prefix is the namespace's first segment, `_`-joined: `greet` under `kit/tools` is `kit_greet`. This
+replaces PLUG-17's prefix of the whole namespace.
+
+**PLUG-64.** *(proposed)* An agent name that a plugin served earlier under the same prefix already
+holds does not refuse the new plugin: its agent is served as `<name>@<plugin>`, `<plugin>` the new
+plugin's manifest name, with a warning naming both plugins. The plugin served first keeps the plain
+name. A skill URI or a prompt name that clashes still refuses the plugin (PLUG-18). This replaces
+PLUG-18 for agents across plugins; within one plugin, the first in path order is served (PLUG-18).
+
+**PLUG-65.** *(proposed)* `<name>@<plugin>` is the only served name that holds `@`, and a file can
+never claim it, since a file's own name cannot hold `@` (PLUG-39).
+
+## Prompts and agents as resources
+
+**PLUG-66.** *(proposed)* Each served prompt is also the resource `prompts://<namespace>/<path>`,
+`<path>` being its file's path below its commands folder, and each served agent the resource
+`agents://<namespace>/<path>`, its file's path below the agents folder. Each reads as the file's
+bytes as served (PLUG-56), `text/markdown`, frontmatter kept: the same text a local install of the
+plugin holds before Claude Code reads it.
+
+**PLUG-67.** *(proposed)* These resources are listed only as [delivery](delivery.md) says (DLV-6),
+and by default they are not. They always read by their exact URI, under the view (PLUG-54).
+
+**PLUG-68.** *(proposed)* Every folder a served prompt or agent file sits in, `prompts://<namespace>`
+and `agents://<namespace>` included, is a directory resource, with its children and its two index
+files, as a skill's folders are (SKL-11 to SKL-18), and `resources/directory/read` answers for it.
+
+**PLUG-69.** *(proposed)* `prompts://<namespace>/_index.json` also has, on each prompt's row,
+`_meta["io.kubed/prompt"]`: the prompt's MCP `name`, its `arguments` as `prompts/list` gives them,
+and the frontmatter's `disable-model-invocation` and `user-invocable` when the file sets them. A
+reader that registers prompts as commands takes all of it from that one read.
+
+**PLUG-70.** *(proposed)* `agents://<namespace>/_index.json` also has, on each agent's row,
+`_meta["io.kubed/agent"]`: the agent's MCP `name` and what `agents/get` gives as its
+`_meta["io.kubed/agent"]` (PLUG-33), so one read gives everything needed to register every agent.
+
+**PLUG-71.** *(proposed)* The extensions are unchanged by these resources: `agents/list`,
+`agents/get` and `prompts/get` answer as before, from the same files.
+
+**PLUG-72.** *(proposed)* `prompts://` and `agents://` are reserved in a server that has a plugin: a
+resource or template of the server's own under either scheme is refused when it is added.
