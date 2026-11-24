@@ -98,9 +98,12 @@ plan review.
     OpenTelemetry's format and drops root from WARNING to INFO, and uninstrumenting undoes neither.
     So `_otel` records root's handlers and level before `initialize()` (or before `instrument()` on
     the configured path) and restores both after it. Only the correlation fields on records stay.
-    **Mine, open to veto:** an OpenTelemetry `LoggingHandler` added during the call is kept, because
-    TEL-15 promises records go out over OTLP when `OTEL_LOGS_EXPORTER` says so, and that handler is
-    how they do. Everything else added to root is removed.
+    **Mine, open to veto:** an OpenTelemetry `LoggingHandler` added during the call is kept only
+    while `OTEL_LOGS_EXPORTER` isn't `none`, because TEL-15 promises records go out over OTLP when it
+    says so, and that handler is how they do. Under `none` it's removed like the rest: kept, it drops
+    every record and stops `logging.lastResort` from printing a bare root's warnings (found in Task
+    3's review). At 0.66b2 the handler is the instrumentation's own,
+    `opentelemetry.instrumentation.logging.handler.LoggingHandler`, so both it and the SDK's count.
 12. **A bounded stop.** `stop()` runs synchronously in the lifespan, before `container.aclose()`.
     Against a collector that's down, the batch span processor and the meter's shutdown can block about
     40 s. `MeterProvider.shutdown` takes `timeout_millis`. `TracerProvider.shutdown()` and
@@ -610,6 +613,8 @@ def test_a_renamed_span_leaves_no_tag_behind(pyroscope_tags, traced) -> None:  #
   - **TEL-15** gains *(review: Dr K's ruling)*: "Turning `otel` on doesn't change a server's logging:
     root's handlers, their formats and its level stay as the server set them. Records only gain the
     correlation fields."
+  - **TEL-12** reads "unset or empty" where it says "unset", and gains: "A tag whose key holds `,` or
+    `=` is left off traces, with a warning: the variable can't carry it." (Task 3's rulings.)
   - **TEL-5** gains as well: "Stopping waits a few seconds at most for each provider, so a collector
     that's down delays a shutdown by seconds, not minutes."
   - PKG-22 and TEL-16 / TEL-17 keep *(proposed)*.
