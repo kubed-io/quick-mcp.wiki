@@ -62,7 +62,9 @@ the rest kept.
 `read_resource(uri)`. They are over every resource the server has, the plugins' and its own: the
 first returns what `resources/list` returns for this request, the second what `resources/read`
 returns for `uri`, text as text and a blob as its base64, and a miss as a tool error with the same
-message. With `on` they are left out of `tools/list` and stay callable.
+message. With `on` they are left out of `tools/list` and stay callable. Behind a gateway prefix,
+`read_resource` takes its `uri` as `resources/read` takes one (GW-4), and both tools' results are
+written with the prefix as served text is (GW-5), since a gateway rewrites no tool result.
 
 **DLV-7.** *(proposed)* A server that already has tools named `list_resources` or `read_resource`
 of its own is refused at the first `add_plugin`, naming the tool.
@@ -94,12 +96,13 @@ the extensions are the same in every mode (PLUG-71).
 
 **DLV-11.** *(proposed)* `mcp.instructions(fn)` sets the server's instructions to `fn(delivery)`,
 called once per `initialize` and `server/discover`, with the request's resolved inputs: `resources`,
-`listed` and `via`. Its string is the result's `instructions`. A server with none keeps the
+`listed`, `via` and the gateway `prefix` (GW-2). Its string is the result's `instructions`, written
+with the prefix as served text is (GW-5) after `fn` returns it. A server with none keeps the
 `instructions` it was built with, the same for every request.
 
 **DLV-12.** *(proposed)* `initialize` and `server/discover` results carry the resolved inputs, as
-`_meta["io.kubed/delivery"]` `{"resources": ..., "listed": [...], "via": ...}`, so a client or a hook
-can see what the server took from it.
+`_meta["io.kubed/delivery"]` `{"resources": ..., "listed": [...], "via": ..., "prefix": ...}`, the
+`prefix` null without one, so a client or a hook can see what the server took from it.
 
 ## Defaults per client
 
