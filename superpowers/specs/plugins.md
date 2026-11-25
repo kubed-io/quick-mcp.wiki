@@ -197,6 +197,24 @@ first in path order is served and a later one with the same URI or name is skipp
 an agent the warning names both files: `agent <name> is already served by <first path>; <second path>
 is skipped`, and likewise `prompt <name> ...`.
 
+**PLUG-76.** *(proposed)* A plugin's namespace never sits inside another plugin's skill. A
+skill's key is `<namespace>/<name>`, the path of its folder `skill://<namespace>/<name>` (PLUG-16).
+When a plugin enters a set (`add` or `keep`, PLUG-50, and so `add_plugin`), it is refused (PLUG-3)
+when, against a plugin already in the set:
+- its namespace is, or lies below, a skill key that plugin serves:
+  `namespace <namespace> is inside skill skill://<key> of plugin <name>`;
+- a skill key it serves is, or lies above, the namespace that plugin is served under:
+  `skill skill://<key> holds namespace <namespace> of plugin <name>`.
+
+The plugins already in the set are checked in the order they entered it, the first direction
+before the second for each. Paths compare by whole `/` segments, so `superpowers/tidying` is not
+inside `superpowers/tidy`. So when one plugin under `superpowers` serves the skill `tidy`, a plugin
+under `superpowers/tidy` or `superpowers/tidy/more` is refused, in either order, whether or not it
+serves a skill. A nested skill's files are supporting files of the skill around it (SEP-2640), so
+one plugin's skills would otherwise become part of another's. `prompts://` and `agents://` folders
+merge across plugins, and their files are claimed one address at a time (PLUG-66), so they refuse no
+namespace.
+
 ## Skills
 
 **PLUG-19.** A plugin's skills are, in each of its skills folders, every folder directly in it holding a
@@ -214,6 +232,36 @@ served, with an error naming its folder and the reason, and the rest of the plug
 skills every plugin serves are one catalogue, keyed by their paths (PLUG-16), served by one provider
 (PLUG-41) through `serve()` (SKL-4). It is added with the first plugin that serves a skill, so a
 server whose plugins serve none has no skills provider and no Skills extension.
+
+**PLUG-75.** *(proposed)* A skill's file other than its `SKILL.md` reads as UTF-8 text when it is
+a text file: it is text-like and its bytes are UTF-8. Any other file reads as a blob of its bytes,
+a text-like file that is not UTF-8 included. A file is text-like when its extension, compared in
+lowercase, is in the table below, or when its media type is `text/*`, `application/json`,
+`application/xml`, `application/yaml`, `application/x-yaml`, `application/javascript`,
+`application/x-sh` or `application/toml`, or ends in `+json`, `+xml` or `+yaml`.
+
+| Extension | Media type |
+|---|---|
+| `.md` | `text/markdown` |
+| `.txt`, `.ini`, `.cfg` | `text/plain` |
+| `.csv` | `text/csv` |
+| `.json` | `application/json` |
+| `.yaml`, `.yml` | `application/yaml` |
+| `.toml` | `application/toml` |
+| `.xml` | `application/xml` |
+| `.sh`, `.bash` | `application/x-sh` |
+| `.py` | `text/x-python` |
+| `.js` | `text/javascript` |
+| `.ts` | `text/x-typescript` |
+
+A file's media type is the table's for its extension, else the one Python's `mimetypes` guesses,
+else `application/octet-stream`. It is the `mimeType` of the file's read, of its row in its
+folder's `_index.json` and in `resources/directory/read` (SKL-12, SKL-15). A text file's text
+encodes back to its bytes, so the digest and size in `_manifest` and `skills/list` (SKL-23) are
+those of the bytes served. It holds for every skill a build serves, rewritten ones included
+(PLUG-56), and for a catalogue a server serves with `serve()` (SKL-4). This replaces SKL-9's
+`text/*` rule, and PLUG-58's, which becomes this definition: a rewriter, `to_mcp_form` and the
+gateway's prefix ([GW-5](gateway.md)) see a skill's `.json`, `.yaml` and script files too.
 
 ## Layout and names
 
