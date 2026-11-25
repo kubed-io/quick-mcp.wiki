@@ -24,11 +24,11 @@ addresses and the outgoing text.
 
 ## Neighbours
 
-**GW-1.** Rewriters, the build and its key are the [plugin layer](plugins.md)'s
-(PLUG-55 to PLUG-59). The other inputs and how they resolve are [delivery](delivery.md)'s (DLV-2,
-DLV-3). The resource tools (DLV-6), the instructions (DLV-11) and the `_meta` that reports what a
-request resolved (DLV-12) are delivery's too, and each takes the prefix as that requirement says.
-Which route injects which prefix belongs to the deployment.
+**GW-1.** Rewriters, the build and its key are the [plugin layer](plugins.md)'s (PLUG-55 to
+PLUG-59). The other inputs, and how every input resolves, the prefix included, are
+[delivery](delivery.md)'s (DLV-2, DLV-3). The resource tools (DLV-6), the instructions (DLV-11) and
+the `_meta` that reports what a request resolved (DLV-12) are delivery's too, and each takes the
+prefix as that requirement says. Which route injects which prefix belongs to the deployment.
 
 ## The input
 
@@ -39,9 +39,9 @@ in the query value reads as `+`, since a URL's `+` decodes to a space. With neit
 no prefix. A background task's worker has its request's headers but not its query, so it reads only
 a header's prefix.
 
-**GW-3.** A valid prefix is a letter, then letters, digits, `+`, `-` or `.`, ending in
-`+`, at most 64 characters: `kb+`. An invalid one is dropped with a warning, once per connection,
-and the request has no prefix.
+**GW-3.** A valid prefix is a letter, then letters, digits, `+`, `-` or `.`, ending in `+`, at most
+64 characters: `kb+`. An invalid one is ignored as DLV-5 says, and the next source answers: an
+invalid header falls to the query parameter, then to no prefix.
 
 ## Incoming addresses
 

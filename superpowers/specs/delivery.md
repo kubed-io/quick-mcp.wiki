@@ -29,16 +29,16 @@ point. This area covers the inputs, their defaults, the resource tools and the i
 
 ## Neighbours
 
-**DLV-1.** *(proposed)* What a plugin serves, and at which address, is the [plugin layer](plugins.md)'s.
-One `SKILL.md` row per skill is [skills](skills.md)'s (SKL-8). The gateway prefix, and how an
-address is taken off and written, are the [gateway](gateway.md)'s (GW-2 to GW-5); it resolves as
-the inputs here do (DLV-3). The bundles a `local` client installs are [bundles](bundles.md)'. Which
-defaults a gateway route injects belongs to the deployment.
+**DLV-1.** What a plugin serves, and at which address, is the [plugin layer](plugins.md)'s. One
+`SKILL.md` row per skill is [skills](skills.md)'s (SKL-8). The gateway prefix, and how an address is
+taken off and written, are the [gateway](gateway.md)'s (GW-2 to GW-5); it resolves as the inputs
+here do (DLV-3). The bundles a `local` client installs are [bundles](bundles.md)'. Which defaults a
+gateway route injects belongs to the deployment.
 
 ## The inputs
 
-**DLV-2.** *(proposed)* A request carries at most three inputs, each as a header or a query
-parameter of the connection's URL:
+**DLV-2.** A request carries at most three inputs, each as a header or a query parameter of the
+connection's URL:
 
 | Header | Query | Values | Default |
 |---|---|---|---|
@@ -50,8 +50,8 @@ Values are matched case-insensitively, with spaces around them ignored. Of a rep
 parameter the first value is read. An empty value is no value, and the next source answers, except
 `X-MCP-Listed`'s, which lists none.
 
-**DLV-3.** *(proposed)* Each input is resolved on its own, once per request, by walking its
-sources in order and stopping at the first with a value the input takes:
+**DLV-3.** Each input is resolved on its own, once per request, by walking its sources in order and
+stopping at the first with a value the input takes:
 
 1. the server's own header, `<Prefix>-<Name>`, when it names a prefix (DLV-16);
 2. the shared header, `X-MCP-<Name>`;
@@ -67,23 +67,22 @@ the request has no prefix. On stdio there is no header and no query, so the defa
 request made inside another, a tool's read, shares the resolution of the one it is made in, and
 every listing, tool and read of a request reads that one resolution.
 
-**DLV-4.** *(proposed)* `Delivery` is a `Protocol` of three read-only attributes, `resources`,
-`listed` and `via`, each the default for its input or None for the built-in one. `QuickMCP` reads
-the config's `delivery` attribute when it has one, as it reads `Serving` (APP-7). A server's own
-config section satisfies it, and `QuickMCP` never knows its class. `resources` and `via` are
-strings of DLV-2's values; `listed` is one too, or a collection of kinds, and an empty one or
-`none` lists none. A value its input does not take is dropped with one warning when `QuickMCP` is
-built, naming `config delivery.<attribute>`, and that source gives nothing.
+**DLV-4.** `Delivery` is a `Protocol` of three read-only attributes, `resources`, `listed` and
+`via`, each the default for its input or None for the built-in one. `QuickMCP` reads the config's
+`delivery` attribute when it has one, as it reads `Serving` (APP-7). A server's own config section
+satisfies it, and `QuickMCP` never knows its class. `resources` and `via` are strings of DLV-2's
+values; `listed` is one too, or a collection of kinds, and an empty one or `none` lists none. A
+value its input does not take is dropped with one warning when `QuickMCP` is built, naming `config
+delivery.<attribute>`, and that source gives nothing.
 
-**DLV-5.** *(proposed)* A value an input does not take is ignored, and the next source in DLV-3
-answers: an invalid server header falls to the shared one, an invalid header to the query
-parameter, and so on to the default. It is logged once at warning, naming its source
-(`header Kb-Listed`, `header X-MCP-Listed`, `query parameter listed`) and the value, cut to 64
-characters. Once is once per session, source and value when the request has a session, and once
-per source and value across the server when it has none, as on the 2026-07-28 protocol. The
-warnings remembered are bounded, the oldest forgotten first. Unknown kinds in `X-MCP-Listed` are
-dropped and the rest kept; a value with no kind left, other than an empty one or `none`, is not
-taken.
+**DLV-5.** A value an input does not take is ignored, and the next source in DLV-3 answers: an
+invalid server header falls to the shared one, an invalid header to the query parameter, and so on
+to the default. It is logged once at warning, naming its source (`header Kb-Listed`, `header
+X-MCP-Listed`, `query parameter listed`) and the value, cut to 64 characters. Once is once per
+session, source and value when the request has a session, and once per source and value across the
+server when it has none, as on the 2026-07-28 protocol. The warnings remembered are bounded, the
+oldest forgotten first. Unknown kinds in `X-MCP-Listed` are dropped and the rest kept; a value with
+no kind left, other than an empty one or `none`, is not taken.
 
 **DLV-16.** *(proposed)* `QuickMCP(..., header_prefix="Kb")` names the server's own headers. Every
 input read from a header is then read under two names, `X-MCP-<Name>`, the alias every kubed-mcp
