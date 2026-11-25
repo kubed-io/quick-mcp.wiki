@@ -135,7 +135,7 @@ so warnings reach only the collector, and Python's `lastResort` no longer prints
 
 **TEL-16.** With `otel` on, `QuickMCP` adds FastMCP's `UsageMiddleware` first in the
 server's middleware, ahead of everything that can answer a request, with `user_id="omit"`. Every tool
-call, prompt render and resource read (TEL-21) is then recorded on `mcp.server.operation.duration`, named and labelled by the
+call and prompt render is then recorded on `mcp.server.operation.duration`, named and labelled by the
 OpenTelemetry MCP conventions. Unknown component names are left off, so the series stay bounded.
 Because it runs first, it records each request as the client sent it. That includes requests a
 server's own middleware rewrites further in, such as an address it strips a prefix from, and requests
