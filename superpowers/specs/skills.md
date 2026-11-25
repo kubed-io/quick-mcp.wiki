@@ -40,8 +40,9 @@ is derived from the catalogue served for the request, never fixed when the provi
 
 **SKL-4.** `serve(server, skills)` adds one `EntryOnlySkillProvider`, `skills` itself when it is
 one. The provider brings the extension (SKL-20), which FastMCP registers once however many providers
-bring it. The first call on a server also adds `AdvertiseLegacyExtensions` for the extension
-(SKL-22) and `NameTheIndex` (SKL-18); a later call adds neither again.
+bring it. A call also adds `AdvertiseLegacyExtensions` for the extension (SKL-22) unless one on
+the server declares it already, and `NameTheIndex` (SKL-18) unless the server has one, so a later
+call adds neither again.
 
 ## Loading
 
@@ -65,14 +66,15 @@ when a skill is built, and never per request.
 
 ## Listing and reading
 
-**SKL-8.** `resources/list` shows one row per skill, its `SKILL.md`, with the skill's description.
-No other file, no folder, no index and no manifest is listed, as a resource or as a template.
+**SKL-8.** `resources/list` shows one row per skill, its `SKILL.md`, with the skill's description. A
+plugin's skills are listed only when the request lists skills, as it does by default (DLV-8). No
+other file, no folder, no index and no manifest is listed, as a resource or as a template.
 
-**SKL-9.** Every file of a skill reads by its exact URI, `skill://<path>/<file>`, as FastMCP serves
-it: the bytes in the skill, as UTF-8 text for a `text/*` media type and as a blob otherwise, a `.md`
-file as `text/markdown` with its frontmatter kept. `skill://<path>/_manifest` is FastMCP's file
-listing, every file with its size and SHA-256. FastMCP's `Client.read_skill` reads and verifies a
-whole skill through it, with or without the Skills extension.
+**SKL-9.** Every file of a skill reads by its exact URI, `skill://<path>/<file>`, as it is served:
+the bytes in the skill, as UTF-8 text when it is a text file (PLUG-75) and as a blob otherwise, a
+`.md` file as `text/markdown` with its frontmatter kept. `skill://<path>/_manifest` is FastMCP's
+file listing, every file with its size and SHA-256. FastMCP's `Client.read_skill` reads and verifies
+a whole skill through it, with or without the Skills extension.
 
 **SKL-10.** A file's description is the skill's description for `SKILL.md`; the first `# ` heading
 outside a code fence for a Markdown file; and `File from <name> skill` for any other file, a
@@ -134,7 +136,9 @@ file, a folder miss or `skills/list`.
 
 **SKL-20.** `SkillsExtension` is FastMCP's Skills extension (`io.modelcontextprotocol/skills`) with
 only what it lacks. It declares `{"directoryRead": true}`, binds FastMCP's own `skills/list` and
-`skills/get` handlers for every protocol version, and adds `resources/directory/read`. Its
+`skills/get` handlers for every protocol version, and adds `resources/directory/read`, unless an
+extension registered on the server before it binds it already (the plugin layer's agents extension,
+PLUG-68). Its
 `clone()` is the same class, so a server that mounts one serving skills registers this extension,
 not FastMCP's. Each addition goes when FastMCP ships it.
 

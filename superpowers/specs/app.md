@@ -25,16 +25,21 @@ belong to that server.
 
 ## The object
 
-**APP-2.** `QuickMCP(name, *, config=None, **fastmcp_options)` builds one FastMCP server, named
-`name`, with `fastmcp_options` passed through unchanged. `mcp.server` is that instance, public, for
-what `QuickMCP` does not cover. `QuickMCP` wraps FastMCP and never subclasses it.
+**APP-2.** `QuickMCP(name, *, config=None, header_prefix=None, **fastmcp_options)` builds one
+FastMCP server, named `name`, with `fastmcp_options` passed through unchanged. `header_prefix` names
+the server's own headers (DLV-16). `mcp.server` is that instance, public, for what `QuickMCP` does
+not cover. `QuickMCP` wraps FastMCP and never subclasses it.
 
 **APP-3.** `config`, when given, is the server's resolved config, and is injectable as its own
 type, `type(config)` (DI-12).
 
-**APP-4.** `mcp.tool`, `mcp.resource`, `mcp.prompt`, `mcp.add_middleware`, `mcp.add_provider`,
-`mcp.add_extension`, `mcp.add_transform` and `mcp.custom_route` are FastMCP's own methods of
-`mcp.server`, so each takes what FastMCP takes and a decorator returns the function it was given.
+**APP-4.** `mcp.prompt`, `mcp.add_middleware`, `mcp.add_provider`, `mcp.add_extension`,
+`mcp.add_transform` and `mcp.custom_route` are FastMCP's own methods of `mcp.server`, so each takes
+what FastMCP takes and a decorator returns the function it was given. `mcp.resource` has FastMCP's
+signature and passes what it is given through to `mcp.server.resource`, except that it refuses
+`prompts://` and `agents://` once the server has a plugin (PLUG-72). `mcp.tool` has FastMCP's
+signature and passes what it is given through to `mcp.server.tool`, except that it refuses
+`list_resources` and `read_resource` once the server has a plugin (DLV-7).
 
 **APP-5.** A `lifespan` option runs as the server's lifespan, and the container's shutdown (DI-10)
 runs after it ends, also when it fails.
@@ -56,6 +61,9 @@ which is shaped per caller. An injected parameter is not in its schema (DI-14).
 **APP-12.** `mcp.add_plugin(address, *, namespace=None)` serves a plugin and returns it (PLUG-2,
 PLUG-3), `mcp.add_loader(loader)` registers a loader for its schemes (PLUG-9), and `mcp.plugins` is
 the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s own, not FastMCP's.
+`mcp.binary_pointer(fn)` says where a binary's link is listed (DLV-6).
+`mcp.delivery_default(fn)` sets a client's defaults from its `clientInfo` (DLV-14).
+`mcp.instructions(fn)` writes the instructions per request (DLV-11).
 
 ## Running
 

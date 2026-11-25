@@ -2,9 +2,15 @@
 
 > **History.** Written 2026-11-24, for Dr K. It refines a cross-repo design (selenium-flow, mcp-kb,
 > the hook plugins) into kubed-mcp's own requirements. Those are *(proposed)* in the living spec:
-> [plugins](../specs/plugins.md) (PLUG-50 to PLUG-72), [delivery](../specs/delivery.md) (DLV-1 to
-> DLV-14) and [bundles](../specs/bundles.md) (BND-1 to BND-12) and [gateway](../specs/gateway.md) (GW-1 to GW-10). The first step is built (quick-mcp#17):
-> PLUG-41 to PLUG-44, one provider set, `manifest=` and `skipped`. Nothing else here is built yet.
+> [plugins](../specs/plugins.md) (PLUG-62 to PLUG-72), [delivery](../specs/delivery.md) (DLV-1 to
+> DLV-14), [bundles](../specs/bundles.md) (BND-1 to BND-12) and [gateway](../specs/gateway.md)
+> (GW-9). The bundles, BND-1 to BND-12, have moved to Epic 4 (quick-mcp#42). The first step is
+> built (quick-mcp#17): PLUG-41 to PLUG-44, one provider set, `manifest=` and `skipped`. Step 2 is
+> built (quick-mcp#27): PLUG-50 to PLUG-61. Step 2b is built (quick-mcp#28): GW-1 to GW-8, GW-10
+> and GW-11; GW-9 waits on DLV-12. Step 3 is built (quick-mcp#33): PLUG-62 to PLUG-65, PLUG-73 and
+> PLUG-74. Step 4 is built (quick-mcp#36): PLUG-66 to PLUG-72. #37 is built (quick-mcp#39): PLUG-75
+> and PLUG-76. Step 5 is built (quick-mcp#41): DLV-1 to DLV-8 and DLV-16. Step 6 is built
+> (quick-mcp#43): DLV-9 to DLV-15 and GW-9, which ends the family.
 
 ## Why
 
@@ -62,6 +68,17 @@ From the cross-repo design, restated for this package:
     request.
 11. **A feature lands only with code that uses it today** (kubed-mcp ruling 14). Every requirement
     here names the server that needs it.
+12. **Rulings of 2026-11-24 (Dr K):**
+    - **A prompt's name follows its source format.** MCP gives a prompt name no format; only tool
+      names have one (SEP-986). So a Copilot `x.prompt.md` is the prompt `x` (PLUG-62).
+    - **Ruling 34's mode call is confirmed.** Under `local`, every list leaves out the plugins'
+      entries; under `extension` the extensions' lists keep them; every get and read answers.
+    - **kubed-mcp carries a table of known clients** (DLV-15). Its rows match `clientInfo.name` by
+      prefix, and sit below a server's `delivery_default` and its config's default.
+    - **The client's own value wins.** It's header, then query parameter, then defaults, and a
+      deployment's route sets a header only when the request has none.
+    - **An invalid input value is ignored with one warning, and the next source answers.** That
+      includes the gateway prefix, so GW-3 changes to match DLV-5 (quick-mcp#21).
 
 ## Decisions this design makes
 
@@ -100,19 +117,34 @@ two things:
 | # | Step | Requirements | Parity |
 |---|---|---|---|
 | 1 | One provider set, `manifest=`, `Plugin.skipped` (built) | PLUG-41 to PLUG-44 | none |
-| 2 | Plugin sets served whole, per-request views, rewriters, a replaceable `file` loader; release 0.2.0 | PLUG-50 to PLUG-61 | none |
-| 2b | The gateway prefix: taken off incoming addresses, written into every address in served text, part of the build key (Dr K: it belongs here, not in mcp-kb) | GW-1 to GW-10 | none for selenium-flow; kb's `kb+` text unchanged |
-| 3 | Prompt and agent names: `command_reader`, the first-segment prefix, an agent clash renamed `name@plugin` | PLUG-62 to PLUG-65 | none for selenium-flow |
+| 2 | Plugin sets served whole, per-request views, rewriters, a replaceable `file` loader (built) | PLUG-50 to PLUG-61 | none |
+| 2b | The gateway prefix: taken off incoming addresses, written into every address in served text, part of the build key (Dr K: it belongs here, not in mcp-kb) (built) | GW-1 to GW-11 | none for selenium-flow; kb's `kb+` text unchanged |
+| 3 | Prompt and agent names: `command_reader`, the first-segment prefix, `.prompt.md` named without `.prompt`, an agent clash renamed `name@plugin`, `agent_meta`, `agent_files` (built) | PLUG-62 to PLUG-65, PLUG-73, PLUG-74 | none for selenium-flow |
 | 4 | Prompts and agents as unlisted resources, their folders and indexes | PLUG-66 to PLUG-72 | additions only |
 | 5 | The delivery inputs: `X-MCP-Resources` and its tools, `X-MCP-Listed` | DLV-1 to DLV-8 | additions only; default listing unchanged |
 | 6 | `X-MCP-Via`, instructions per mode, self-description, a client's default | DLV-9 to DLV-14 | additions only; `mcp` unchanged |
-| 7 | Local bundles: marketplace, archives, link and placeholder translation | BND-1 to BND-12 | additions only |
 
-Adoption is one issue per server, outside the epic:
-- **mcp-kb** moves onto steps 2 to 4 in its own phases: skills, then prompts, agents and its index.
-  It then drops `Kb-Listing` for `X-MCP-Listed` (step 5) and builds its archives (step 7).
-- **selenium-flow** drops its own resource mirror tools at step 5, and its client sniffing becomes
-  the server's default (DLV-14). Its command placeholders get fixed at step 7.
+**Local bundles have moved to Epic 4** (quick-mcp#42, Dr K, 2026-11-25). The former step 7 is the
+marketplace, its archives, and the link and placeholder translation (BND-1 to BND-12, quick-mcp#23).
+Its requirements stay *(proposed)* in [bundles](../specs/bundles.md). `X-MCP-Via: local` (step 6)
+doesn't depend on bundles: it covers a plugin installed any other way too.
+
+**Releases** (Dr K, 2026-11-25): nothing merges to main mid-epic. A release candidate is cut from
+`issue-16` (publish.yml's `prerelease`, `X.Y.Z-rc.N`, which pip reads as `X.Y.ZrcN`), and the
+servers pin it:
+- 0.2.0rc1 covered steps 1 to 3;
+- 0.2.0rc2 (`v0.2.0-rc.2`) covered step 4 (quick-mcp#20), quick-mcp#37 and step 5 (quick-mcp#21);
+- 0.2.0rc3 comes right after step 6 (quick-mcp#22) merges, so both servers move before the epic's
+  PR merges; selenium-flow#190 adopts it;
+- 0.2.0 comes from main when the epic's own PR merges.
+
+Adoption is outside the epic, one issue per piece:
+- **mcp-kb** (its epic mcp-kb#80) moves onto steps 2 to 4 in phases: skills, then prompts, agents
+  and its index. It then drops `Kb-Listing` for `X-MCP-Listed` (step 5). Its archives come with
+  Epic 4.
+- **selenium-flow** adopts 0.2.0rc1 first, after recording a golden of its plugin surface. It drops
+  its own resource mirror tools at step 5. Its VS Code sniffing becomes a row of kubed-mcp's
+  client table (DLV-15). Its command placeholders get fixed in Epic 4.
 
 ## Out of scope
 
@@ -126,9 +158,7 @@ Adoption is one issue per server, outside the epic:
 
 ## Open for the builder
 
-- Whether the per-request memo (PLUG-55) also covers prompts and agents, or only skills. Measure it
-  with mcp-kb's 28 prompts and 2 agents.
-- How `_index.json` for `prompts://` carries arguments: the `PromptArgument` shape, or the
-  frontmatter's `arguments` mapping as written.
-- Whether a bundle's `version` is the generation's digest or the plugins' versions joined. Either
-  way it must change exactly when the bundle's bytes do.
+All three are answered:
+- the memo covers prompts and agents too (PLUG-54, PLUG-55);
+- `_index.json` carries arguments in `prompts/list`'s shape (PLUG-69);
+- a bundle's `version` derives from its archive's `sha256` (BND-8).

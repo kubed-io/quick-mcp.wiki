@@ -17,11 +17,11 @@ neither directly, and the one reader of a request's query and headers. This area
 
 ## Neighbours
 
-**FAC-1.** `QuickMCP` and `Serving` are the [app](app.md)'s, `Telemetry` and `TelemetrySettings` are the
-[telemetry](telemetry.md) area's, and `Inject`, `lookup` and `Depends`'s
-use are the [container](container.md)'s. The FastMCP range the names are checked against is the
-[package](package.md)'s (PKG-9). What each server reads out of `request_values()` belongs to that
-server.
+**FAC-1.** `QuickMCP` and `Serving` are the [app](app.md)'s, `Delivery` is [delivery](delivery.md)'s
+(DLV-4), `Telemetry` and `TelemetrySettings` are the [telemetry](telemetry.md) area's, and `Inject`,
+`lookup` and `Depends`'s use are the [container](container.md)'s. The FastMCP range the names are
+checked against is the [package](package.md)'s (PKG-9). What each server reads out of
+`request_values()` belongs to that server.
 
 ## The modules
 
@@ -29,7 +29,7 @@ server.
 
 | Module | `__all__` |
 |---|---|
-| `kubed.mcp` | `QuickMCP`, `Serving`, `Telemetry`, `TelemetrySettings`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
+| `kubed.mcp` | `QuickMCP`, `Serving`, `Delivery`, `Telemetry`, `TelemetrySettings`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
 | `kubed.mcp.protocol` | `AdvertiseLegacyExtensions` ([skills](skills.md), SKL-22), `ServerExtension`, `MethodBinding`, `Provider`, `Tool`, `PromptsAsTools`, `VersionSpec`, `MCPError`, `PARSE_ERROR`, `INVALID_REQUEST`, `METHOD_NOT_FOUND`, `INVALID_PARAMS`, `INTERNAL_ERROR`, `RequestParams`, `PaginatedRequestParams`, `client_supports_extension`, `MODERN_PROTOCOL_VERSIONS`, `AppConfig`, `ResourceCSP`, `UI_EXTENSION_ID`, `ToolAnnotations`, `PromptReference`, `ResourceTemplateReference`, `InputRequiredPromptResult`, `TaskConfig`, `TasksExtension`, `types` |
 | `kubed.mcp.auth` | `AuthProvider`, `TokenVerifier`, `JWTVerifier`, `MultiAuth`, `AccessToken`, `get_access_token` |
 | `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
