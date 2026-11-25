@@ -38,16 +38,20 @@ plan records the calls they leave to the builder.
 1. **`Via` is one more `_INPUTS` row**, with query `via`, attribute `via`, built-in `"mcp"`, and the
    rule `"it is mcp, extension or local"`. It is resolved by #21's walk and warned the same way.
    `blank=False`, `plus=False`.
-2. **The preset is `X-MCP-Listed`'s built-in default, and nothing more** (DLV-2's Default column,
-   DLV-9). The walk resolves `Via` first, then walks `Listed` with
+2. **The preset ranks at the level its `Via` value came from** (DLV-3, DLV-9; Dr K, 2026-11-25,
+   changing this plan's first draft). The walk resolves `Via` first and keeps the index of the
+   level that answered it, then walks `Listed`'s levels up to and including that index, with
    `_PRESET[via]` as its end:
    - `mcp` gives `{skills}`;
    - `extension` and `local` give `{}`.
 
-   So an `X-MCP-Listed` from any earlier level wins: header, query, `delivery_default` or the
-   config. A config that lists `skills` therefore still lists them for a `local` client. This is
-   the literal reading of "an explicit `X-MCP-Listed` beats the preset". The listings of
-   DLV-9's other three columns follow `via` itself, whatever `listed` resolved to.
+   So a client's `X-MCP-Via: local` lists none over a config that lists skills, and only an
+   `X-MCP-Listed` from the same level or an earlier one beats the preset. A `Via` the server
+   supplies (`delivery_default`, the config) or the client table puts its preset at that level,
+   and with none the preset is the built-in default. For the indexes to line up, `Via` and
+   `Listed` have the same levels: the config level is always there for an input with a `Delivery`
+   attribute, giving nothing when the config gives nothing. The listings of DLV-9's other three
+   columns follow `via` itself, whatever `listed` resolved to.
 3. **`Resolved` is public**, `kubed.mcp.delivery.Resolved`. It is a frozen dataclass with these
    fields:
    - `resources: str`;
@@ -241,8 +245,10 @@ plan records the calls they leave to the builder.
   - `_PRESET: Mapping[str, frozenset[str]]`, set to
     `{"mcp": frozenset({"skills"}), "extension": frozenset(), "local": frozenset()}`;
   - `@dataclass(frozen=True) class Resolved`, design call 3, in `__all__`;
-  - `_Resolver._walk(self, entry, values, warn, default)`, where `default` is the walk's end.
-    Task 2 retypes `values` as `_Asked`.
+  - `_Resolver._walk(self, entry, values, warn, default, upto=None) -> tuple[Any, int]`, where
+    `default` is the walk's end, `upto` the number of levels walked (all when None), and the int
+    the index of the level that answered, or the number walked when the default did. Task 2
+    retypes `values` as `_Asked`.
 - Produces, in `kubed/mcp/agents.py`: `AgentsExtension._listed(self) -> Sequence[Agent]` (async).
 - Produces, in `kubed/mcp/plugins.py`: `_Prompts._get_prompt(self, name: str, version: VersionSpec | None = None) -> Prompt | None`.
 
@@ -299,8 +305,9 @@ async def test_an_explicit_listed_beats_the_preset(tmp_path, via):
     # headers {"X-MCP-Via": via, "X-MCP-Listed": "skills,agents"}: resources/list has the plugin
     # SKILL.md rows and agents:// rows; prompts/list still only own_prompt
 
-async def test_a_config_listed_beats_the_preset(tmp_path):        # design call 2
-    # config(listed="skills") with X-MCP-Via: local -> resources/list has the plugin SKILL.md rows
+async def test_a_client_via_beats_a_config_listed(tmp_path):      # design call 2
+    # config(listed="skills") with X-MCP-Via: local -> resources/list has no plugin SKILL.md row;
+    # config(listed="skills", via="local") -> the config's listed, the same level, lists them
 
 async def test_a_config_sets_via(tmp_path):                        # DLV-4
     # config(via="local"), no input: lists() as under local; X-MCP-Via: mcp beats it

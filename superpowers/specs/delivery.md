@@ -48,8 +48,8 @@ connection's URL:
 | Header | Query | Values | Default |
 |---|---|---|---|
 | `X-MCP-Resources` | `resources` | `on` (or `true`, `1`, `yes`), `off` (or `false`, `0`, `no`, `none`) | `on` |
-| `X-MCP-Listed` | `listed` | a comma-separated set of `skills`, `prompts` and `agents`; empty or `none` for none | from `X-MCP-Via` (DLV-9) |
-| `X-MCP-Via` *(proposed, DLV-9)* | `via` | `mcp`, `extension`, `local` | `mcp` |
+| `X-MCP-Listed` | `listed` | a comma-separated set of `skills`, `prompts` and `agents`; empty or `none` for none | `X-MCP-Via`'s preset, at its source (DLV-3, DLV-9) |
+| `X-MCP-Via` | `via` | `mcp`, `extension`, `local` | `mcp` |
 
 Values are matched case-insensitively, with spaces around them ignored. Of a repeated header or
 parameter the first value is read. An empty value is no value, and the next source answers, except
@@ -67,8 +67,10 @@ stopping at the first with a value the input takes:
 7. the default in DLV-2.
 
 A server's own settings, levels 4 and 5, always beat kubed-mcp's guess at level 6. *(proposed)*
-Levels 4 and 6 are read once DLV-14 and DLV-15 are built. *(proposed)* `X-MCP-Listed`'s default
-at level 7 is the preset of the request's resolved `X-MCP-Via` (DLV-9).
+Levels 4 and 6 are read once DLV-14 and DLV-15 are built. `X-MCP-Via` is resolved
+first, and the level that gives it also gives `X-MCP-Listed` its preset (DLV-9): an
+`X-MCP-Listed` from that level or an earlier one wins, and one from a later level does not. With
+no `X-MCP-Via` anywhere, the preset is `X-MCP-Listed`'s default at level 7.
 
 A header a gateway injects is a header. So that a client's own value wins, a route injects an
 input's header only when the request carries neither of its spellings. The gateway prefix
@@ -82,7 +84,7 @@ every listing, tool and read of a request reads that one resolution.
 `delivery` attribute when it has one, as it reads `Serving` (APP-7). A server's own config section
 satisfies it, and `QuickMCP` never knows its class. `resources` and `via` are strings of DLV-2's
 values; `listed` is one too, or a collection of kinds, and an empty one or `none` lists none.
-*(proposed)* `via` is read once DLV-9 is built. A value its input does not take is dropped with
+A value its input does not take is dropped with
 one warning when `QuickMCP` is built, naming `config delivery.<attribute>`, and that source gives
 nothing.
 
@@ -104,7 +106,7 @@ to, and `<Prefix>-<Name>`:
 | `X-MCP-Resource-Prefix` | `Kb-Resource-Prefix` |
 | `X-MCP-Resources` | `Kb-Resources` |
 | `X-MCP-Listed` | `Kb-Listed` |
-| `X-MCP-Via` | `Kb-Via` *(proposed, DLV-9)* |
+| `X-MCP-Via` | `Kb-Via` |
 
 The server's own name wins when both arrive (DLV-3), and an invalid one falls to the alias with a
 warning (DLV-5). A query parameter has one spelling. With no `header_prefix` only the `X-MCP-*`
@@ -163,10 +165,12 @@ do not change with it: they follow `X-MCP-Via` (DLV-10).
 
 ## Via
 
-**DLV-9.** *(proposed)* `X-MCP-Via` is a preset. It sets `X-MCP-Listed`'s default in DLV-2, and
-says which of the plugins' prompts, skills and agents their own listings show. An `X-MCP-Listed`
-from any earlier source of DLV-3 still wins over the preset. A plugin is installed on a `local`
-client by a [bundle](bundles.md) or any other way.
+**DLV-9.** `X-MCP-Via` is a preset. It sets `X-MCP-Listed`'s default in DLV-2, and
+says which of the plugins' prompts, skills and agents their own listings show. The preset ranks at
+the source of DLV-3 its `X-MCP-Via` came from, so the client's own mode wins over the server's:
+a client that sends `X-MCP-Via: local` lists none over a config that lists skills. An
+`X-MCP-Listed` from the same source or an earlier one still wins over the preset. A plugin is
+installed on a `local` client by a [bundle](bundles.md) or any other way.
 
 | Via | `X-MCP-Listed` default | `prompts/list` | `skills/list` | `agents/list` |
 |---|---|---|---|---|
@@ -174,7 +178,7 @@ client by a [bundle](bundles.md) or any other way.
 | `extension` | none | none of the plugins' | the plugins' | the plugins' |
 | `local` | none | none of the plugins' | none of the plugins' | none of the plugins' |
 
-**DLV-10.** *(proposed)* Hiding is unlisting, never unserving. A listing that shows none of the
+**DLV-10.** Hiding is unlisting, never unserving. A listing that shows none of the
 plugins' entries leaves out theirs alone: the server's own prompts, and the skills of a catalogue it
 serves with `skills.serve`, are always listed. In every mode each plugin prompt still answers
 `prompts/get`, each skill `skills/get`, each agent `agents/get`, and every file `resources/read`,
