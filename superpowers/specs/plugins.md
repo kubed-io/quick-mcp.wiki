@@ -554,7 +554,7 @@ the namespace's folders from `agents://<namespace>/_index.json`.
 **PLUG-71.** The extensions are unchanged by these resources: `agents/list`,
 `agents/get` and `prompts/get` answer as before, from the same files.
 
-**PLUG-72.** *(proposed)* `prompts://` and `agents://` are reserved in a server that has a plugin:
+**PLUG-72.** `prompts://` and `agents://` are reserved in a server that has a plugin:
 - once the server has a plugin, `mcp.resource` refuses a resource or template under either
   scheme, compared in lowercase, with a `ValueError`;
 - a server that already has a resource or template of its own under either scheme cannot serve
@@ -562,5 +562,6 @@ the namespace's folders from `agents://<namespace>/_index.json`.
   `mcp.serve(staging)`, with the reason
   `the server has its own resource at <uri>, and prompts:// and agents:// are the plugins'`.
 
-Resources that a server brings through `add_provider`, or adds on `mcp.server` directly, are not
-checked: the first provider to answer an address wins.
+The first plugin's check reads the server's own resources and templates, those added on
+`mcp.server` directly included. Resources that a server brings through `add_provider`, or adds on
+`mcp.server` once it has a plugin, are not checked: the first provider to answer an address wins.

@@ -437,6 +437,10 @@ async def test_the_rows_text_is_prefixed_and_their_fields_are_not(tmp_path):  # 
 
 ### Task 4: The folder methods without skills (PLUG-68's binding)
 
+> **As built:** design call 10's ruling replaces `_PluginSkillsExtension` below. Whichever of
+> the agents and Skills extensions registers first binds `resources/directory/read`, and the other
+> leaves it out. The tests assert that exactly one extension binds it, in every order.
+
 **Files:**
 - Modify: `kubed/mcp/skills.py` (`serve`; `SkillsExtension.children` body into
   `_served_children`)

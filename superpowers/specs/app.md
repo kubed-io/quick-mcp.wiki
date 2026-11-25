@@ -32,9 +32,12 @@ what `QuickMCP` does not cover. `QuickMCP` wraps FastMCP and never subclasses it
 **APP-3.** `config`, when given, is the server's resolved config, and is injectable as its own
 type, `type(config)` (DI-12).
 
-**APP-4.** `mcp.tool`, `mcp.resource`, `mcp.prompt`, `mcp.add_middleware`, `mcp.add_provider`,
+**APP-4.** `mcp.tool`, `mcp.prompt`, `mcp.add_middleware`, `mcp.add_provider`,
 `mcp.add_extension`, `mcp.add_transform` and `mcp.custom_route` are FastMCP's own methods of
 `mcp.server`, so each takes what FastMCP takes and a decorator returns the function it was given.
+`mcp.resource` has FastMCP's signature and passes what it is given through to
+`mcp.server.resource`, except that it refuses `prompts://` and `agents://` once the server has a
+plugin (PLUG-72).
 
 **APP-5.** A `lifespan` option runs as the server's lifespan, and the container's shutdown (DI-10)
 runs after it ends, also when it fails.
