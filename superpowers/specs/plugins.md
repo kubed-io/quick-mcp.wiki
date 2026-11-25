@@ -40,9 +40,9 @@ returns the registered `Plugin`.
 **PLUG-3.** A plugin that does not load is refused with a `PluginError`, a `ValueError`, whose
 message is `plugin <address> is not served: <reason>`. It is refused when no loader answers its
 scheme, its loader fails, its folder is not a folder, its manifest or entry is refused (PLUG-11,
-PLUG-43), it would serve something already served (PLUG-18) or would sit inside another plugin's
-skill (PLUG-76). Everything is read and checked before anything is served, so a refused plugin
-serves nothing and is not in `mcp.plugins`.
+PLUG-43), it would serve something already served (PLUG-18) or its namespace and another plugin's
+skill would nest (PLUG-76). Everything is read and checked before anything is served, so a refused
+plugin serves nothing and is not in `mcp.plugins`.
 
 **PLUG-4.** `mcp.plugins` is the registry: a tuple of the plugins the served set holds, in the order
 they were added to it (PLUG-52).
@@ -211,12 +211,12 @@ a plugin already in the set:
 
 The plugins already in the set are checked in the order they entered it, the first direction
 before the second for each. Paths compare by whole `/` segments, so `superpowers/tidying` is not
-inside `superpowers/tidy`. So when one plugin under `superpowers` serves the skill `tidy`, a plugin
-under `superpowers/tidy` or `superpowers/tidy/more` is refused, in either order, whether or not it
-serves a skill. A nested skill's files are supporting files of the skill around it (SEP-2640), so
-one plugin's skills would otherwise become part of another's. `prompts://` and `agents://` folders
-merge across plugins, and their files are claimed one address at a time (PLUG-66), so they refuse no
-namespace.
+inside `superpowers/tidy`. So when one plugin under `superpowers` serves the skill `tidy`, it and a
+plugin under `superpowers/tidy` or `superpowers/tidy/more` never share a set: whichever enters it
+second is refused, whether or not the second serves a skill. A nested skill's files are supporting
+files of the skill around it (SEP-2640), so one plugin's skills would otherwise become part of
+another's. `prompts://` and `agents://` folders merge across plugins, and their files are claimed
+one address at a time (PLUG-66), so they refuse no namespace.
 
 ## Skills
 
@@ -543,10 +543,11 @@ names are by stem (PLUG-22, PLUG-28):
 - an agent served as `<name>@<plugin>` (PLUG-64) is at `agents://<namespace>/<name>@<plugin>.md`,
   its served name, and a plugin that gets the plain name back (PLUG-50) has its file's address back.
 
-An address is percent-quoted as a skill's URI is, with `/` and `@` kept. Each resource reads as the
-file as served (PLUG-56), `text/markdown`, frontmatter kept: with no rewriter, or one that leaves
-the file's text as it was, the file's bytes as read; otherwise the rewritten text. That is the
-same text a local install of the plugin holds before Claude Code reads it.
+An address is percent-quoted as a skill's URI is, with `/` and `@` kept. No address has a `.` or
+`..` segment: PLUG-12 drops a path with `..`, and a `.` segment is no segment. Each resource reads
+as the file as served (PLUG-56), `text/markdown`, frontmatter kept: with no rewriter, or one that
+leaves the file's text as it was, the file's bytes as read; otherwise the rewritten text. That is
+the same text a local install of the plugin holds before Claude Code reads it.
 
 An address is a claim, as a name is (PLUG-18), whatever namespace makes it. Within one plugin the
 first file read keeps it, and a later one is skipped whole, its prompt or agent included, with the

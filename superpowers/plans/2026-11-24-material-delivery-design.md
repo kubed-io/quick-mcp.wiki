@@ -8,7 +8,7 @@
 > `manifest=` and `skipped`. Step 2 is built (quick-mcp#27): PLUG-50 to PLUG-61. Step 2b is built
 > (quick-mcp#28): GW-1 to GW-8, GW-10 and GW-11; GW-9 waits on DLV-12. Step 3 is built
 > (quick-mcp#33): PLUG-62 to PLUG-65, PLUG-73 and PLUG-74. Step 4 is built (quick-mcp#36): PLUG-66
-> to PLUG-72.
+> to PLUG-72. #37 is built (quick-mcp#39): PLUG-75 and PLUG-76.
 
 ## Why
 
