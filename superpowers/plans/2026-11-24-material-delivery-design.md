@@ -132,8 +132,9 @@ doesn't depend on bundles: it covers a plugin installed any other way too.
 `issue-16` (publish.yml's `prerelease`, `X.Y.Z-rc.N`, which pip reads as `X.Y.ZrcN`), and the
 servers pin it:
 - 0.2.0rc1 covered steps 1 to 3;
-- 0.2.0rc2 comes right after step 5 (quick-mcp#21) merges, carrying step 4 (quick-mcp#20),
-  quick-mcp#37 and step 5;
+- 0.2.0rc2 (`v0.2.0-rc.2`) covered step 4 (quick-mcp#20), quick-mcp#37 and step 5 (quick-mcp#21);
+- 0.2.0rc3 comes right after step 6 (quick-mcp#22) merges, so both servers move before the epic's
+  PR merges; selenium-flow#190 adopts it;
 - 0.2.0 comes from main when the epic's own PR merges.
 
 Adoption is outside the epic, one issue per piece:
