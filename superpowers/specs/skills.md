@@ -69,11 +69,11 @@ when a skill is built, and never per request.
 **SKL-8.** `resources/list` shows one row per skill, its `SKILL.md`, with the skill's description.
 No other file, no folder, no index and no manifest is listed, as a resource or as a template.
 
-**SKL-9.** Every file of a skill reads by its exact URI, `skill://<path>/<file>`, as FastMCP serves
-it: the bytes in the skill, as UTF-8 text for a `text/*` media type and as a blob otherwise, a `.md`
-file as `text/markdown` with its frontmatter kept. `skill://<path>/_manifest` is FastMCP's file
-listing, every file with its size and SHA-256. FastMCP's `Client.read_skill` reads and verifies a
-whole skill through it, with or without the Skills extension.
+**SKL-9.** Every file of a skill reads by its exact URI, `skill://<path>/<file>`, as it is served:
+the bytes in the skill, as UTF-8 text when it is a text file (PLUG-75) and as a blob otherwise, a
+`.md` file as `text/markdown` with its frontmatter kept. `skill://<path>/_manifest` is FastMCP's
+file listing, every file with its size and SHA-256. FastMCP's `Client.read_skill` reads and verifies
+a whole skill through it, with or without the Skills extension.
 
 **SKL-10.** A file's description is the skill's description for `SKILL.md`; the first `# ` heading
 outside a code fence for a Markdown file; and `File from <name> skill` for any other file, a

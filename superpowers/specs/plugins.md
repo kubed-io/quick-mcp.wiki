@@ -233,12 +233,12 @@ skills every plugin serves are one catalogue, keyed by their paths (PLUG-16), se
 (PLUG-41) through `serve()` (SKL-4). It is added with the first plugin that serves a skill, so a
 server whose plugins serve none has no skills provider and no Skills extension.
 
-**PLUG-75.** *(proposed)* A skill's file other than its `SKILL.md` reads as UTF-8 text when it is
-a text file: it is text-like and its bytes are UTF-8. Any other file reads as a blob of its bytes,
-a text-like file that is not UTF-8 included. A file is text-like when its extension, compared in
-lowercase, is in the table below, or when its media type is `text/*`, `application/json`,
-`application/xml`, `application/yaml`, `application/x-yaml`, `application/javascript`,
-`application/x-sh` or `application/toml`, or ends in `+json`, `+xml` or `+yaml`.
+**PLUG-75.** A skill's file other than its `SKILL.md` reads as UTF-8 text when it is a text file: it
+is text-like and its bytes are UTF-8. Any other file reads as a blob of its bytes, a text-like file
+that is not UTF-8 included. A file is text-like when its extension, compared in lowercase, is in the
+table below, or when its media type is `text/*`, `application/json`, `application/xml`,
+`application/yaml`, `application/x-yaml`, `application/javascript`, `application/x-sh` or
+`application/toml`, or ends in `+json`, `+xml` or `+yaml`.
 
 | Extension | Media type |
 |---|---|
@@ -255,13 +255,12 @@ lowercase, is in the table below, or when its media type is `text/*`, `applicati
 | `.ts` | `text/x-typescript` |
 
 A file's media type is the table's for its extension, else the one Python's `mimetypes` guesses,
-else `application/octet-stream`. It is the `mimeType` of the file's read, of its row in its
-folder's `_index.json` and in `resources/directory/read` (SKL-12, SKL-15). A text file's text
-encodes back to its bytes, so the digest and size in `_manifest` and `skills/list` (SKL-23) are
-those of the bytes served. It holds for every skill a build serves, rewritten ones included
-(PLUG-56), and for a catalogue a server serves with `serve()` (SKL-4). This replaces SKL-9's
-`text/*` rule, and PLUG-58's, which becomes this definition: a rewriter, `to_mcp_form` and the
-gateway's prefix ([GW-5](gateway.md)) see a skill's `.json`, `.yaml` and script files too.
+else `application/octet-stream`. It is the `mimeType` of the file's read, of its row in its folder's
+`_index.json` and in `resources/directory/read` (SKL-12, SKL-15). A text file's text encodes back to
+its bytes, so the digest and size in `_manifest` and `skills/list` (SKL-23) are those of the bytes
+served. It holds for every skill a build serves, rewritten ones included (PLUG-56), and for a
+catalogue a server serves with `serve()` (SKL-4). A rewriter, `to_mcp_form` and the gateway's prefix
+([GW-5](gateway.md)) see a skill's `.json`, `.yaml` and script files too (PLUG-58).
 
 ## Layout and names
 
@@ -437,8 +436,8 @@ rewritten bytes. With no rewriter, a build serves the files as read.
 | `admitted` | the plugins the view admits, in the order served |
 | `skills` | each skill folder `plugin` serves, its root-relative path (`""` for the root itself) to the folder's `skill://` URI |
 
-**PLUG-58.** A text file is one whose media type is `text/*` and whose bytes are UTF-8.
-Any other file is served as it is, and no rewriter sees it.
+**PLUG-58.** A text file is one PLUG-75 reads as text. Any other file is served as it is, and no
+rewriter sees it.
 
 **PLUG-59.** A rewriter that raises fails what it was rewriting: that skill, prompt or
 agent is not served for that view, with an error naming the rewriter, the file and the reason.
