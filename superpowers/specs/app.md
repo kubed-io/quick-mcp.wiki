@@ -62,6 +62,7 @@ PLUG-3), `mcp.add_loader(loader)` registers a loader for its schemes (PLUG-9), a
 the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s own, not FastMCP's.
 `mcp.binary_pointer(fn)` says where a binary's link is listed (DLV-6).
 `mcp.delivery_default(fn)` sets a client's defaults from its `clientInfo` (DLV-14).
+`mcp.instructions(fn)` writes the instructions per request (DLV-11).
 
 ## Running
 

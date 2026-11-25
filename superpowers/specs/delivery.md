@@ -187,7 +187,7 @@ twice.
 
 ## Instructions
 
-**DLV-11.** *(proposed)* `mcp.instructions(fn)` sets the server's instructions, and returns `fn`.
+**DLV-11.** `mcp.instructions(fn)` sets the server's instructions, and returns `fn`.
 `fn(delivery)` is called once per `initialize` and once per `server/discover`. `delivery` is a
 `kubed.mcp.delivery.Resolved`, what the request resolved, with five read-only attributes:
 
@@ -205,7 +205,7 @@ after `fn` returns it. A server with no `fn`, an `fn` that returns None, and an 
 returns anything but a string all give the `instructions` the server was built with; the last two
 are logged at error. A second call replaces the first.
 
-**DLV-12.** *(proposed)* `initialize` and `server/discover` results carry what the request
+**DLV-12.** `initialize` and `server/discover` results carry what the request
 resolved, as `_meta["io.kubed/delivery"]`: `{"resources": ..., "listed": [...], "via": ...,
 "prefix": ...}`, `listed` in DLV-2's order (`skills`, `prompts`, `agents`) and `prefix` null without
 one, so a client or a hook can see what the server took from it. `extensions` is not echoed: the
@@ -213,7 +213,7 @@ client sent it.
 
 ## Defaults per client
 
-**DLV-13.** *(proposed)* A request resolves its inputs once, at its start, and every listing,
+**DLV-13.** A request resolves its inputs once, at its start, and every listing,
 tool, prompt and instruction in it reads the same resolution.
 
 **DLV-14.** `mcp.delivery_default(fn)` sets a per-client default, and returns `fn`.

@@ -93,7 +93,7 @@ a listing row's `uri` and `name`, a template's `uriTemplate`, a Skills entry's `
 not addresses, so it is the same with a prefix or without one, apart from the digests and sizes of
 the files the prefix changed.
 
-**GW-9.** *(proposed)* The resolved prefix is reported in `_meta["io.kubed/delivery"]` as DLV-12
+**GW-9.** The resolved prefix is reported in `_meta["io.kubed/delivery"]` as DLV-12
 says.
 
 **GW-10.** The server's own resources, tools and prompts, those no plugin serves, are
