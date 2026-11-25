@@ -66,9 +66,8 @@ stopping at the first with a value the input takes:
 6. kubed-mcp's table of known clients (DLV-15);
 7. the default in DLV-2.
 
-A server's own settings, levels 4 and 5, always beat kubed-mcp's guess at level 6. *(proposed)*
-Levels 4 and 6 are read once DLV-14 and DLV-15 are built. `X-MCP-Via` is resolved
-first, and the level that gives it also gives `X-MCP-Listed` its preset (DLV-9): an
+A server's own settings, levels 4 and 5, always beat kubed-mcp's guess at level 6. `X-MCP-Via`
+is resolved first, and the level that gives it also gives `X-MCP-Listed` its preset (DLV-9): an
 `X-MCP-Listed` from that level or an earlier one wins, and one from a later level does not. With
 no `X-MCP-Via` anywhere, the preset is `X-MCP-Listed`'s default at level 7.
 
@@ -217,7 +216,7 @@ client sent it.
 **DLV-13.** *(proposed)* A request resolves its inputs once, at its start, and every listing,
 tool, prompt and instruction in it reads the same resolution.
 
-**DLV-14.** *(proposed)* `mcp.delivery_default(fn)` sets a per-client default, and returns `fn`.
+**DLV-14.** `mcp.delivery_default(fn)` sets a per-client default, and returns `fn`.
 `fn(client_info)` is called once each time a request's inputs are resolved, with the client's
 `clientInfo`, an `mcp_types.Implementation`, or None when the request names none. It is read:
 
@@ -227,11 +226,12 @@ tool, prompt and instruction in it reads the same resolution.
 
 A lookup that fails, or a `clientInfo` that is not one, counts as none. `fn` returns a partial
 `Delivery` (DLV-4), None for any input it leaves alone, or None for all of them. Its answer is
-level 4 of DLV-3, and a value its input does not take falls through as DLV-5 says, named
-`delivery_default <attribute>`. An `fn` that raises is logged at error and gives nothing. A second
-call replaces the first.
+level 4 of DLV-3, and a value its input does not take, or one of a type DLV-4 does not allow it,
+falls through as DLV-5 says, named `delivery_default <attribute>`. An `fn` that raises, or answers
+with anything but a partial `Delivery` or None, is logged at error and gives nothing. A second call
+replaces the first.
 
-**DLV-15.** *(proposed)* kubed-mcp carries a table of known clients' defaults, each a partial
+**DLV-15.** kubed-mcp carries a table of known clients' defaults, each a partial
 `Delivery` keyed by a prefix of `clientInfo.name` (DLV-14's source), matched case-sensitively, so
 `Visual Studio Code` also matches `Visual Studio Code - Insiders`. When several rows match, the
 longest prefix wins. The table is level 6 of DLV-3: a server's own settings always win. It has a row
