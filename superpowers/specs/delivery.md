@@ -15,17 +15,22 @@ point. This area covers the inputs, their defaults, the resource tools and the i
 - A client that wants prompts in its resource listing as well as skills sends
   `X-MCP-Listed: skills,prompts`.
 - A server that lists only its own resources for now sets its config's `listed` to none.
-- A client with the server's bundle installed sends `X-MCP-Via: local`: the server lists none of
-  the bundle's material and leaves `prompts/list` empty, so nothing arrives twice, while a stale
-  link still reads.
-- A hook that registers agents and commands from the server sends `X-MCP-Via: extension` on the
-  connections it serves.
+- A client with the server's plugins installed, by a bundle or any other way, sends
+  `X-MCP-Via: local`: `resources/list`, `prompts/list`, `skills/list` and `agents/list` list none of
+  the plugins' material, so nothing arrives twice, while a stale link still reads.
+- A hook that installs agents and commands from the server sends `X-MCP-Via: extension` on the
+  connections it serves: `prompts/list` leaves out the plugins' prompts, which the hook installs as
+  commands from their `prompts://` indexes, while `skills/list` and `agents/list`, which it installs
+  from, stay.
+- A server's instructions say one thing to a client that reads the Skills extension and another to
+  one that does not, and point where the material is for the mode the client sent.
 - A gateway route that cannot know its client injects a default header, and a client that sends
   its own wins.
 - A server names its own headers once, `Kb-Listed` beside the shared `X-MCP-Listed`, and every
   client of every kubed-mcp server can still use the shared names.
-- A server whose clients sniff badly, a VS Code client that reads no resources, sets that client's
-  default from its `clientInfo`.
+- A VS Code client, which reads no resources, gets the resource tools with no header sent, from
+  kubed-mcp's table of known clients. A server that knows a client better sets that client's
+  default itself, from its `clientInfo`.
 
 ## Neighbours
 
@@ -58,7 +63,12 @@ stopping at the first with a value the input takes:
 3. the query parameter;
 4. the server's default for this client (DLV-14);
 5. the config's default (DLV-4);
-6. the default in DLV-2.
+6. kubed-mcp's table of known clients (DLV-15);
+7. the default in DLV-2.
+
+A server's own settings, levels 4 and 5, always beat kubed-mcp's guess at level 6. *(proposed)*
+Levels 4 and 6 are read once DLV-14 and DLV-15 are built. *(proposed)* `X-MCP-Listed`'s default
+at level 7 is the preset of the request's resolved `X-MCP-Via` (DLV-9).
 
 A header a gateway injects is a header. So that a client's own value wins, a route injects an
 input's header only when the request carries neither of its spellings. The gateway prefix
@@ -148,42 +158,82 @@ a provider (`add_provider`), is not checked.
 is the row its folder lists it by (PLUG-68), its description and `_meta` included. Folders and
 indexes are never listed. The server's own resources, those no plugin serves, a catalogue it serves
 with `skills.serve` among them, are always listed. `prompts/list`, `skills/list` and `agents/list`
-do not change with it.
+do not change with it: they follow `X-MCP-Via` (DLV-10).
 
 ## Via
 
-**DLV-9.** *(proposed)* `X-MCP-Via` is a preset: it sets the default of `X-MCP-Listed` and says
-whether MCP prompts are listed and which instructions apply. An explicit `X-MCP-Listed` still wins
-over its default.
+**DLV-9.** *(proposed)* `X-MCP-Via` is a preset. It sets `X-MCP-Listed`'s default in DLV-2, and
+says which of the plugins' prompts, skills and agents their own listings show. An `X-MCP-Listed`
+from any earlier source of DLV-3 still wins over the preset. A plugin is installed on a `local`
+client by a [bundle](bundles.md) or any other way.
 
-| Via | `X-MCP-Listed` default | `prompts/list` | Instructions |
-|---|---|---|---|
-| `mcp` | `skills` | the plugins' prompts | as served over MCP |
-| `extension` | none | empty of the plugins' prompts | loaded by the client's hook |
-| `local` | none | empty of the plugins' prompts | from the installed bundle |
+| Via | `X-MCP-Listed` default | `prompts/list` | `skills/list` | `agents/list` |
+|---|---|---|---|---|
+| `mcp` | `skills` | the plugins' | the plugins' | the plugins' |
+| `extension` | none | none of the plugins' | the plugins' | the plugins' |
+| `local` | none | none of the plugins' | none of the plugins' | none of the plugins' |
 
-**DLV-10.** *(proposed)* An empty `prompts/list` leaves out the plugins' prompts only. Each still
-answers `prompts/get` by name, and the server's own prompts are always listed. `agents/list` and
-the extensions are the same in every mode (PLUG-71).
+**DLV-10.** *(proposed)* Hiding is unlisting, never unserving. A listing that shows none of the
+plugins' entries leaves out theirs alone: the server's own prompts, and the skills of a catalogue it
+serves with `skills.serve`, are always listed. In every mode each plugin prompt still answers
+`prompts/get`, each skill `skills/get`, each agent `agents/get`, and every file `resources/read`,
+all under the request's view (PLUG-54). Under `extension`, the hook installs the plugins' commands
+from their `prompts://` indexes (PLUG-68), so listing them in `prompts/list` too would show each
+twice.
 
 ## Instructions
 
-**DLV-11.** *(proposed)* `mcp.instructions(fn)` sets the server's instructions to `fn(delivery)`,
-called once per `initialize` and `server/discover`, with the request's resolved inputs: `resources`,
-`listed`, `via` and the gateway `prefix` (GW-2). Its string is the result's `instructions`, written
-with the prefix as served text is (GW-5) after `fn` returns it. A server with none keeps the
-`instructions` it was built with, the same for every request.
+**DLV-11.** *(proposed)* `mcp.instructions(fn)` sets the server's instructions, and returns `fn`.
+`fn(delivery)` is called once per `initialize` and once per `server/discover`. `delivery` is a
+`kubed.mcp.delivery.Resolved`, what the request resolved, with five read-only attributes:
 
-**DLV-12.** *(proposed)* `initialize` and `server/discover` results carry the resolved inputs, as
-`_meta["io.kubed/delivery"]` `{"resources": ..., "listed": [...], "via": ..., "prefix": ...}`, the
-`prefix` null without one, so a client or a hook can see what the server took from it.
+- `resources`, `"on"` or `"off"`;
+- `listed`, a `frozenset` of kinds;
+- `via`, `"mcp"`, `"extension"` or `"local"`;
+- `prefix`, the gateway prefix (GW-2), or None;
+- `extensions`, a `frozenset` of the extension ids the client declares, empty when it declares
+  none, or None when the request does not say. On `initialize` it is read from the request's
+  `capabilities.extensions`, and on any other request from where FastMCP's
+  `client_supports_extension` reads it.
+
+`fn`'s string is the result's `instructions`, written with the prefix as served text is (GW-5)
+after `fn` returns it. A server with no `fn`, an `fn` that returns None, and an `fn` that raises or
+returns anything but a string all give the `instructions` the server was built with; the last two
+are logged at error. A second call replaces the first.
+
+**DLV-12.** *(proposed)* `initialize` and `server/discover` results carry what the request
+resolved, as `_meta["io.kubed/delivery"]`: `{"resources": ..., "listed": [...], "via": ...,
+"prefix": ...}`, `listed` in DLV-2's order (`skills`, `prompts`, `agents`) and `prefix` null without
+one, so a client or a hook can see what the server took from it. `extensions` is not echoed: the
+client sent it.
 
 ## Defaults per client
 
 **DLV-13.** *(proposed)* A request resolves its inputs once, at its start, and every listing,
 tool, prompt and instruction in it reads the same resolution.
 
-**DLV-14.** *(proposed)* `mcp.delivery_default(fn)` sets a per-client default: `fn(client_info)`,
-called with the `initialize` request's `clientInfo`, returns a partial `Delivery`, None for any
-input it leaves alone. Its answer sits between the inputs the request carries and the config's
-default (DLV-3).
+**DLV-14.** *(proposed)* `mcp.delivery_default(fn)` sets a per-client default, and returns `fn`.
+`fn(client_info)` is called once each time a request's inputs are resolved, with the client's
+`clientInfo`, an `mcp_types.Implementation`, or None when the request names none. It is read:
+
+- on `initialize`, from its `params.clientInfo`;
+- on any other request, from its `_meta["io.modelcontextprotocol/clientInfo"]` first, then from the
+  session's `initialize`.
+
+A lookup that fails, or a `clientInfo` that is not one, counts as none. `fn` returns a partial
+`Delivery` (DLV-4), None for any input it leaves alone, or None for all of them. Its answer is
+level 4 of DLV-3, and a value its input does not take falls through as DLV-5 says, named
+`delivery_default <attribute>`. An `fn` that raises is logged at error and gives nothing. A second
+call replaces the first.
+
+**DLV-15.** *(proposed)* kubed-mcp carries a table of known clients' defaults, each a partial
+`Delivery` keyed by a prefix of `clientInfo.name` (DLV-14's source), matched case-sensitively, so
+`Visual Studio Code` also matches `Visual Studio Code - Insiders`. When several rows match, the
+longest prefix wins. The table is level 6 of DLV-3: a server's own settings always win. It has a row
+only where a server needs one today:
+
+| `clientInfo.name` starts with | Default | Needed by |
+|---|---|---|
+| `Visual Studio Code` | `resources` `off` | selenium-flow: VS Code reads no resources |
+
+A client with no `clientInfo` matches no row.
