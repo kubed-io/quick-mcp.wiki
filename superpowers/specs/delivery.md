@@ -117,8 +117,9 @@ server's self-description names both spellings of each input's header (DLV-12).
 
 **DLV-6.** A server with a plugin serves two tools, `list_resources()` and `read_resource(uri)`,
 over every resource it has, the plugins' and its own. With `X-MCP-Resources: off` they are in
-`tools/list`; with `on` they are left out of it and stay callable. Both are annotated read-only,
-idempotent, not destructive and closed-world.
+`tools/list`; with `on` they are left out of it and stay callable. Both are titled ("List
+resources", "Read a resource"), in their annotations too, and annotated read-only, idempotent, not
+destructive and closed-world.
 
 - `list_resources` returns one text content, the JSON `{"resources": [...]}`: the rows
   `resources/list` returns for the request, each as it is sent, less any whose URI is `ui://`. It
