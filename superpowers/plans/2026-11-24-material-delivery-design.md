@@ -4,12 +4,12 @@
 > the hook plugins) into kubed-mcp's own requirements. Those are *(proposed)* in the living spec:
 > [plugins](../specs/plugins.md) (PLUG-62 to PLUG-72), [delivery](../specs/delivery.md) (DLV-1 to
 > DLV-14), [bundles](../specs/bundles.md) (BND-1 to BND-12) and [gateway](../specs/gateway.md)
-> (GW-9). The bundles, BND-1 to BND-12, have moved to Epic 4 (quick-mcp#42). The first step is
-> built (quick-mcp#17): PLUG-41 to PLUG-44, one provider set, `manifest=` and `skipped`. Step 2 is
-> built (quick-mcp#27): PLUG-50 to PLUG-61. Step 2b is built (quick-mcp#28): GW-1 to GW-8, GW-10
-> and GW-11; GW-9 waits on DLV-12. Step 3 is built (quick-mcp#33): PLUG-62 to PLUG-65, PLUG-73 and
-> PLUG-74. Step 4 is built (quick-mcp#36): PLUG-66 to PLUG-72. #37 is built (quick-mcp#39): PLUG-75
-> and PLUG-76.
+> (GW-9). The first step is built (quick-mcp#17): PLUG-41 to PLUG-44, one provider set,
+> `manifest=` and `skipped`. Step 2 is built (quick-mcp#27): PLUG-50 to PLUG-61. Step 2b is built
+> (quick-mcp#28): GW-1 to GW-8, GW-10 and GW-11; GW-9 waits on DLV-12. Step 3 is built
+> (quick-mcp#33): PLUG-62 to PLUG-65, PLUG-73 and PLUG-74. Step 4 is built (quick-mcp#36): PLUG-66
+> to PLUG-72. #37 is built (quick-mcp#39): PLUG-75 and PLUG-76. Step 5 is built (quick-mcp#41):
+> DLV-1 to DLV-8 and DLV-16.
 
 ## Why
 

@@ -44,7 +44,7 @@ connection's URL:
 |---|---|---|---|
 | `X-MCP-Resources` | `resources` | `on` (or `true`, `1`, `yes`), `off` (or `false`, `0`, `no`, `none`) | `on` |
 | `X-MCP-Listed` | `listed` | a comma-separated set of `skills`, `prompts` and `agents`; empty or `none` for none | from `X-MCP-Via` (DLV-9) |
-| `X-MCP-Via` | `via` | `mcp`, `extension`, `local` | `mcp` |
+| `X-MCP-Via` *(proposed, DLV-9)* | `via` | `mcp`, `extension`, `local` | `mcp` |
 
 Values are matched case-insensitively, with spaces around them ignored. Of a repeated header or
 parameter the first value is read. An empty value is no value, and the next source answers, except
@@ -71,9 +71,10 @@ every listing, tool and read of a request reads that one resolution.
 `via`, each the default for its input or None for the built-in one. `QuickMCP` reads the config's
 `delivery` attribute when it has one, as it reads `Serving` (APP-7). A server's own config section
 satisfies it, and `QuickMCP` never knows its class. `resources` and `via` are strings of DLV-2's
-values; `listed` is one too, or a collection of kinds, and an empty one or `none` lists none. A
-value its input does not take is dropped with one warning when `QuickMCP` is built, naming `config
-delivery.<attribute>`, and that source gives nothing.
+values; `listed` is one too, or a collection of kinds, and an empty one or `none` lists none.
+*(proposed)* `via` is read once DLV-9 is built. A value its input does not take is dropped with
+one warning when `QuickMCP` is built, naming `config delivery.<attribute>`, and that source gives
+nothing.
 
 **DLV-5.** A value an input does not take is ignored, and the next source in DLV-3 answers: an
 invalid server header falls to the shared one, an invalid header to the query parameter, and so on
@@ -93,7 +94,7 @@ to, and `<Prefix>-<Name>`:
 | `X-MCP-Resource-Prefix` | `Kb-Resource-Prefix` |
 | `X-MCP-Resources` | `Kb-Resources` |
 | `X-MCP-Listed` | `Kb-Listed` |
-| `X-MCP-Via` | `Kb-Via` |
+| `X-MCP-Via` | `Kb-Via` *(proposed, DLV-9)* |
 
 The server's own name wins when both arrive (DLV-3), and an invalid one falls to the alias with a
 warning (DLV-5). A query parameter has one spelling. With no `header_prefix` only the `X-MCP-*`
@@ -104,10 +105,10 @@ server's self-description names both spellings of each input's header (DLV-12).
 
 ## Resources off
 
-**DLV-6.** *(proposed)* A server with a plugin serves two tools, `list_resources()` and
-`read_resource(uri)`, over every resource it has, the plugins' and its own. With
-`X-MCP-Resources: off` they are in `tools/list`; with `on` they are left out of it and stay
-callable. Both are annotated read-only, idempotent, not destructive and closed-world.
+**DLV-6.** A server with a plugin serves two tools, `list_resources()` and `read_resource(uri)`,
+over every resource it has, the plugins' and its own. With `X-MCP-Resources: off` they are in
+`tools/list`; with `on` they are left out of it and stay callable. Both are annotated read-only,
+idempotent, not destructive and closed-world.
 
 - `list_resources` returns one text content, the JSON `{"resources": [...]}`: the rows
   `resources/list` returns for the request, each as it is sent, less any whose URI is `ui://`. It
@@ -121,8 +122,9 @@ callable. Both are annotated read-only, idempotent, not destructive and closed-w
   `bytes` its length, and `read` the sentence `Not returned: binary content is not text.`, followed
   after a space by the server's pointer when it gives one.
 - `mcp.binary_pointer(fn)` sets that pointer, and returns `fn`: `fn(uri)`, called with `uri` as
-  sent, returns where the blob's link is listed, or None. An `fn` that raises, or returns anything
-  but a string, is logged at error and gives none. A second call replaces the first.
+  sent, returns where the blob's link is listed, or None, and an empty string is none. An `fn`
+  that raises, or returns anything but a string, is logged at error and gives none. A second call
+  replaces the first.
 - `read_resource` refuses a `ui://` address, with or without a gateway prefix before it, with the
   tool error `<uri> is an app for a host to draw, not to read.` An MCP Apps resource is for a host
   to draw, not for a model.
@@ -132,10 +134,11 @@ callable. Both are annotated read-only, idempotent, not destructive and closed-w
   gateway rewrites no tool result. The rest of both results is what the request's build serves,
   prefixed already (GW-5), or the server's own, which is not rewritten (GW-10).
 
-**DLV-7.** *(proposed)* A server that has its own tool named `list_resources` or `read_resource` is
-refused at its first `add_plugin`, or its first `serve`, with a `PluginError` naming the tool. Once
-it has a plugin, `mcp.tool` refuses either name with a `ValueError`. A tool added past `mcp.tool`,
-through `mcp.server` or a provider (`add_provider`), is not checked.
+**DLV-7.** A server that has its own tool named `list_resources` or `read_resource` is refused at
+its first `add_plugin`, or its first `serve`, with a `PluginError` naming the tool and saying the
+plugin layer serves it over every resource (DLV-6). Once it has a plugin, `mcp.tool` refuses either
+name with a `ValueError` that says the same. A tool added past `mcp.tool`, through `mcp.server` or
+a provider (`add_provider`), is not checked.
 
 ## Listing
 
