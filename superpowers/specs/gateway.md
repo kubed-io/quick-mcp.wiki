@@ -26,18 +26,19 @@ addresses and the outgoing text.
 
 **GW-1.** Rewriters, the build and its key are the [plugin layer](plugins.md)'s (PLUG-55 to
 PLUG-59). The other inputs, and how every input resolves, the prefix included, are
-[delivery](delivery.md)'s (DLV-2, DLV-3). The resource tools (DLV-6), the instructions (DLV-11) and
-the `_meta` that reports what a request resolved (DLV-12) are delivery's too, and each takes the
-prefix as that requirement says. Which route injects which prefix belongs to the deployment.
+[delivery](delivery.md)'s (DLV-2, DLV-3, DLV-16). The resource tools (DLV-6), the instructions
+(DLV-11) and the `_meta` that reports what a request resolved (DLV-12) are delivery's too, and each
+takes the prefix as that requirement says. Which route injects which prefix belongs to the
+deployment.
 
 ## The input
 
-**GW-2.** A request may name its prefix as the header `X-MCP-Resource-Prefix` or the
-query parameter `prefix`, the header first. A route injects it as a header. Of a repeated one the
-first value is read, and an empty value is none. Spaces around a header's value are ignored. A space
-in the query value reads as `+`, since a URL's `+` decodes to a space. With neither, the request has
-no prefix. A background task's worker has its request's headers but not its query, so it reads only
-a header's prefix.
+**GW-2.** A request may name its prefix as the header `X-MCP-Resource-Prefix`, the server's own
+`<Prefix>-Resource-Prefix` (DLV-16), or the query parameter `prefix`, resolved in DLV-3's order. A
+route injects it as a header. Of a repeated one the first value is read, and an empty value is none.
+Spaces around a header's value are ignored. A space in the query value reads as `+`, since a URL's
+`+` decodes to a space. With none, the request has no prefix. A background task's worker has its
+request's headers but not its query, so it reads only a header's prefix.
 
 **GW-3.** A valid prefix is a letter, then letters, digits, `+`, `-` or `.`, ending in `+`, at most
 64 characters: `kb+`. An invalid one is ignored as DLV-5 says, and the next source answers: an
