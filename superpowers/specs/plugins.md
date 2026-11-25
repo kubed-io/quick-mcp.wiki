@@ -37,11 +37,12 @@ picks the loader by the address's scheme (PLUG-7), reads the folder it materiali
 PLUG-14), with `manifest` its marketplace entry (PLUG-42), serves every kind the plugin ships, and
 returns the registered `Plugin`.
 
-**PLUG-3.** A plugin that does not load is refused with a `PluginError`, a `ValueError`, whose message
-is `plugin <address> is not served: <reason>`. It is refused when no loader answers its scheme, its
-loader fails, its folder is not a folder, its manifest or entry is refused (PLUG-11, PLUG-43) or it would serve
-something already served (PLUG-18). Everything is read and checked before anything is served, so a
-refused plugin serves nothing and is not in `mcp.plugins`.
+**PLUG-3.** A plugin that does not load is refused with a `PluginError`, a `ValueError`, whose
+message is `plugin <address> is not served: <reason>`. It is refused when no loader answers its
+scheme, its loader fails, its folder is not a folder, its manifest or entry is refused (PLUG-11,
+PLUG-43), it would serve something already served (PLUG-18) or would sit inside another plugin's
+skill (PLUG-76). Everything is read and checked before anything is served, so a refused plugin
+serves nothing and is not in `mcp.plugins`.
 
 **PLUG-4.** `mcp.plugins` is the registry: a tuple of the plugins the served set holds, in the order
 they were added to it (PLUG-52).
@@ -188,19 +189,21 @@ host already reads both from one server. Under any other explicit namespace it i
 namespace's first segment and a `_` (PLUG-63): `greet` under `kit/tools` is `kit_greet`. Two
 plugins under the server's name share prompt and agent names, and a name both serve clashes (PLUG-18).
 
-**PLUG-18.** Plugins added under one namespace merge: their skills, prompts and agents are served side
-by side. A skill URI, or a prompt's name or address (PLUG-66), that an earlier plugin serves refuses the
-new plugin (PLUG-3), with the reason `<what> is already served by plugin <name>`; an agent name that an earlier plugin
-serves is renamed or skipped as PLUG-64 says, never refusing the plugin. Within one plugin the
-first in path order is served and a later one with the same URI or name is skipped, with a warning: so
-`agents/review/security.md` (`review_security`) wins over `agents/review_security.md`. For a prompt or
-an agent the warning names both files: `agent <name> is already served by <first path>; <second path>
-is skipped`, and likewise `prompt <name> ...`.
+**PLUG-18.** Plugins added under one namespace merge: their skills, prompts and agents are served
+side by side, and a plugin whose namespace sits inside another plugin's skill is refused as PLUG-76
+says. A skill URI, or a prompt's name or address (PLUG-66), that an earlier plugin serves refuses
+the new plugin (PLUG-3), with the reason `<what> is already served by plugin <name>`; an agent name
+that an earlier plugin serves is renamed or skipped as PLUG-64 says, never refusing the plugin.
+Within one plugin the first in path order is served and a later one with the same URI or name is
+skipped, with a warning: so `agents/review/security.md` (`review_security`) wins over
+`agents/review_security.md`. For a prompt or an agent the warning names both files:
+`agent <name> is already served by <first path>; <second path> is skipped`, and likewise
+`prompt <name> ...`.
 
-**PLUG-76.** *(proposed)* A plugin's namespace never sits inside another plugin's skill. A
-skill's key is `<namespace>/<name>`, the path of its folder `skill://<namespace>/<name>` (PLUG-16).
-When a plugin enters a set (`add` or `keep`, PLUG-50, and so `add_plugin`), it is refused (PLUG-3)
-when, against a plugin already in the set:
+**PLUG-76.** A plugin's namespace never sits inside another plugin's skill. A skill's key is
+`<namespace>/<name>`, the path of its folder `skill://<namespace>/<name>` (PLUG-16). When a plugin
+enters a set (`add` or `keep`, PLUG-50, and so `add_plugin`), it is refused (PLUG-3) when, against
+a plugin already in the set:
 - its namespace is, or lies below, a skill key that plugin serves:
   `namespace <namespace> is inside skill skill://<key> of plugin <name>`;
 - a skill key it serves is, or lies above, the namespace that plugin is served under:
@@ -383,7 +386,8 @@ beside it, and any file outside its skills, commands and agents are not served.
 `staging.add(address, *, namespace=None, manifest=None)` reads and checks a plugin as `add_plugin`
 does (PLUG-2, PLUG-3) and returns it. A refused plugin raises its `PluginError` and leaves the set
 unchanged. `staging.keep(plugin)` carries a plugin the server serves now into the set without
-reading it again. A clash (PLUG-18, PLUG-64) is checked against the plugins already in the set.
+reading it again. A clash (PLUG-18, PLUG-64, PLUG-76) is checked against the plugins already in
+the set.
 
 **PLUG-51.** `mcp.serve(staging)` makes the set the one served, in one assignment, and
 moves `mcp.generation`, an `int`, on by one. A plugin left out of the set is no longer served:
