@@ -4,12 +4,12 @@
 > the hook plugins) into kubed-mcp's own requirements. Those are *(proposed)* in the living spec:
 > [plugins](../specs/plugins.md) (PLUG-62 to PLUG-72), [delivery](../specs/delivery.md) (DLV-1 to
 > DLV-14), [bundles](../specs/bundles.md) (BND-1 to BND-12) and [gateway](../specs/gateway.md)
-> (GW-9). The first step is built (quick-mcp#17): PLUG-41 to PLUG-44, one provider set,
-> `manifest=` and `skipped`. Step 2 is built (quick-mcp#27): PLUG-50 to PLUG-61. Step 2b is built
-> (quick-mcp#28): GW-1 to GW-8, GW-10 and GW-11; GW-9 waits on DLV-12. Step 3 is built
-> (quick-mcp#33): PLUG-62 to PLUG-65, PLUG-73 and PLUG-74. Step 4 is built (quick-mcp#36): PLUG-66
-> to PLUG-72. #37 is built (quick-mcp#39): PLUG-75 and PLUG-76. Step 5 is built (quick-mcp#41):
-> DLV-1 to DLV-8 and DLV-16.
+> (GW-9). The bundles, BND-1 to BND-12, have moved to Epic 4 (quick-mcp#42). The first step is
+> built (quick-mcp#17): PLUG-41 to PLUG-44, one provider set, `manifest=` and `skipped`. Step 2 is
+> built (quick-mcp#27): PLUG-50 to PLUG-61. Step 2b is built (quick-mcp#28): GW-1 to GW-8, GW-10
+> and GW-11; GW-9 waits on DLV-12. Step 3 is built (quick-mcp#33): PLUG-62 to PLUG-65, PLUG-73 and
+> PLUG-74. Step 4 is built (quick-mcp#36): PLUG-66 to PLUG-72. #37 is built (quick-mcp#39): PLUG-75
+> and PLUG-76. Step 5 is built (quick-mcp#41): DLV-1 to DLV-8 and DLV-16.
 
 ## Why
 
@@ -122,24 +122,27 @@ two things:
 | 4 | Prompts and agents as unlisted resources, their folders and indexes | PLUG-66 to PLUG-72 | additions only |
 | 5 | The delivery inputs: `X-MCP-Resources` and its tools, `X-MCP-Listed` | DLV-1 to DLV-8 | additions only; default listing unchanged |
 | 6 | `X-MCP-Via`, instructions per mode, self-description, a client's default | DLV-9 to DLV-14 | additions only; `mcp` unchanged |
-| 7 | Local bundles: marketplace, archives, link and placeholder translation | BND-1 to BND-12 | additions only |
 
-**Releases** (Dr K, 2026-11-24): nothing merges to main mid-epic. At each milestone a release
-candidate is cut from `issue-16` (publish.yml's `prerelease`, `X.Y.Z-rc.N`, which pip reads as
-`X.Y.ZrcN`), and the servers pin it:
-- 0.2.0rc1: steps 1 to 3;
-- the next rc after steps 4 to 6;
-- the next after step 7.
+**Local bundles have moved to Epic 4** (quick-mcp#42, Dr K, 2026-11-25). The former step 7 is the
+marketplace, its archives, and the link and placeholder translation (BND-1 to BND-12, quick-mcp#23).
+Its requirements stay *(proposed)* in [bundles](../specs/bundles.md). `X-MCP-Via: local` (step 6)
+doesn't depend on bundles: it covers a plugin installed any other way too.
 
-0.2.0 itself comes from main when the epic's own PR merges.
+**Releases** (Dr K, 2026-11-25): nothing merges to main mid-epic. A release candidate is cut from
+`issue-16` (publish.yml's `prerelease`, `X.Y.Z-rc.N`, which pip reads as `X.Y.ZrcN`), and the
+servers pin it:
+- 0.2.0rc1 covered steps 1 to 3;
+- 0.2.0rc2 comes right after step 5 (quick-mcp#21) merges, carrying step 4 (quick-mcp#20),
+  quick-mcp#37 and step 5;
+- 0.2.0 comes from main when the epic's own PR merges.
 
 Adoption is outside the epic, one issue per piece:
 - **mcp-kb** (its epic mcp-kb#80) moves onto steps 2 to 4 in phases: skills, then prompts, agents
-  and its index. It then drops `Kb-Listing` for `X-MCP-Listed` (step 5) and builds its archives
-  (step 7).
+  and its index. It then drops `Kb-Listing` for `X-MCP-Listed` (step 5). Its archives come with
+  Epic 4.
 - **selenium-flow** adopts 0.2.0rc1 first, after recording a golden of its plugin surface. It drops
   its own resource mirror tools at step 5. Its VS Code sniffing becomes a row of kubed-mcp's
-  client table (DLV-15). Its command placeholders get fixed at step 7.
+  client table (DLV-15). Its command placeholders get fixed in Epic 4.
 
 ## Out of scope
 
