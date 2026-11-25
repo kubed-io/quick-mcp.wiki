@@ -66,8 +66,9 @@ when a skill is built, and never per request.
 
 ## Listing and reading
 
-**SKL-8.** `resources/list` shows one row per skill, its `SKILL.md`, with the skill's description.
-No other file, no folder, no index and no manifest is listed, as a resource or as a template.
+**SKL-8.** `resources/list` shows one row per skill, its `SKILL.md`, with the skill's description. A
+plugin's skills are listed only when the request lists skills, as it does by default (DLV-8). No
+other file, no folder, no index and no manifest is listed, as a resource or as a template.
 
 **SKL-9.** Every file of a skill reads by its exact URI, `skill://<path>/<file>`, as it is served:
 the bytes in the skill, as UTF-8 text when it is a text file (PLUG-75) and as a blob otherwise, a
