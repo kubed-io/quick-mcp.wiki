@@ -25,9 +25,10 @@ belong to that server.
 
 ## The object
 
-**APP-2.** `QuickMCP(name, *, config=None, **fastmcp_options)` builds one FastMCP server, named
-`name`, with `fastmcp_options` passed through unchanged. `mcp.server` is that instance, public, for
-what `QuickMCP` does not cover. `QuickMCP` wraps FastMCP and never subclasses it.
+**APP-2.** `QuickMCP(name, *, config=None, header_prefix=None, **fastmcp_options)` builds one
+FastMCP server, named `name`, with `fastmcp_options` passed through unchanged. `header_prefix` names
+the server's own headers (DLV-16). `mcp.server` is that instance, public, for what `QuickMCP` does
+not cover. `QuickMCP` wraps FastMCP and never subclasses it.
 
 **APP-3.** `config`, when given, is the server's resolved config, and is injectable as its own
 type, `type(config)` (DI-12).

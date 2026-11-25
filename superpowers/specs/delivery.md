@@ -84,9 +84,9 @@ server when it has none, as on the 2026-07-28 protocol. The warnings remembered 
 oldest forgotten first. Unknown kinds in `X-MCP-Listed` are dropped and the rest kept; a value with
 no kind left, other than an empty one or `none`, is not taken.
 
-**DLV-16.** *(proposed)* `QuickMCP(..., header_prefix="Kb")` names the server's own headers. Every
-input read from a header is then read under two names, `X-MCP-<Name>`, the alias every kubed-mcp
-server answers to, and `<Prefix>-<Name>`:
+**DLV-16.** `QuickMCP(..., header_prefix="Kb")` names the server's own headers. Every input read
+from a header is then read under two names, `X-MCP-<Name>`, the alias every kubed-mcp server answers
+to, and `<Prefix>-<Name>`:
 
 | Shared alias | With `header_prefix="Kb"` |
 |---|---|
