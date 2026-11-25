@@ -135,7 +135,7 @@ so warnings reach only the collector, and Python's `lastResort` no longer prints
 
 **TEL-16.** With `otel` on, `QuickMCP` adds FastMCP's `UsageMiddleware` first in the
 server's middleware, ahead of everything that can answer a request, with `user_id="omit"`. Every tool
-call and prompt render is then recorded on `mcp.server.operation.duration`, named and labelled by the
+call, prompt render and resource read (TEL-21) is then recorded on `mcp.server.operation.duration`, named and labelled by the
 OpenTelemetry MCP conventions. Unknown component names are left off, so the series stay bounded.
 Because it runs first, it records each request as the client sent it. That includes requests a
 server's own middleware rewrites further in, such as an address it strips a prefix from, and requests
@@ -145,6 +145,25 @@ that middleware refuses.
 meter provider (TEL-13): pushed over OTLP by default, or served for scraping on a port of their own
 with `prometheus`. `QuickMCP` adds no route to the server. A server's own instruments, from
 OpenTelemetry's global meter provider, leave the same way.
+
+**TEL-18.** *(proposed)* A log line the server writes inside a span shows the trace id and span id in
+its own text, whatever format the server's handlers use, so a backend that reads only the line (Loki
+from stdout) joins it to its trace. Outside a span, a line is unchanged. It builds on TEL-15's record
+fields, which stay.
+
+**TEL-19.** *(proposed)* A failed push to Pyroscope is logged once, as a warning naming the kind of
+error, until a push succeeds again. The recovery is logged once at info. Neither line shows the
+address's credentials. A server whose Pyroscope is down at boot says so within the first push, not
+only at exit.
+
+**TEL-20.** *(proposed)* At start, the telemetry component logs one info line naming the signals
+that started and where each one goes: profiles and the Pyroscope host, and OpenTelemetry and the
+exporters `OTEL_*` chose. If none started, it logs `telemetry: off`. The line never shows a credential.
+Every server built on `QuickMCP` gets it, with no line of its own.
+
+**TEL-21.** *(proposed)* Call metrics (TEL-16) also record `resources/read`, labelled by the resource
+template the read matched, or by the static resource's URI, never by a templated URI's values, so the
+series stay bounded.
 
 ## Not now
 
