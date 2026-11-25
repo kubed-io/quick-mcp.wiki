@@ -127,8 +127,9 @@ two things:
 candidate is cut from `issue-16` (publish.yml's `prerelease`, `X.Y.Z-rc.N`, which pip reads as
 `X.Y.ZrcN`), and the servers pin it:
 - 0.2.0rc1: steps 1 to 3;
-- the next rc after steps 4 to 6;
-- the next after step 7.
+- 0.2.0rc2 right after step 5 (quick-mcp#21) merges, carrying step 4 (quick-mcp#20), quick-mcp#37
+  and step 5 (Dr K, 2026-11-25); mcp-kb's K3 (mcp-kb#89) waits on it;
+- an rc after step 6 (quick-mcp#22) and another after step 7 (quick-mcp#23), each as it lands.
 
 0.2.0 itself comes from main when the epic's own PR merges.
 
