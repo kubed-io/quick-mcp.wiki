@@ -60,10 +60,12 @@ Where the spec left a detail open, the choice made here is marked **(settled her
    - The sections aren't kept apart from the config: the composition is already in
      `_loaded.config` and `_loaded.provided`, and nothing reads them again. The components are kept,
      because `QuickMCP` registers and starts them **(settled here)**.
-   - The docstring says that one `LoadedConfig` may build several servers, which then share its
-     section instances and its component instances. A keyed section isn't frozen, and a component
-     registers with each server. Nothing guards this **(settled here)**. The same is true today of a
-     component instance passed to two servers.
+   - **A `LoadedConfig` builds one server** (Dr K's ruling on the plan). Two servers built from one
+     would share its component instances, and start and stop each twice. So `QuickMCP(loaded=...)`
+     claims it, and a second `QuickMCP(loaded=same)` is a `TypeError`. Task 2 adds the claim: a
+     third slot, `_built`, and `_claim()`, which raises
+     `TypeError("loaded= builds one server, and this one already built a server: call load_config() again for another")`
+     **(the text settled here)**. The docstring says so.
 3. **`_components` and `_what` move** from `kubed/mcp/app.py` to `kubed/mcp/components.py`,
    unchanged. `_config.py` imports `Component` and `_components` from `.components` at module level.
    `components.py` imports nothing from the package at runtime, so there is no cycle. `app.py`
@@ -83,7 +85,10 @@ Where the spec left a detail open, the choice made here is marked **(settled her
         `loaded= is already loaded: pass sections=, argv= to load_config(), not with loaded=`, naming
         each one given, `", "`-joined, each with its `=` **(settled here)**. An empty value given
         (`sections=[]`, `hooks={}`, `environ={}`) counts as given.
-     3. Without `loaded`, `loaded = load_config(sections=() if sections is None else sections,
+     3. With `loaded` given, `loaded._claim()`: a `LoadedConfig` that already built a server is the
+        one-server `TypeError` (design item 2). It is claimed only once the arguments pass, so a
+        refused call leaves it unbuilt.
+     4. Without `loaded`, `loaded = load_config(sections=() if sections is None else sections,
         components=() if components is None else components, hooks=…, config=…, argv=…,
         environ=…)`.
    - The rest of `__init__` is as today. It reads `loaded._loaded` where it reads `_Loaded` now, and
@@ -131,9 +136,9 @@ Where the spec left a detail open, the choice made here is marked **(settled her
 4. **FastMCP's options beside `loaded=`**, which are kb's reason for all of this. `instructions=` and
    `lifespan=` reach FastMCP, and the server's lifespan runs inside the components (Task 2,
    `test_fastmcp_options_go_through_beside_loaded`).
-5. **One load, two servers.** Both build. They share the config and the component instance, which
-   registers with each, and each server makes its own built-in components (Task 2,
-   `test_one_load_builds_two_servers`).
+5. **One load, one server.** A second `QuickMCP(loaded=same)` is the one-server `TypeError`, and
+   the component registered once. A call refused for its arguments doesn't claim the load (Task 2,
+   `test_a_load_builds_one_server`).
 
 ---
 
@@ -246,8 +251,8 @@ As design items 1, 2, 3 and 5 say. `load_config`'s docstring says:
 - that it logs nothing and imports no FastMCP;
 - that its result goes to `QuickMCP(name, loaded=...)`, which reads nothing again.
 
-`LoadedConfig`'s docstring says it is made by `load_config()`, never directly, and what sharing one
-between servers means (design item 2).
+`LoadedConfig`'s docstring says it is made by `load_config()`, never directly, and is passed to
+`QuickMCP(name, loaded=...)`. Task 2 adds that it builds one server, with the check.
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
@@ -270,6 +275,8 @@ git commit -m "feat(config): load_config() loads a server's config without Quick
 - Modify: `kubed/mcp/app.py`: `QuickMCP.__init__` (lines 239–286) and the class docstring
   (202–237). It drops its `_components` import and imports `LoadedConfig` and `load_config` from
   `._config`, and `_what` from `.components`.
+- Modify: `kubed/mcp/_config.py`: `LoadedConfig` gains the `_built` slot, set `False` in
+  `__init__`, and `_claim()` (design item 2). Its docstring says it builds one server.
 - Test: `tests/test_load_config.py`, section `# -- a server from a load`.
 
 **Interfaces:**
@@ -384,12 +391,15 @@ async def test_fastmcp_options_go_through_beside_loaded() -> None:
     assert entered == ["lifespan"]
 
 
-def test_one_load_builds_two_servers() -> None:
+def test_a_load_builds_one_server() -> None:
     keeper = Keeper()
     loaded = load_config(components=[keeper], environ={})
-    a, b = QuickMCP("a", loaded=loaded), QuickMCP("b", loaded=loaded)
-    assert a.config is b.config is loaded.config
-    assert [m for m, _ in keeper.registered] == [a, b]
+    with pytest.raises(TypeError):
+        QuickMCP("refused", loaded=loaded, environ={})  # refused: doesn't claim the load
+    a = QuickMCP("a", loaded=loaded)
+    with pytest.raises(TypeError, match=r"^loaded= builds one server, and this one already built a server: call load_config\(\) again for another$"):
+        QuickMCP("b", loaded=loaded)
+    assert [m for m, _ in keeper.registered] == [a]
 ```
 
 `re`, `logging`, `asynccontextmanager`, `fastmcp.Client` and `kubed.mcp._config` are imported at
@@ -463,8 +473,8 @@ components it carries register and start as `components=` do (CMP-3), and the bo
 CFG-11 says. Passing `sections`, `components`, `hooks`, `config`, `argv` or `environ` with `loaded`
 is a `TypeError` naming each one given, an empty one included:
 `loaded= is already loaded: pass sections= to load_config(), not with loaded=`. A `loaded` that isn't
-a `LoadedConfig` is a `TypeError`. One `LoadedConfig` may build several servers, which then share
-its sections and its components.
+a `LoadedConfig` is a `TypeError`. A `LoadedConfig` builds one server: a second
+`QuickMCP(loaded=...)` with it is a `TypeError`, and a call refused for its arguments doesn't count.
 ```
 
 - [ ] **Step 2: The config page.** In `config.md`'s `## Writing a server's config`, after the
