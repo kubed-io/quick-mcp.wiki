@@ -92,8 +92,14 @@ Where the spec left a detail open, the choice made here is marked **(settled her
      The transports are FastMCP's, as its `FastMCP.run` annotates `transport`. A test keeps them
      equal **(settled here)**. A server changes the defaults by subclassing under `serving`, and
      restates `Field(default, env=..., arg=...)` on each field it changes. pydantic drops a parent
-     field's metadata when a subclass redefines the field, so a bare `host: str = "0.0.0.0"` has no
-     `HOST`. The components page says so.
+     field's metadata when a subclass redefines the field, so a bare `host: str = "0.0.0.0"` would
+     have no `HOST`. **Composition refuses it (Dr K, 09:23 UTC):** `_check_item_keywords` compares
+     each field with the same field on the class's model bases, and one that drops a base's `env` or
+     `arg` is a `TypeError`, naming the nearest base that has them: "<path>: redefines
+     <Base>.<name> without its env='HOST': restate Field(..., env='HOST') to keep it", or, with both
+     dropped, "... without its env='HOST' and arg='--host': restate Field(..., env='HOST',
+     arg='--host') to keep them". Restating either under another name is allowed. It holds for every section, not only the
+     built-ins. The components page says so.
    - **`TelemetrySettings` at `telemetry`** stays in `kubed/mcp/telemetry.py`. It becomes a
      `Config` with `@config("telemetry")`, and its fields use `kubed.mcp`'s `Field(doc=..., env=...,
      arg=...)`:
@@ -276,9 +282,11 @@ Where the spec left a detail open, the choice made here is marked **(settled her
 ## Review Focus
 
 1. **A subclass that changes serving's default.** `class Pod(ServingSettings): host: str = "0.0.0.0"`
-   silently drops `HOST`, because pydantic replaces the field. The test pins the supported spelling:
-   a subclass restating `Field("0.0.0.0", env="HOST", arg="--host")` defaults to `0.0.0.0` and still
-   reads `HOST` (Task 2, `test_a_serving_subclass_changes_the_defaults_and_keeps_the_names`).
+   would drop `HOST`, because pydantic replaces the field, so composition refuses it. The tests pin
+   both: a subclass restating `Field("0.0.0.0", env="HOST", arg="--host")` defaults to `0.0.0.0` and
+   still reads `HOST`, and a bare one is the `TypeError` (Task 2,
+   `test_a_serving_subclass_changes_the_defaults_and_keeps_the_names` and
+   `test_a_subclass_field_that_drops_its_names_is_refused`).
 2. **A file that still holds a hooked section.** `serving: {port: 1}` in the file with
    `hooks={"serving": fn}` must load, take the hook's port, and record `hook`, never `file`
    (Task 4, `test_a_hooked_sections_file_entries_are_not_read`).
@@ -396,7 +404,8 @@ git commit -m "fix(config): a scalar where a section belongs is its source's err
 
 **Files:**
 - Create: `kubed/mcp/_builtins.py`: `ServingSettings`, `DeliverySettings`, `BUILTINS`.
-- Modify: `kubed/mcp/_config.py`: `_BUILTINS` becomes `_builtin_sections()`, and `_compose` calls it.
+- Modify: `kubed/mcp/_config.py`: `_BUILTINS` becomes `_builtin_sections()`, and `_compose` calls it;
+  `_check_item_keywords` refuses a subclass field that drops its base's names.
 - Modify: `kubed/mcp/telemetry.py`:
   - `Telemetry` is removed;
   - `TelemetrySettings` becomes `@config("telemetry")`, a `Config`, with the env names and
@@ -514,6 +523,19 @@ def test_a_serving_subclass_changes_the_defaults_and_keeps_the_names() -> None:
     assert QuickMCP("t", sections=[Pod], environ={"HOST": "10.0.0.1"}).config.serving.host == "10.0.0.1"
 
 
+def test_a_subclass_field_that_drops_its_names_is_refused() -> None:
+    @config("serving")
+    class Bare(ServingSettings):
+        host: str = "0.0.0.0"
+
+    with pytest.raises(TypeError) as caught:
+        _compose([[Bare]])
+    assert str(caught.value) == (
+        "serving.host: redefines ServingSettings.host without its env='HOST' and arg='--host': "
+        "restate Field(..., env='HOST', arg='--host') to keep them"
+    )
+
+
 @config("telemetry")
 class Traced(TelemetrySettings):
     sampler: str = "always"
@@ -584,6 +606,8 @@ Expected: collection fails with `ImportError: cannot import name 'ServingSetting
 - [ ] **Step 3: Implement**
 
 - `_builtins.py`, the `telemetry.py` changes and `_builtin_sections()`, as design items 4 and 5 say.
+- `_check_item_keywords` refuses a field that drops a model base's `env` or `arg`, as design item 4
+  says.
   Give each field a one-sentence `doc`. `TelemetrySettings`' docstring drops "a server's config can
   embed", and says the section is registered in every server, and that a server's subclass under
   `telemetry` replaces it.
