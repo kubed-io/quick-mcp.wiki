@@ -416,7 +416,10 @@ absent one does, with the same code and message.
 
 **PLUG-55.** What a request is served is built once per (generation, view key) and reused: at most
 64 such builds are kept, the least recently used dropped first. Behind a gateway the key also holds
-the request's prefix ([GW-6](gateway.md)). A new generation never reuses an older one's build.
+the request's prefix ([GW-6](gateway.md)). A new generation never reuses an older one's build. A
+build also holds each skill's `resources/list` row (SKL-8), made with it, so a listing builds none;
+whether the rows are shown is still each request's (DLV-8). A read of a skill's file, a folder's
+children and `skills/list`'s entries are still made per request (SKL-19).
 
 ## Rewriting
 
