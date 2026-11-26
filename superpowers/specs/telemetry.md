@@ -194,7 +194,7 @@ the signals this start began and where each one goes, after the config's boot li
 server's components start (CMP-3):
 
 ```
-telemetry: profiles → pyroscope.example.com:4040; otel → traces otlp, metrics otlp, logs none
+telemetry: profiles → pyroscope.example.com:4040; otel → traces otlp (collector.example:4318), metrics otlp (default), logs none
 ```
 
 - Each signal that started is one part, and a signal that didn't start, or is off, has none.
@@ -213,6 +213,13 @@ telemetry: profiles → pyroscope.example.com:4040; otel → traces otlp, metric
 - OpenTelemetry's exporters are `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER` and
   `OTEL_LOGS_EXPORTER` as set once TEL-12's defaults apply, trimmed, and one that's unset or empty
   shows `otlp`, or `none` for logs.
+- Each OTLP exporter, a name starting with `otlp` such as `otlp` or `otlp_proto_http`, is followed
+  by where it sends, in parentheses. That's `OTEL_EXPORTER_OTLP_<SIGNAL>_ENDPOINT`, else
+  `OTEL_EXPORTER_OTLP_ENDPOINT`, as the exporter resolves them, so an empty variable counts as unset.
+  It's shown as profiles' host is: host and port only, so a credential, path or query never shows.
+  When neither is set it shows `default`, the exporter's own fallback. A list such as
+  `otlp,console` is shown entry by entry, each trimmed and joined by `,`, and only its OTLP entries
+  show an endpoint. Logs show one only when they export over OTLP.
 
 If this start began none, because none is on, none could start or another start already owns the
 process's signals (TEL-5), it logs `telemetry: off`. The line never shows a credential. Every server
@@ -232,6 +239,15 @@ labelled `mcp.resource.template`.
   the other methods get.
 - The recorded duration of a read includes the template lookup that labels it.
 - A read through the `read_resource` tool records both a `tools/call` and a `resources/read` point.
+
+**TEL-22.** A `subscriptions/listen` stream is the client's connection, not an operation.
+
+- It has no SERVER span and no `mcp.server.operation.duration` point, whether `otel` is on or the
+  tracer provider is someone else's. Trace context still propagates.
+- Anything on the stream that is an operation of its own keeps its span.
+- Every other method is traced and timed as before.
+- If FastMCP's server has changed so the stream can't be left out, one warning is logged, and the
+  server serves (TEL-6).
 
 ## Not now
 

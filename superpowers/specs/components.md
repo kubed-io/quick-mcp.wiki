@@ -32,12 +32,13 @@ optional and doing nothing until overridden:
 - `async start(section)`;
 - `async stop()`.
 
-A server passes its components as `QuickMCP(components=[...])`. A component's section is composed
-into the config as `sections=` are, so a section without its own `@config` is CFG-2's `TypeError`
-and two components naming one key follow CFG-3. The `section` each method is given is the loaded
-instance of the class that won the key, a server's subclass included, and None when the component
-names none. Anything in `components` that isn't a `Component` instance, a `Component` subclass
-itself included, is a `TypeError`.
+A server passes its components as `QuickMCP(components=[...])`, or as
+`load_config(components=[...])` for `QuickMCP(loaded=...)` (CFG-18). A component's section is
+composed into the config as `sections=` are, so a section without its own `@config` is CFG-2's
+`TypeError` and two components naming one key follow CFG-3. The `section` each method is given is
+the loaded instance of the class that won the key, a server's subclass included, and None when the
+component names none. Anything in `components` that isn't a `Component` instance, a `Component`
+subclass itself included, is a `TypeError`.
 
 **CMP-3.** The components join the server's life in this order:
 - each `register` runs once, at the end of `QuickMCP(...)`, after the config loads (CFG-11), the

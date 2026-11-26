@@ -28,11 +28,11 @@ its logging configuration belong to that server, but for the root logger's level
 
 ## The object
 
-**APP-2.** `QuickMCP(name, *, sections=(), components=(), hooks=None, config=None, argv=None,
-environ=None, header_prefix=None, **fastmcp_options)` builds one FastMCP server, named `name`, with
-`fastmcp_options` passed through unchanged. `header_prefix` names the server's own headers
-(DLV-16). `mcp.server` is that instance, public, for what `QuickMCP` does not cover. `QuickMCP`
-wraps FastMCP and never subclasses it.
+**APP-2.** `QuickMCP(name, *, loaded=None, sections=None, components=None, hooks=None, config=None,
+argv=None, environ=None, header_prefix=None, **fastmcp_options)` builds one FastMCP server, named
+`name`, with `fastmcp_options` passed through unchanged. `header_prefix` names the server's own
+headers (DLV-16). `mcp.server` is that instance, public, for what `QuickMCP` does not cover.
+`QuickMCP` wraps FastMCP and never subclasses it.
 
 `mcp.auth` is the server's auth provider, `mcp.server.auth`, and None serves without auth. It may be
 set after construction, by the server or a component's `register`, until serving starts. Serving
@@ -47,7 +47,9 @@ and `hooks` supply built-ins' sections (CMP-6). `mcp.config` is the loaded confi
 construction on (CFG-11). `argv` is the server's flags and `environ` its env vars (CFG-8): with
 `argv=None` no flag is read, and with `environ=None` env vars come from `os.environ`. Passing
 either with `config` is a `TypeError`. `mcp.config_sources` is the record of where each item came
-from (CFG-12).
+from (CFG-12). `loaded` is a config `load_config()` loaded, and the server is built from it
+(CFG-18): passing it with `sections`, `components`, `hooks`, `config`, `argv` or `environ` is a
+`TypeError`.
 
 **APP-4.** `mcp.prompt`, `mcp.add_middleware`, `mcp.add_provider`, `mcp.add_extension`,
 `mcp.add_transform` and `mcp.custom_route` are FastMCP's own methods of `mcp.server`, so each takes
