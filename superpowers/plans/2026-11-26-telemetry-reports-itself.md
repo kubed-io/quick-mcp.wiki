@@ -46,8 +46,9 @@ Where the spec left a detail open, the choice made here is marked **(settled her
      - the class `_TracedRecord`, a `logging.LogRecord` subclass at module level.
    - Otherwise the record is returned untouched.
    - `_TracedRecord.getMessage()` is `super().getMessage()` with `_kubed_trace` appended, unless that
-     text already ends with it. So a `QueueHandler`, which bakes `getMessage()` into `msg`, never shows
-     the ids twice **(settled here)**.
+     text already contains it. So a `QueueHandler`, which bakes the formatted line into `msg`, never
+     shows the ids twice, a traceback after them included **(settled here; built as "contains", since
+     "ends with" showed them twice for `log.exception`)**.
    - `msg`, `args`, every handler and every formatter are untouched, so a handler added later is
      covered too. TEL-15's `otelTraceID` and `otelSpanID` stay.
    - The class is swapped only for a record whose class is exactly `logging.LogRecord`. Another class's
@@ -171,12 +172,12 @@ Where the spec left a detail open, the choice made here is marked **(settled her
       request's, read from `context.message`'s `_meta` as FastMCP's resources/read handler reads it,
       and `None` when it carries none. A lookup that raises gives no template.
 
-    **Why template-only (settled here; Dr K may overrule):** the spec offered `get_resource(uri)` and
+    **Why template-only (approved by Dr K with the plan):** the spec offered `get_resource(uri)` and
     then `get_resource_template(uri)`. A successful read that matches no template has already found a
     static resource, so a second static lookup decides nothing. That lookup isn't free either: for a
     skill's `.md` file, the plugin layer's `_get_resource` re-reads the file for its heading. Skipping
     it gives the same labels, with one exception: a static resource whose URI also matches a template
-    would be labelled by that template, and that series is still bounded.
+    is labelled by that template, and that series is still bounded. The TEL-21 row says so.
 
     FastMCP's span key was rejected too. A sampled-out span is non-recording and carries no
     attributes.
@@ -356,7 +357,8 @@ async def test_otel_off_installs_no_factory(traced) -> None:
 ```
 
 `iter_queue(q)` drains a `SimpleQueue` with `get_nowait()` until it's empty. The existing `test_log_records_carry_the_trace_and_root_keeps_its_handlers` already asserts
-`logging.getLogRecordFactory() is factory` after the stop: it now pins design item 3's order.
+`logging.getLogRecordFactory() is factory` after the stop. It pins the end state, not design item 3's
+order: with `remove()`'s "still ours" check, either order ends on the factory the start found.
 
 The child tests, which run the `initialize()` path:
 - **`test_the_real_configuration_exports_a_named_tagged_span`:** `f"inside trace={trace_id}"` becomes
@@ -742,10 +744,12 @@ git commit -m "feat(telemetry): call metrics record resources/read, labelled by 
     with profiles."
 - **TEL-21:** "Call metrics (TEL-16) also record `resources/read` on
   `mcp.server.operation.duration`, labelled `mcp.resource.template`.
-  - The label is the `uri_template` of the template the read matched, or the static resource's URI,
-    as the server's providers saw it: never with a gateway prefix (GW-4), and never a templated URI's
-    values, so the series stay bounded. The plugin layer's `skill://`, `prompts://` and `agents://`
-    reads are labelled too.
+  - The label comes from the template lookup alone. A read whose URI matches a template is labelled
+    by that template's `uri_template`, a static resource included when its URI also matches a
+    template. A successful read that matches no template is labelled by its static URI.
+  - The URI is the one the server's providers saw: never with a gateway prefix (GW-4), and never a
+    templated URI's values, so the series stay bounded. The plugin layer's `skill://`, `prompts://`
+    and `agents://` reads are labelled too.
   - A read that matches nothing carries no label, only the error attributes the other methods get."
 
 - [ ] **Step 2: The telemetry page's logs**
