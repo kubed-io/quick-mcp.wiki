@@ -39,8 +39,16 @@ built-ins' first. A key registered by two classes, neither a subclass of the oth
 its class and registering the subclass for its key: the most derived class holds the key, in
 either order. A key that's also a root field or a root attribute is a `ValueError`.
 
+pydantic drops a field's metadata when a subclass redefines it, so a field that redefines one a
+model base gave an `env` or `arg` (CFG-7) restates it. A field that drops one is a `TypeError` when
+the config is composed, naming the nearest base that has it:
+`serving.host: redefines ServingSettings.host without its env='HOST' and arg='--host': restate
+Field(..., env='HOST', arg='--host') to keep them`. Each keyword is checked on its own, against the
+nearest model base whose field of that name has it, and restating one under another name is
+allowed. This holds for every model a section reaches, the built-ins' included.
+
 **CFG-4.** Every server has a config, `mcp.config`. With no section of the server's own, it holds
-only the built-ins' sections (CMP-4), and with none at all it is an empty `Config`.
+only the built-ins' sections (CMP-4).
 
 **CFG-5.** A section's field may be another pydantic model, nested to any depth. A section class
 keeps its own properties, methods and validators, and they run on the loaded instance. The config
@@ -124,10 +132,12 @@ values.
 var, a flag, or a file entry at any depth of mappings. An item of a list is left to the validators.
 A blank value never overrides a lower source, and is never decoded.
 
-**CFG-11.** The config loads once, in `QuickMCP(...)`, before any component starts (CMP-3) and
-before the server's own build code reads it: `mcp.config` holds it from construction on, and
-nothing registers after construction. A loaded config doesn't change while the server runs: its
-top level is frozen and there's no reload. A section is frozen only if its class says so.
+**CFG-11.** The config loads once, in `QuickMCP(...)`, before any component registers (CMP-3) and
+before the server's own build code reads it: `mcp.config` holds it from construction on, and no
+section registers after construction. A loaded config doesn't change while the server runs: its
+top level is frozen and there's no reload. A section is frozen only if its class says so. The boot
+line (CFG-12) is built at load and logged once each time the server starts, before any component
+starts. The load itself logs nothing.
 
 ## Provenance and errors
 
@@ -138,21 +148,23 @@ that holds a model it already sits inside. The kinds are an open set:
 - `file`, with its path;
 - `env`, with the variable's name;
 - `arg`, with the flag;
-- `code`, for values given in `config=`.
+- `code`, for values given in `config=`;
+- `hook`, for a section a hook supplies (CMP-6).
 
-CMP-6 adds `hook`. As a string, a source is its kind, then its name when it has one: `default`,
-`env PORT`.
+As a string, a source is its kind, then its name when it has one: `default`, `env PORT`.
 
 A server reads the record as `mcp.config_sources`, a read-only mapping from each leaf item's dotted
-path to its `Source`, in item order. A load that succeeds logs one info line on the
-`kubed.mcp.config` logger, listing each leaf item set by a source other than its default with its
-value as JSON and its source, or saying `config: all defaults`. A value with no JSON form shows as
-its type's name, `"<SimpleNamespace>"`.
+path to its `Source`, in item order. A load that succeeds builds one boot line, which the server
+logs at info on the `kubed.mcp.config` logger when it starts (CFG-11), listing each leaf item set by
+a source other than its default with its value as JSON and its source, or saying
+`config: all defaults`. A value with no JSON form shows as its type's name, `"<SimpleNamespace>"`.
 
 **CFG-13.** A sensitive item's value never appears in a log line, the provenance record or a dump
 of the config or of any section. The boot line shows it as `***`, and so a leaf that holds a model
 with a secret field at any depth, such as `list[Cred]`, since that model's own serializer may write
-the secret as anything. No error text of quick-mcp's or
+the secret as anything. Every other value is masked at runtime before it is written: a secret
+anywhere in it shows as `**********`, and a model or a dataclass in it is written field by field, so
+no serializer of the server's runs and none can print a secret. No error text of quick-mcp's or
 pydantic's carries it, and an error on a sensitive item names the item and its source, and nothing
 below the item: no value, key or index. A server's own validator's message is kept as written
 (CFG-14), so a validator must not put the value in it.
@@ -168,19 +180,31 @@ below the item: no value, key or index. A server's own validator's message is ke
   never shown. A positional is counted, never quoted. A short or malformed flag is a positional, so
   `-p 9000` counts as two, and so is every argument after a bare `--`. After a flag without its
   value, no argument and no file is read.
+- A value that isn't a mapping where a section or a model field belongs is an error from its own
+  source, whatever a higher source sets below it:
+  `  redis (file /etc/kb.yaml): must be a mapping, not a str`. This holds for every source, `code`
+  included.
 - An error with the config file is reported alone.
 - No text of quick-mcp's or pydantic's quotes a value. A server's own validator's message is kept
   as written, so it quotes none only if the validator doesn't.
 
 ## Schema
 
-**CFG-15.** `config_schema(*sections)` returns the composed config's one JSON Schema, covering every
-section given and the built-ins', with no `QuickMCP`. Each field's `doc` is its description, and its
-`env` and `arg` are named as written. A sensitive field is marked `sensitive`, and the schema never
-writes its default. It also leaves out a default that is a JSON object or sits on a field whose type
-reaches another schema (a model or an enum, alone or with `None`), and a sensitive field's examples.
-Every section and every model a section reaches has `additionalProperties: false`. Writing it
-imports no FastMCP (FAC-11), so a command that never serves can write it.
+**CFG-15.** `config_schema(*sections, hooked=())` returns the composed config's one JSON Schema,
+covering every section given and the built-ins', with no `QuickMCP`. Each field's `doc` is its
+description, and its `env` and `arg` are named as written. A sensitive field is marked
+`sensitive`, and the schema never writes its default. It also leaves out a default that is a JSON
+object or sits on a field whose type reaches another schema (a model or an enum, alone or with
+`None`), and a sensitive field's examples. Every section and every model a section reaches has
+`additionalProperties: false`. Writing it imports no FastMCP (FAC-11), so a command that never
+serves can write it.
+
+`hooked` names the built-ins a server supplies through `hooks=` (CMP-6), and composes as that
+server does: those sections stay in the schema, but their properties, at any depth, have no `env`
+or `arg`, and their names aren't checked against the others'. A model that a section not hooked
+reaches too keeps its names. A key that isn't a built-in's is a `ValueError`, `hooked= takes a
+built-in's key, one of 'serving', 'telemetry', 'delivery'; got 'recording'`, and a bare `str` is a
+`TypeError`.
 
 ## Injection and tests
 
@@ -199,10 +223,13 @@ registered section, is refused with a `TypeError`. Two instances for one key are
 For an operator. This states no rule the rows above don't.
 
 **The file.** One YAML file holds the whole config, keyed as the config is: the root section's
-items at the top, and each section's under its key.
+items at the top, and each section's under its key, the built-ins' `serving`, `telemetry` and
+`delivery` included.
 
 ```yaml
-port: 8080
+grid_url: https://grid.example.com
+serving:
+  port: 8080
 recording:
   tags: [qa, nightly]
 ```
@@ -213,8 +240,10 @@ a file that is named but can't be used fails the load.
 
 **Env vars and flags.** An item has an env var or a flag only when the server declares one, and the
 name is used exactly as declared. The server's config schema, `config_schema()`, lists them as each
-property's `env` and `arg`. A flag's value follows it, `--port 9000`, or follows `=`,
-`--port=9000`. A value that starts with `-` is written with `=`, `--port=-1` or
+property's `env` and `arg`, and every server has the built-ins' (`TRANSPORT`, `HOST`, `PORT`,
+`LOG_LEVEL`, `TELEMETRY_*` and `DELIVERY_*`, in
+[components](components.md#the-built-ins-settings)). A flag's value follows it, `--port 9000`, or
+follows `=`, `--port=9000`. A value that starts with `-` is written with `=`, `--port=-1` or
 `--token=-s3cret`: written apart, `--token -s3cret` reads as two flags, and the first has no value.
 A short or malformed flag is counted as a positional argument and never quoted, so `-p 9000` is
 two, and so is every argument after a bare `--`. No item takes a positional.
@@ -232,12 +261,12 @@ key at every depth, so the file can set one key of a section and an env var anot
 a list included, replaces what's below it whole. When one env var sets a whole model field and
 another one of its fields, the field's wins, and the same goes for flags.
 
-**The boot line.** When the config loads, the server logs one `INFO` line on the
-`kubed.mcp.config` logger, naming each item set by a source other than its default, its value as
-JSON and where it came from. A secret shows as `***`:
+**The boot line.** When the server starts, it logs one `INFO` line on the `kubed.mcp.config`
+logger, before anything else it starts, naming each item set by a source other than its default,
+its value as JSON and where it came from. A secret shows as `***`:
 
 ```
-config: port=9000 (arg --port), token=*** (env GRID_TOKEN)
+config: token=*** (env GRID_TOKEN), serving.port=9000 (arg --port)
 ```
 
 With nothing set, it reads `config: all defaults`. A config that doesn't load raises one
@@ -263,7 +292,9 @@ from kubed.mcp import Config, Field, NoDecode, QuickMCP, config
 
 @config()
 class Settings(Config):
-    port: int = Field(8000, doc="The port to serve on.", env="PORT", arg="--port")
+    grid_url: str = Field(
+        "https://grid.example.com", doc="The grid's address.", env="GRID_URL"
+    )
     token: SecretStr | None = Field(
         None, doc="The grid's token.", env="GRID_TOKEN", arg="--token"
     )
@@ -287,7 +318,8 @@ mcp = QuickMCP("grid", sections=[Settings, Recording], argv=sys.argv[1:])
 This module is a script, so its arguments are the server's. A module another program imports, such
 as pytest, `fastmcp run` or `fastmcp inspect`, builds its server without `argv=`, or builds it in
 its `main()` or under `if __name__ == "__main__":`, because that program's arguments aren't the
-server's. The boot line shows once the server's logging is configured at `INFO`.
+server's. The boot line shows when the server starts, at `INFO`, the level `run()` sets on the
+root logger unless `serving.log_level` says otherwise (APP-9).
 
 A server with a parser of its own passes what that parser leaves, such as the rest from
 `parse_known_args()`. `--help`, subcommands, and exiting on a config error are the server's:

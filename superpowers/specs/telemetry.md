@@ -26,39 +26,41 @@ which address, and what sits between the server and its backends, belong to that
 
 ## Settings
 
-**TEL-2.** `QuickMCP` reads the config's `telemetry` attribute when it has one, as it
-reads the serving settings (APP-7). That attribute and the serving fields are the only settings it
-reads. A config without `telemetry` turns every signal off. `Telemetry` is a `Protocol` of read-only
-attributes. A server's own config section satisfies it, and `QuickMCP` never knows that config's
-class:
+**TEL-2.** The built-in `telemetry` section (CMP-4), `TelemetrySettings`, is registered in every
+server, and `QuickMCP` reads no attribute of a server's object for it. With its defaults every
+signal is off:
 
-| Attribute | Type | Default | Meaning |
-|---|---|---|---|
-| `profiles` | `str \| None` | `None` | Pyroscope server address. Profiles are on when it is set |
-| `profile_cpu` | `bool` | `True` | Sample CPU while profiles are on |
-| `profile_memory` | `bool` | `True` | Sample allocations while profiles are on |
-| `otel` | `bool` | `False` | Run OpenTelemetry: traces and metrics, as the `OTEL_*` variables configure them (TEL-11) |
-| `tags` | `dict[str, str]` | `{}` | Labels on every profile, and resource attributes on every trace and metric (TEL-12) |
+| Field | Type | Default | env | arg | Meaning |
+|---|---|---|---|---|---|
+| `profiles` | `SecretStr \| None` | `None` | `TELEMETRY_PROFILES` | `--telemetry-profiles` | Pyroscope server address. Profiles are on when it is set |
+| `profile_cpu` | `bool` | `True` | `TELEMETRY_PROFILE_CPU` | `--telemetry-profile-cpu` | Sample CPU while profiles are on |
+| `profile_memory` | `bool` | `True` | `TELEMETRY_PROFILE_MEMORY` | `--telemetry-profile-memory` | Sample allocations while profiles are on |
+| `otel` | `bool` | `False` | `TELEMETRY_OTEL` | `--telemetry-otel` | Run OpenTelemetry: traces and metrics, as the `OTEL_*` variables configure them (TEL-11) |
+| `tags` | `dict[str, str]` | `{}` | `TELEMETRY_TAGS` | `--telemetry-tags` | Labels on every profile, and resource attributes on every trace and metric (TEL-12) |
 
-**TEL-3.** `kubed.mcp` exports `TelemetrySettings`, a pydantic model with those fields
-and defaults, each described in one sentence. It refuses unknown keys, so a typo inside a server's
-`telemetry` section stops the boot. A server's config embeds it as its `telemetry` section, or
-subclasses it as a section of its own. How the section maps to environment variables and flags is the
-server's own config loading. Importing it imports no FastMCP ([facade](facade.md), FAC-11).
+`profiles` is a secret, so it's shown as `***` and read with `get_secret_value()` (CFG-13). A
+server's subclass of `TelemetrySettings` under `telemetry` replaces it (CFG-3), and code reads it as
+`Inject[TelemetrySettings]` (CFG-16).
+
+**TEL-3.** `kubed.mcp` exports `TelemetrySettings`, a `Config` with those fields and defaults, each
+described in one sentence. It refuses unknown keys, so a typo inside a server's `telemetry` section
+stops the boot. Importing it imports no FastMCP ([facade](facade.md), FAC-11).
 
 **TEL-4.** A signal switched on whose package is missing logs one warning naming the
 `telemetry` extra, and the server serves without that signal. A signal switched off imports nothing.
 
 ## Lifetime
 
-**TEL-5.** Every signal that is on starts once per process, before the server serves,
-and stops after the server's lifespan ends, before the container's shutdown (APP-5). It stops also when
-the lifespan fails. The signals belong to the process, so the first `QuickMCP` to start them owns
-them: its settings apply, and they stop when its lifespan ends. A later `QuickMCP` in the same process
-starts nothing that's already running. OpenTelemetry's providers can be set only once per process.
-Once the owner's have stopped, a later `QuickMCP` with `otel` on logs that OpenTelemetry runs once per
-process, and serves without it. Stopping waits a few seconds at most for each provider, so a collector
-that's down delays a shutdown by seconds, not minutes.
+**TEL-5.** Every signal that is on starts once per process, when the telemetry component starts
+(CMP-3), before the server serves, and stops after the server's lifespan ends, before the
+container's shutdown (APP-5). It stops also when the lifespan fails. The signals belong to the
+process, so the first `QuickMCP` to start them owns them: its settings apply, and they stop when its
+lifespan ends. When its lifespan is entered again before an earlier entry has exited, each entry
+runs the start, and the signals stop when the last of those entries exits. A later `QuickMCP` in
+the same process starts nothing that's already running. OpenTelemetry's providers can be set only
+once per process. Once the owner's have stopped, a later `QuickMCP` with `otel` on logs that
+OpenTelemetry runs once per process, and serves without it. Stopping waits a few seconds at most
+for each provider, so a collector that's down delays a shutdown by seconds, not minutes.
 
 **TEL-6.** A signal that fails to start logs the error's type, never its text or a traceback,
 and the server serves without it. Telemetry never stops a server from serving.
@@ -156,10 +158,34 @@ error, until a push succeeds again. The recovery is logged once at info. Neither
 address's credentials. A server whose Pyroscope is down at boot says so within the first push, not
 only at exit.
 
-**TEL-20.** *(proposed)* At start, the telemetry component logs one info line naming the signals
-that started and where each one goes: profiles and the Pyroscope host, and OpenTelemetry and the
-exporters `OTEL_*` chose. If none started, it logs `telemetry: off`. The line never shows a credential.
-Every server built on `QuickMCP` gets it, with no line of its own.
+**TEL-20.** At start, the telemetry component logs one info line on `kubed.mcp.telemetry` naming
+the signals this start began and where each one goes, after the config's boot line and before the
+server's components start (CMP-3):
+
+```
+telemetry: profiles → pyroscope.example.com:4040; otel → traces otlp, metrics otlp, logs none
+```
+
+- Each signal that started is one part, and a signal that didn't start, or is off, has none.
+- Profiles go to the host of the `profiles` address, with its port, and never its userinfo, path or
+  query. An address without `://` is read as `//<address>`, so `user:pw@pyroscope:4040` shows
+  `pyroscope:4040`, and an IPv6 host is in brackets.
+- Userinfo ends at the address's last `@`, so a password holding an unencoded `/` never shows:
+  `http://admin:4321/x@host:4040` shows `host:4040`. An `@` after a `?` or `#` shows
+  `an address with no host`: the text before it may be a password holding an unencoded `?`, and
+  the text after it is the query's.
+- A host shows only when it is an IP address, or is shaped as a hostname (letters, digits, dots,
+  hyphens and underscores, starting and ending with a letter, digit or underscore) and the address
+  has a scheme, a valid port or a dot in the host, so a Compose service's `pyro_scope:4040` shows.
+  A port that doesn't parse is left off. Any other address shows `an address with no host`, so a
+  bare token never prints.
+- OpenTelemetry's exporters are `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER` and
+  `OTEL_LOGS_EXPORTER` as set once TEL-12's defaults apply, trimmed, and one that's unset or empty
+  shows `otlp`, or `none` for logs.
+
+If this start began none, because none is on, none could start or another start already owns the
+process's signals (TEL-5), it logs `telemetry: off`. The line never shows a credential. Every server
+built on `QuickMCP` gets it, with no line of its own.
 
 **TEL-21.** *(proposed)* Call metrics (TEL-16) also record `resources/read`, labelled by the resource
 template the read matched, or by the static resource's URI, never by a templated URI's values, so the

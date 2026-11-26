@@ -13,7 +13,8 @@
 > is a pydantic secret type, and provenance adds `code`. **Overtaken:** the sketch's
 > `QuickMCP(..., config=[SeleniumFlow, Recording])` is `sections=[...]`, and `config=` carries
 > values in code (CFG-17). quick-mcp's `Field` takes `doc`, `env`, `arg` and `sensitive`, and a
-> flag is never derived.
+> flag is never derived. CMP-2 to CMP-6 and TEL-20 are built, in [the components
+> plan](2026-11-26-components.md). TEL-18, TEL-19 and TEL-21 are left for their own round.
 
 ## Intent
 

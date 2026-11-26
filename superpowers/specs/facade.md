@@ -17,8 +17,10 @@ neither directly, and the one reader of a request's query and headers. This area
 
 ## Neighbours
 
-**FAC-1.** `QuickMCP` and `Serving` are the [app](app.md)'s, `Delivery` is [delivery](delivery.md)'s
-(DLV-4), `Telemetry` and `TelemetrySettings` are the [telemetry](telemetry.md) area's, and `Inject`,
+**FAC-1.** `QuickMCP` is the [app](app.md)'s, `Delivery` is [delivery](delivery.md)'s (DLV-4),
+`TelemetrySettings` is the [telemetry](telemetry.md) area's, `Component`, `ServingSettings` and
+`DeliverySettings` are [components](components.md)' (CMP), `Config`, `Field`, `NoDecode`, `Source`,
+`config` and `config_schema` are [config](config.md)'s (CFG), and `Inject`,
 `lookup` and `Depends`'s use are the [container](container.md)'s. The FastMCP range the names are
 checked against is the [package](package.md)'s (PKG-9). What each server reads out of
 `request_values()` belongs to that server.
@@ -29,7 +31,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 
 | Module | `__all__` |
 |---|---|
-| `kubed.mcp` | `QuickMCP`, `Serving`, `Delivery`, `Telemetry`, `TelemetrySettings`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
+| `kubed.mcp` | `QuickMCP`, `Component`, `Config`, `Field`, `NoDecode`, `Source`, `config`, `config_schema`, `ServingSettings`, `DeliverySettings`, `Delivery`, `TelemetrySettings`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
 | `kubed.mcp.protocol` | `AdvertiseLegacyExtensions` ([skills](skills.md), SKL-22), `ServerExtension`, `MethodBinding`, `Provider`, `Tool`, `PromptsAsTools`, `VersionSpec`, `MCPError`, `PARSE_ERROR`, `INVALID_REQUEST`, `METHOD_NOT_FOUND`, `INVALID_PARAMS`, `INTERNAL_ERROR`, `RequestParams`, `PaginatedRequestParams`, `client_supports_extension`, `MODERN_PROTOCOL_VERSIONS`, `AppConfig`, `ResourceCSP`, `UI_EXTENSION_ID`, `ToolAnnotations`, `PromptReference`, `ResourceTemplateReference`, `InputRequiredPromptResult`, `TaskConfig`, `TasksExtension`, `types` |
 | `kubed.mcp.auth` | `AuthProvider`, `TokenVerifier`, `JWTVerifier`, `MultiAuth`, `AccessToken`, `get_access_token` |
 | `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
@@ -70,13 +72,15 @@ does not apply to a given request, which has its own headers; it is for FAC-9's 
 
 ## Importing
 
-**FAC-11.** `kubed.mcp` resolves every name in its `__all__` but `Config`, `Field`, `NoDecode`,
-`Source`, `Telemetry`, `TelemetrySettings`, `config` and `config_schema` on first use. Importing
-`kubed.mcp` or `kubed.mcp.telemetry`, importing any of those names, or writing
-`config_schema(...)`, imports no FastMCP or MCP SDK module, so a server's config layer can declare
-its sections and write their schema without loading FastMCP. The first FastMCP-backed name a caller
+**FAC-11.** `kubed.mcp` resolves every name in its `__all__` but `Component`, `Config`,
+`DeliverySettings`, `Field`, `NoDecode`, `ServingSettings`, `Source`, `TelemetrySettings`, `config`
+and `config_schema` on first use. Importing `kubed.mcp`, `kubed.mcp.telemetry` or
+`kubed.mcp.components`, importing any of those names, or writing `config_schema(...)`, imports no
+FastMCP or MCP SDK module, so a server's config layer can declare its sections and components and
+write their schema without loading FastMCP. The first FastMCP-backed name a caller
 uses imports it. `__all__` and `dir(kubed.mcp)` name every export as before, each the same object
 (FAC-3), and an unknown name raises `AttributeError` as in any module. A submodule such as
-`kubed.mcp.protocol` is reached by importing it. `kubed.mcp.telemetry` imports only pydantic and
-the standard library at module level, and the config module only pydantic, PyYAML and the standard
-library.
+`kubed.mcp.protocol` is reached by importing it. At module level, `kubed.mcp.components` imports
+only pydantic and the standard library, `kubed.mcp.telemetry` those and the config module, and the
+built-ins' module those, the config module, `kubed.mcp.components` and `kubed.mcp.telemetry`. The
+config module imports only pydantic, PyYAML and the standard library.

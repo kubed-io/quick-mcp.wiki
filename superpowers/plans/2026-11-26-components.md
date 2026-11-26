@@ -7,7 +7,7 @@
 > It rewrites APP-2, APP-3, APP-5, APP-7 to APP-9, APP-11, TEL-2, TEL-3, DLV-4, CFG-11, CFG-12,
 > CFG-14, CFG-15 and FAC-11. It fixes a merge bug and closes the sources plan's two carry-overs.
 > TEL-18, TEL-19 and TEL-21 aren't here: they stay *(proposed)* for a sibling sub-issue. The epic's
-> [design](2026-11-25-config-design.md) is the why, and this plan doesn't replace it. Not built yet.
+> [design](2026-11-25-config-design.md) is the why, and this plan doesn't replace it. Built in #58.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

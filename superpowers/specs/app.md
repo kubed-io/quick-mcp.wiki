@@ -1,7 +1,7 @@
 # App
 
 `QuickMCP`: the object a server's factory builds, what it passes through to FastMCP, and how it
-runs. This area covers `kubed/mcp/app.py`: `QuickMCP`, `Serving` and `run()`.
+runs. This area covers `kubed/mcp/app.py`: `QuickMCP`, `mcp.auth` and `run()`.
 
 ## Use cases
 
@@ -10,8 +10,10 @@ runs. This area covers `kubed/mcp/app.py`: `QuickMCP`, `Serving` and `run()`.
 - A tool author writes `@mcp.tool`, `@mcp.resource` and `@mcp.prompt` exactly as on FastMCP.
 - A server serves HTTP routes beside MCP, a health probe or its OpenAPI document, with
   `@mcp.custom_route`, and reshapes what it lists with `mcp.add_transform`.
-- A server whose config holds its run settings passes nothing to `run()`; a server that keeps them
-  apart, as an argparse `Namespace`, passes them to `run(args)`.
+- A server calls `run()` with nothing: it serves as the config's `serving` section says, set by
+  `TRANSPORT`, `--port` or the file, or by a hook from the server's own config (CMP-6).
+- A server's auth is built from its config after construction and set as `mcp.auth`, by the server
+  or by one of its components.
 - A server serves its plugin folder, skills, commands and agents, with `mcp.add_plugin(PLUGIN_DIR)`.
 - A server reaches FastMCP for what `QuickMCP` does not cover through `mcp.server`.
 
@@ -20,19 +22,26 @@ runs. This area covers `kubed/mcp/app.py`: `QuickMCP`, `Serving` and `run()`.
 **APP-1.** Recipes, lifetimes and `Inject[T]` are the [container](container.md)'s. What a plugin
 serves and how is the [plugins](plugins.md) area's. The names
 re-exported from FastMCP are the [facade](facade.md)'s, and the FastMCP pin is the
-[package](package.md)'s (PKG-9). A server's config schema, its loader and its logging configuration
-belong to that server.
+[package](package.md)'s (PKG-9). The config and its loading are [config](config.md)'s (CFG), and the
+components and the built-in sections [components](components.md)' (CMP). A server's own sections and
+its logging configuration belong to that server, but for the root logger's level (APP-9).
 
 ## The object
 
-**APP-2.** `QuickMCP(name, *, sections=(), config=None, argv=None, environ=None,
-header_prefix=None, **fastmcp_options)` builds one FastMCP server, named `name`, with
+**APP-2.** `QuickMCP(name, *, sections=(), components=(), hooks=None, config=None, argv=None,
+environ=None, header_prefix=None, **fastmcp_options)` builds one FastMCP server, named `name`, with
 `fastmcp_options` passed through unchanged. `header_prefix` names the server's own headers
 (DLV-16). `mcp.server` is that instance, public, for what `QuickMCP` does not cover. `QuickMCP`
 wraps FastMCP and never subclasses it.
 
+`mcp.auth` is the server's auth provider, `mcp.server.auth`, and None serves without auth. It may be
+set after construction, by the server or a component's `register`, until serving starts. Serving
+starts when `run()` is called or the lifespan is entered, and stays started. Setting it after that
+is a `RuntimeError`. An `auth` option still sets it at construction.
+
 **APP-3.** `sections` registers the server's config sections (CFG-2, CFG-3), and `config`, when
-given, is the config's values in code (CFG-17). `mcp.config` is the loaded config, read-only, from
+given, is the config's values in code (CFG-17). `components` are the server's components (CMP-2),
+and `hooks` supply built-ins' sections (CMP-6). `mcp.config` is the loaded config, read-only, from
 construction on (CFG-11). `argv` is the server's flags and `environ` its env vars (CFG-8): with
 `argv=None` no flag is read, and with `environ=None` env vars come from `os.environ`. Passing
 either with `config` is a `TypeError`. `mcp.config_sources` is the record of where each item came
@@ -46,8 +55,17 @@ signature and passes what it is given through to `mcp.server.resource`, except t
 signature and passes what it is given through to `mcp.server.tool`, except that it refuses
 `list_resources` and `read_resource` once the server has a plugin (DLV-7).
 
-**APP-5.** A `lifespan` option runs as the server's lifespan, and the container's shutdown (DI-10)
-runs after it ends, also when it fails.
+**APP-5.** The lifespan `QuickMCP` gives FastMCP does this on every entry:
+1. marks serving as started (APP-2);
+2. logs the config's boot line (CFG-11);
+3. starts each component in order, the built-ins first (CMP-3);
+4. runs a `lifespan` option as the server's own lifespan;
+5. stops the started components in reverse;
+6. runs the container's shutdown (DI-10) last.
+
+The container's shutdown runs also when a start or the lifespan fails. A start that fails stops the
+components already started, the server's own lifespan doesn't run, and the boot fails with its
+error.
 
 **APP-6.** `QuickMCP` puts one middleware of its own on the server, ahead of any passed as an option
 or added later. Only the call metrics (TEL-16) come before it, when `otel` is on, so they record
@@ -72,24 +90,26 @@ the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s 
 
 ## Running
 
-**APP-7.** `Serving` is a `Protocol` of three read-only attributes: `transport`, `host` and `port`.
-They are the only serving settings `QuickMCP` reads; besides them it reads only the config's
-`telemetry` (see [telemetry](telemetry.md), TEL-2), never the rest of a config. A pydantic settings
-model with those fields satisfies it, and so does an `argparse.Namespace` that has them, whatever else
-either holds.
+**APP-7.** `run()` reads the `serving` section (CMP-4): `transport`, `host`, `port` and
+`log_level`, as the config loaded them at construction.
 
-**APP-8.** `mcp.run(serving=None, **http_options)` reads its `Serving` from `serving`, or from
-`mcp.config` when `serving` is None and the config has all three attributes. Otherwise it refuses
-with a `TypeError` before anything runs.
+**APP-8.** `mcp.run(**http_options)` takes no serving settings of its own. A `transport`, `host`,
+`port`, `log_level` or `show_banner` in `http_options` is a `TypeError` before anything runs, and
+serving hasn't started. It names the key and where it is set: `run() takes no 'port': set
+serving.port in the config (PORT, --port, a serving: file key) or through hooks={'serving': ...}`,
+or for `show_banner`, `run() takes no 'show_banner': no banner is ever printed`. Serving starts
+when it is called, so `mcp.auth` is fixed from then on (APP-2).
 
-**APP-9.** Before serving, `run()` removes every handler on the `fastmcp` logger and makes it
-propagate, so FastMCP's records reach whatever handlers the server configured. It sets no level.
+**APP-9.** Before serving, `run()` sets the root logger's level from `log_level`. It calls
+`logging.basicConfig()` first when the root logger has no handler, and adds none when it has one.
+Nothing is set on logging at construction. `run()` then removes every handler on the `fastmcp`
+logger and makes it propagate, so FastMCP's records reach whatever handlers the server configured.
 
 **APP-10.** On `stdio`, `run()` serves with `transport="stdio"` and `show_banner=False`, and
 nothing else. On any other transport it serves with that transport, `host`, `port` and
 `show_banner=False`, plus `http_options` unchanged (`path`, `middleware`, `uvicorn_config`).
 No banner is ever printed, so FastMCP never asks PyPI for a newer release at start.
 
-**APP-11.** `run()` never passes a log level to FastMCP, even when its `Serving` holds one. Given
-one, FastMCP's run puts its own handlers back on the `fastmcp` logger and stops it propagating,
-undoing APP-9 for the life of the process. The level is the server's logging's to set.
+**APP-11.** `run()` never passes a log level to FastMCP: given one, FastMCP's run puts its own
+handlers back on the `fastmcp` logger, undoing APP-9. It also stops that logger propagating, for the
+life of the process.
