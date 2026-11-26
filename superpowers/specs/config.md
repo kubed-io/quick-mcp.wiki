@@ -150,7 +150,9 @@ value as JSON and its source, or saying `config: all defaults`. A value with no 
 its type's name, `"<SimpleNamespace>"`.
 
 **CFG-13.** A sensitive item's value never appears in a log line, the provenance record or a dump
-of the config or of any section. The boot line shows it as `***`. No error text of quick-mcp's or
+of the config or of any section. The boot line shows it as `***`, and so a leaf that holds a model
+with a secret field at any depth, such as `list[Cred]`, since that model's own serializer may write
+the secret as anything. No error text of quick-mcp's or
 pydantic's carries it, and an error on a sensitive item names the item and its source, and nothing
 below the item: no value, key or index. A server's own validator's message is kept as written
 (CFG-14), so a validator must not put the value in it.
