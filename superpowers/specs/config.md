@@ -25,23 +25,32 @@ Serving the server is the [app](app.md)'s (APP). Telemetry's own keys are [telem
 
 ## Sections
 
-**CFG-2.** *(proposed)* A section is a pydantic model registered under a top-level key with the
-`config` decorator: `@config("telemetry")`. A registration with no key is the root section, and
-its fields sit at the top level of the config.
+**CFG-2.** A section is a pydantic model registered under a top-level key with the `config`
+decorator, `@config("telemetry")`, and given to `QuickMCP(sections=...)`. `@config()`, with no key,
+marks the root section, whose fields sit at the top level of the config. A key is an identifier
+that isn't a keyword, doesn't start with `_` or `model_` and isn't an attribute of a pydantic
+model; any other key is a `ValueError`. The decorator returns the class unchanged and a subclass
+doesn't inherit it. A key that isn't a `str`, `@config` without parentheses, a class that isn't a
+pydantic model, and a registered class without its own `@config` are each a `TypeError`.
 
-**CFG-3.** *(proposed)* The config is composed from every registered section, one key per section.
-Registering a key that's already registered is an error at registration, naming both registrants.
-A section is extended by subclassing its class and registering the subclass for its key, in place of
-the original.
+**CFG-3.** The config is composed from every registered section, one key per section, the
+built-ins' first. A key registered by two classes, neither a subclass of the other, is a
+`ValueError` at registration naming the key and both classes. A section is extended by subclassing
+its class and registering the subclass for its key: the most derived class holds the key, in
+either order. A key that's also a root field or a root attribute is a `ValueError`.
 
-**CFG-4.** *(proposed)* Every server has a config. With no section of the server's own, it holds
-only the built-ins' sections (CMP-4).
+**CFG-4.** Every server has a config, `mcp.config`. With no section of the server's own, it holds
+only the built-ins' sections (CMP-4), and with none at all it is an empty `Config`.
 
-**CFG-5.** *(proposed)* A section's field may be another section class, nested to any depth. A
-section class keeps its own properties, methods and validators, and they run on the loaded instance.
+**CFG-5.** A section's field may be another pydantic model, nested to any depth. A section class
+keeps its own properties, methods and validators, and they run on the loaded instance. The config
+itself subclasses the root section, so the root's validators run on it as well.
 
-**CFG-6.** *(proposed)* An unknown key anywhere in the config is an error that stops the load. The
-error names the key's path and its source.
+**CFG-6.** An unknown key anywhere in the config is an error that stops the load, naming the key's
+dotted path and its source. Every model a section reaches must forbid unknown keys
+(`extra="forbid"`, as `Config`, a public base, does). One that doesn't, or a dataclass or
+`TypedDict` among them, is refused at registration with a `TypeError` naming the class and the
+field's path.
 
 ## Items and sources
 
@@ -50,6 +59,9 @@ error names the key's path and its source.
 - `env`, the env var's full name, prefix included;
 - `arg`, the flag's full name;
 - `sensitive`.
+
+The spelling is `Field(default, *, doc=None, env=None, arg=None, sensitive=False, ...)`, pydantic's
+`Field` with these four.
 
 quick-mcp never derives an env name or a flag and never adds a prefix. A field with no `env` has no
 env var, and one with no `arg` has no flag.
@@ -69,8 +81,10 @@ from the other sources alone. A file that's named but missing or unreadable is a
 **CFG-10.** *(proposed)* A blank value counts as unset in every source: an empty env var, an empty
 flag, or an empty or null file entry. It never overrides a lower source.
 
-**CFG-11.** *(proposed)* The config loads once, before any component starts (CMP-3) and before the
-server's own build code reads it. A loaded config doesn't change while the server runs.
+**CFG-11.** The config loads once, in `QuickMCP(...)`, before any component starts (CMP-3) and
+before the server's own build code reads it: `mcp.config` holds it from construction on, and
+nothing registers after construction. A loaded config doesn't change while the server runs: its
+top level is frozen and there's no reload. A section is frozen only if its class says so.
 
 ## Provenance and errors
 
@@ -87,14 +101,22 @@ expected. One load reports every error it finds, not just the first.
 
 ## Schema
 
-**CFG-15.** *(proposed)* The composed config has one JSON Schema covering every registered section,
-with each field's `doc` as its description and its `env` and `arg` named. Writing it imports no
-FastMCP (FAC's import rule), so a command that never serves can write it.
+**CFG-15.** `config_schema(*sections)` returns the composed config's one JSON Schema, covering every
+section given and the built-ins', with no `QuickMCP`. Each field's `doc` is its description, and its
+`env` and `arg` are named as written. A sensitive field is marked `sensitive`, and the schema never
+writes its default. It also leaves out a default that is a JSON object or sits on a field whose type
+reaches another schema (a model or an enum, alone or with `None`), and a sensitive field's examples.
+Every section and every model a section reaches has `additionalProperties: false`. Writing it
+imports no FastMCP (FAC-11), so a command that never serves can write it.
 
 ## Injection and tests
 
-**CFG-16.** *(proposed)* A section is injectable by its class: `Inject[TelemetryConfig]` gets the
-loaded section. The whole config is injectable too. It replaces APP-3's `type(config)` key.
+**CFG-16.** A section is injectable by its class: `Inject[Recording]` gets the loaded section, and
+so does every class it replaced (CFG-3). The whole config is injectable as `Config`, and as the root
+section's class. None is built, entered or torn down.
 
-**CFG-17.** *(proposed)* A server can be built from a config given in code, a dict or an instance
-of its sections. It then reads no file, no env var and no argument.
+**CFG-17.** A server can be built from a config given in code, `QuickMCP(config=...)`. It's either a
+mapping keyed as the composed config, whose values may be section instances, or one or more section
+instances, each at the key its class holds, with a root instance's fields at the top level. It then
+reads no file, no env var and no argument. A class, or an object that isn't an instance of a
+registered section, is refused with a `TypeError`. Two instances for one key are a `ValueError`.

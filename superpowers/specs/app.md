@@ -25,13 +25,14 @@ belong to that server.
 
 ## The object
 
-**APP-2.** `QuickMCP(name, *, config=None, header_prefix=None, **fastmcp_options)` builds one
-FastMCP server, named `name`, with `fastmcp_options` passed through unchanged. `header_prefix` names
-the server's own headers (DLV-16). `mcp.server` is that instance, public, for what `QuickMCP` does
-not cover. `QuickMCP` wraps FastMCP and never subclasses it.
+**APP-2.** `QuickMCP(name, *, sections=(), config=None, header_prefix=None,
+**fastmcp_options)` builds one FastMCP server, named `name`, with `fastmcp_options` passed through
+unchanged. `header_prefix` names the server's own headers (DLV-16). `mcp.server` is that instance,
+public, for what `QuickMCP` does not cover. `QuickMCP` wraps FastMCP and never subclasses it.
 
-**APP-3.** `config`, when given, is the server's resolved config, and is injectable as its own
-type, `type(config)` (DI-12).
+**APP-3.** `sections` registers the server's config sections (CFG-2, CFG-3), and `config`, when
+given, is the config's values in code (CFG-17). `mcp.config` is the loaded config, read-only, from
+construction on (CFG-11).
 
 **APP-4.** `mcp.prompt`, `mcp.add_middleware`, `mcp.add_provider`, `mcp.add_extension`,
 `mcp.add_transform` and `mcp.custom_route` are FastMCP's own methods of `mcp.server`, so each takes
@@ -73,8 +74,9 @@ They are the only serving settings `QuickMCP` reads; besides them it reads only 
 model with those fields satisfies it, and so does an `argparse.Namespace` that has them, whatever else
 either holds.
 
-**APP-8.** `mcp.run(serving=None, **http_options)` reads its `Serving` from `serving`, or from the
-config when `serving` is None. With neither, it refuses with a `TypeError` before anything runs.
+**APP-8.** `mcp.run(serving=None, **http_options)` reads its `Serving` from `serving`, or from
+`mcp.config` when `serving` is None and the config has all three attributes. Otherwise it refuses
+with a `TypeError` before anything runs.
 
 **APP-9.** Before serving, `run()` removes every handler on the `fastmcp` logger and makes it
 propagate, so FastMCP's records reach whatever handlers the server configured. It sets no level.

@@ -75,8 +75,8 @@ with the singletons. Singletons are built again on first use after a restart.
 and whether or not it has one. An override is never built, entered or torn down, and the order
 rule (DI-9) does not apply to it.
 
-**DI-12.** The config given to `QuickMCP` (APP-3) resolves as `type(config)`. Like an override it
-is never built, entered or torn down.
+**DI-12.** The loaded config's sections, and the config itself, resolve as their classes
+([config](config.md), CFG-16). Like an override, none is built, entered or torn down.
 
 **DI-17.** `mcp.singleton(T, *, instance=obj)` registers `obj`, built already, as `T`'s singleton.
 `instance` is keyword-only and the alternative to a factory: passing both is refused with a

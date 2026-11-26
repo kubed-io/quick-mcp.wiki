@@ -70,11 +70,12 @@ does not apply to a given request, which has its own headers; it is for FAC-9's 
 
 ## Importing
 
-**FAC-11.** `kubed.mcp` resolves every name in its `__all__` but `Telemetry` and `TelemetrySettings`
-on first use. Importing `kubed.mcp` or `kubed.mcp.telemetry`, or `from kubed.mcp import
-TelemetrySettings`, imports no FastMCP or MCP SDK module, so a server's config layer can embed
-`TelemetrySettings` without loading FastMCP. The first FastMCP-backed name a caller uses imports it.
-`__all__` and `dir(kubed.mcp)` name every export as before, each the same object (FAC-3), and an
-unknown name raises `AttributeError` as in any module. A submodule such as `kubed.mcp.protocol` is
-reached by importing it. `kubed.mcp.telemetry` imports only pydantic and the standard library at
-module level.
+**FAC-11.** `kubed.mcp` resolves every name in its `__all__` but `Config`, `Field`, `Telemetry`,
+`TelemetrySettings`, `config` and `config_schema` on first use. Importing `kubed.mcp` or
+`kubed.mcp.telemetry`, importing any of those names, or writing `config_schema(...)`, imports no
+FastMCP or MCP SDK module, so a server's config layer can declare its sections and write their
+schema without loading FastMCP. The first FastMCP-backed name a caller uses imports it. `__all__`
+and `dir(kubed.mcp)` name every export as before, each the same object (FAC-3), and an unknown name
+raises `AttributeError` as in any module. A submodule such as `kubed.mcp.protocol` is reached by
+importing it. `kubed.mcp.telemetry` and the config module import only pydantic and the standard
+library at module level.

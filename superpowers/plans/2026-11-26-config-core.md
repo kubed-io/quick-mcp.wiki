@@ -4,7 +4,7 @@
 > #51. It builds [config](../specs/config.md) CFG-2 to CFG-6, CFG-11 and CFG-15 to CFG-17. It
 > defines CFG-7's spelling, which stays *(proposed)* until #50 makes `env` and `arg` load. It
 > rewrites APP-2, APP-3 and APP-8, replaces DI-12 and extends FAC-11. The epic's
-> [design](2026-11-25-config-design.md) is the why; this plan doesn't replace it. Not built yet.
+> [design](2026-11-25-config-design.md) is the why; this plan doesn't replace it. Built in #51.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
