@@ -237,6 +237,15 @@ labelled `mcp.resource.template`.
 - The recorded duration of a read includes the template lookup that labels it.
 - A read through the `read_resource` tool records both a `tools/call` and a `resources/read` point.
 
+**TEL-22.** A `subscriptions/listen` stream is the client's connection, not an operation.
+
+- It has no SERVER span and no `mcp.server.operation.duration` point, whether `otel` is on or the
+  tracer provider is someone else's. Trace context still propagates.
+- Anything on the stream that is an operation of its own keeps its span.
+- Every other method is traced and timed as before.
+- If FastMCP's server has changed so the stream can't be left out, one warning is logged, and the
+  server serves (TEL-6).
+
 ## Not now
 
 - **eBPF profiling.** It needs a privileged agent on every node, and Dr K ruled that out.
