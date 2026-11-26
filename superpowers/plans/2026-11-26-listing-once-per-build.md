@@ -63,6 +63,17 @@ loop", with the scope limited to `resources/list`. The contract is PLUG-55 in
    - a rename by PLUG-59.
 
    Reads still go through `_request_manifests`.
+7. **The rows come from the `Skill` objects, never from the folder.** Both paths make a row from
+   `Skill` objects that already exist, and neither reads the disk:
+   - a build makes its rows from its own catalogue's `Skill` objects (`_manifests(catalogue)`);
+   - the plain provider makes its rows from the manifests of the catalogue it serves.
+
+   So it does not matter how a `Skill` was made. #72, queued behind this PR, will make each one
+   with `Skill.from_files` from its files minus hidden paths, where `_load_skill` calls
+   `Skill.from_directory` today (`skills.py:110`). That changes how a skill is made and nothing
+   here. A `Skill` from `from_files` carries `_manifest` as one from `from_directory` does:
+   `without_reserved` and every rewritten build already serve such skills. This PR does not touch
+   `load_skill` or `_load_skill`.
 
 ## Global Constraints
 
@@ -73,6 +84,9 @@ loop", with the scope limited to `resources/list`. The contract is PLUG-55 in
 - Checks, as CI runs them: `pytest` (test.yml runs it on 3.11 and 3.14 for a pull request) and
   `ruff check .` (lint.yml).
 - A listed row is byte-for-byte what it is today: compare wire dicts, not just URIs (SKL-8).
+- Do not change how a skill is loaded: `load_skill` and `_load_skill` (`kubed/mcp/skills.py`
+  ~L94–119) stay as they are. That is #72's. Nothing added here reads a skill folder, and no
+  `Path` reaches `_entries`, `_manifests` or `_rows`.
 - The wiki (`docs/`) is its own repository. Commit there on the wiki branch `issue-69`, then
   commit the `docs` pointer here. Never push the wiki's `master`.
 - CHANGELOG: edit only `[Unreleased]`, with one short line and no version heading.
