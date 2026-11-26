@@ -102,11 +102,10 @@ one, per request, and take the first answer that is not None.
 
 **SKL-14.** `resources/directory/read` takes a required, non-empty `uri` and an optional `cursor`,
 and returns `{"resources": [...]}`, a page of at most 100 children, with `nextCursor` while more
-remain. It matches `uri` as GW-4 leaves it: less
-the request's prefix, its dot segments resolved. A `uri` that names no folder, a file's or one with a
-trailing slash included, fails with `-32602` and `Directory not found`. A `cursor` is the decimal
-offset of a child, from 1 to one less than the number of children; any other fails with `-32602`
-and `Invalid directory cursor`.
+remain. It matches `uri` as GW-4 leaves it: less the request's prefix, its dot segments resolved. A
+`uri` that names no folder, a file's or one with a trailing slash included, fails with `-32602` and
+`Directory not found`. A `cursor` is the decimal offset of a child, from 1 to one less than the
+number of children; any other fails with `-32602` and `Invalid directory cursor`.
 
 **SKL-15.** Beside each folder are two files, read with plain `resources/read`, so they pass a
 proxy that refuses methods it does not know:

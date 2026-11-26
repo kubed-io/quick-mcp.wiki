@@ -225,7 +225,7 @@ async def test_a_dotted_folder_pages_as_the_plain_one():  # Review Focus 4
   - `_plain`'s step 2 becomes `uri = unprefixed(uri, prefix)`, then
     `if not uri.startswith(scheme): return uri`. A foreign or doubled prefix goes on as sent.
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_gateway_addresses.py`, importing
+- [x] **Step 1: Write the failing tests** in `tests/test_gateway_addresses.py`, importing
   `prefixed` and `unprefixed` from `kubed.mcp.gateway`.
 
 ```python
@@ -266,19 +266,19 @@ def test_unprefixed_inverts_prefixed(address, prefix):
 ("kb+kb+skill://lib/guide/SKILL.md", "kb+", "kb+kb+skill://lib/guide/SKILL.md"),
 ```
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
   Run: `pytest tests/test_gateway_addresses.py -v`
   Expected: FAIL at collection with `ImportError: cannot import name 'unprefixed'`.
 
-- [ ] **Step 3: Implement** the Interfaces above. `unprefixed`'s docstring follows `prefixed`'s:
+- [x] **Step 3: Implement** the Interfaces above. `unprefixed`'s docstring follows `prefixed`'s:
   what it returns, that None returns `uri` itself, that it is one address and not text, and that
   it resolves no dot segment.
 
-- [ ] **Step 4: Run** `pytest` and `ruff check .`. Expected: all pass, with
+- [x] **Step 4: Run** `pytest` and `ruff check .`. Expected: all pass, with
   `test_the_plain_address` and the `MISSES` rows unchanged from Task 1.
 
-- [ ] **Step 5: Spec and changelog**
+- [x] **Step 5: Spec and changelog**
   - GW-11 gains, after its `prefixed` sentence: "`kubed.mcp.gateway.unprefixed(uri, prefix=None)`
     is its inverse for one address: `uri` less `prefix` when it starts with `prefix` and a scheme
     the plugins serve, and `uri` unchanged otherwise or when `prefix` is None. It resolves no dot
@@ -288,7 +288,7 @@ def test_unprefixed_inverts_prefixed(address, prefix):
   - `CHANGELOG.md` `[Unreleased]`, `### Added`: "`kubed.mcp.gateway.unprefixed(uri, prefix)`
     takes a gateway prefix off an address."
 
-- [ ] **Step 6: Commit** (wiki first, then here):
+- [x] **Step 6: Commit** (wiki first, then here):
   `feat(gateway): add unprefixed, the inverse of prefixed`
 
 ---

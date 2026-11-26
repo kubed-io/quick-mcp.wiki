@@ -105,4 +105,8 @@ not rewritten. A server whose own text names its own addresses behind a gateway 
 **GW-11.** `kubed.mcp.gateway.prefix()` returns the current request's prefix, resolved
 as GW-2 and GW-3 say, or None, and None outside a request. `kubed.mcp.gateway.prefixed(text,
 prefix)` returns `text` written by GW-5's rule under `prefix`, and `text` unchanged when `prefix` is
-None. A `prefix` GW-3 refuses raises `ValueError`.
+None. `kubed.mcp.gateway.unprefixed(uri, prefix=None)` is its inverse for one address: `uri` less
+`prefix` when it starts with `prefix` and a scheme the plugins serve, and `uri` unchanged otherwise
+or when `prefix` is None. It resolves no dot segment and refuses no `%2F`, which are GW-4's other
+steps, and GW-4 takes the request's prefix off with it. A `prefix` GW-3 refuses raises `ValueError`
+in either.
