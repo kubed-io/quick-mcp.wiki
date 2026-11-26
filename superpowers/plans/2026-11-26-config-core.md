@@ -650,6 +650,9 @@ git commit -m "feat(config): one JSON Schema for the composed config, written wi
   `transport: str = "http"`, `host: str = "0.0.0.0"`, `port: int = 8000`, `telemetry: Any = None`
   and `delivery: Any = None`. Its docstring says it holds whatever a test gives `telemetry` and
   `delivery`, which `QuickMCP` reads by attribute until the built-ins are components.
+  - `Duck` is a stand-in, and #49 deletes it. When the built-ins become components, the telemetry
+    and delivery tests move onto the real sections, and no test-only root that accepts anything
+    stays behind. The pull request's body says so.
 - Test: `tests/test_config.py`, section `# -- a server's config`.
 - Rewrite every test that passes `config=`:
   - `tests/test_app.py:493-502` and `:606-609`;
