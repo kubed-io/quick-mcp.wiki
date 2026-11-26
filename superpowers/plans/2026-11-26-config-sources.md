@@ -106,14 +106,16 @@ Where the spec left a detail open, the choice made here is marked **(settled her
      `schema["cls"]`, keyed by its alias. `_scrub` then drops those properties' defaults and examples
      as it does today. pydantic marks only `SecretStr` and `SecretBytes` (`writeOnly`), and not
      `Secret[T]`, so the mark can't come from pydantic's own output.
-   - **Error paths:** `_path(loc, model)` walks `loc` with a current class, which starts as the
+   - **Error paths:** `_path(loc, model)` walks `loc` with a set of classes, which starts as the
      composed model.
-     - A `str` part that is a key of a field of the current class is written. If that field is
+     - A `str` part that is a key of a field of any class in the set is written. If that field is
        sensitive, the walk stops after it.
-     - Otherwise the current class becomes the one model class the field's annotation reaches
-       (through `Optional`, `Annotated`, lists, tuples, sets and dict values), or none.
+     - Otherwise the model classes the field's annotation reaches (through `Optional`,
+       `Annotated`, unions, lists, tuples, sets and dict values) join the set. The set only
+       grows, so a dict key that happens to name a field can't hide a later secret field
+       **(settled in the build)**. A path may then stop early, never late.
      - Any other part (an index, a dict key, a union tag) is written as today and leaves the
-       current class as it is.
+       set as it is.
      - So no dict key or index below a sensitive field prints, at any depth. This fixes #48's
        Medium finding.
    - **Provenance** holds sources only.
