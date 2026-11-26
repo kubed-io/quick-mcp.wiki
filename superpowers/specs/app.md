@@ -36,8 +36,10 @@ wraps FastMCP and never subclasses it.
 
 `mcp.auth` is the server's auth provider, `mcp.server.auth`, and None serves without auth. It may be
 set after construction, by the server or a component's `register`, until serving starts. Serving
-starts when `run()` is called or the lifespan is entered, and stays started. Setting it after that
-is a `RuntimeError`. An `auth` option still sets it at construction.
+starts when `run()` is called, the HTTP app is built (`mcp.server.http_app()`, which FastMCP's own
+HTTP run calls too) or the lifespan is entered, and stays started: FastMCP reads `auth` only when
+it builds the HTTP app. Setting it after that is a `RuntimeError`, `auth is fixed once serving
+starts: set mcp.auth before run() or http_app()`. An `auth` option still sets it at construction.
 
 **APP-3.** `sections` registers the server's config sections (CFG-2, CFG-3), and `config`, when
 given, is the config's values in code (CFG-17). `components` are the server's components (CMP-2),
