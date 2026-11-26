@@ -132,12 +132,12 @@ values.
 var, a flag, or a file entry at any depth of mappings. An item of a list is left to the validators.
 A blank value never overrides a lower source, and is never decoded.
 
-**CFG-11.** The config loads once, in `QuickMCP(...)`, before any component registers (CMP-3) and
-before the server's own build code reads it: `mcp.config` holds it from construction on, and no
-section registers after construction. A loaded config doesn't change while the server runs: its
-top level is frozen and there's no reload. A section is frozen only if its class says so. The boot
-line (CFG-12) is built at load and logged once each time the server starts, before any component
-starts. The load itself logs nothing.
+**CFG-11.** The config loads once: in `QuickMCP(...)`, or before it in `load_config(...)` (CFG-18),
+and either way before any component registers (CMP-3) and before the server's own build code reads
+it: `mcp.config` holds it from construction on, and no section registers after construction. A
+loaded config doesn't change while the server runs: its top level is frozen and there's no reload. A
+section is frozen only if its class says so. The boot line (CFG-12) is built at load and logged once
+each time the server starts, before any component starts. The load itself logs nothing.
 
 ## Provenance and errors
 
@@ -217,6 +217,23 @@ mapping keyed as the composed config, whose values may be section instances, or 
 instances, each at the key its class holds, with a root instance's fields at the top level. It then
 reads no file, no env var and no argument. A class, or an object that isn't an instance of a
 registered section, is refused with a `TypeError`. Two instances for one key are a `ValueError`.
+
+**CFG-18.** `load_config(*, sections=(), components=(), argv=None, environ=None, config=None,
+hooks=None)` loads a config with no `QuickMCP`. It composes and reads it exactly as `QuickMCP(...)`
+does given the same arguments (CFG-8, CFG-17, CMP-2, CMP-6), where `QuickMCP`'s `None` for
+`sections` or `components` is `load_config`'s `()` and `load_config` refuses `None`, and
+refuses what that refuses, with the same error. It returns a `LoadedConfig`: `.config` is the loaded
+config and `.sources` its record (CFG-12), both read-only, and it carries the components it was
+given. It logs nothing, and calling it imports no FastMCP (FAC-11).
+
+`QuickMCP(name, loaded=...)` is built from it as it is: nothing is composed again and no file, env
+var or flag is read again. `mcp.config` is `.config`, `mcp.config_sources` is `.sources`, the
+components it carries register and start as `components=` do (CMP-3), and the boot line is logged as
+CFG-11 says. Passing `sections`, `components`, `hooks`, `config`, `argv` or `environ` with `loaded`
+is a `TypeError` naming each one given, an empty one included: `loaded= is already loaded: pass
+sections= to load_config(), not with loaded=`. A `loaded` that isn't a `LoadedConfig` is a
+`TypeError`. A `LoadedConfig` builds one server: a second `QuickMCP(loaded=...)` with it is a
+`TypeError`, and a call refused for its arguments doesn't count.
 
 ## Setting the config
 
@@ -324,6 +341,24 @@ root logger unless `serving.log_level` says otherwise (APP-9).
 A server with a parser of its own passes what that parser leaves, such as the rest from
 `parse_known_args()`. `--help`, subcommands, and exiting on a config error are the server's:
 quick-mcp has no `--help`, and raises `ValueError` where argparse would exit.
+
+**Reading the config before the server.** A server whose FastMCP options come from its config, such
+as its `lifespan` or a cache's lifetime, loads the config first with `load_config()`, which takes
+the config arguments `QuickMCP` takes, and builds the server from that load, so it loads once:
+
+```python
+import sys
+
+from kubed.mcp import QuickMCP, load_config
+
+# Settings and Recording are the sections declared above.
+loaded = load_config(sections=[Settings, Recording], argv=sys.argv[1:])
+mcp = QuickMCP(
+    "grid", loaded=loaded, instructions=f"Drives the grid at {loaded.config.grid_url}."
+)
+```
+
+The config arguments then go to `load_config()` alone.
 
 **Tests** pass `environ=`, a mapping that stands in for `os.environ`, or `config=`, which reads
 nothing. Every test that loads a config passes one of them, so a `PORT` set on a CI runner never
