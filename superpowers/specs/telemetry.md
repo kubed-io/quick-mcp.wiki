@@ -14,7 +14,8 @@ never asks for it carries nothing.
   slow call from its span.
 - An operator charts calls, durations and failures per tool in any metrics backend, pushed over
   OTLP, and the server adds counters of its own beside them.
-- A log line written during a traced call carries that call's trace id, so the backend joins the two.
+- A log line written during a traced call carries that call's trace id in its text, so the backend
+  joins the two.
 - Someone installs a server from PyPI without the extra: no telemetry package is installed or imported,
   and the server runs as before. Their image builds can opt in with `kubed-mcp[telemetry]`.
 
@@ -135,28 +136,55 @@ only gain the correlation fields. The one exception is an `OTEL_LOGS_EXPORTER` t
 OpenTelemetry's handler then stays on root. On a root the server left bare it is the only handler,
 so warnings reach only the collector, and Python's `lastResort` no longer prints them.
 
-**TEL-16.** With `otel` on, `QuickMCP` adds FastMCP's `UsageMiddleware` first in the
-server's middleware, ahead of everything that can answer a request, with `user_id="omit"`. Every tool
-call and prompt render is then recorded on `mcp.server.operation.duration`, named and labelled by the
-OpenTelemetry MCP conventions. Unknown component names are left off, so the series stay bounded.
-Because it runs first, it records each request as the client sent it. That includes requests a
-server's own middleware rewrites further in, such as an address it strips a prefix from, and requests
-that middleware refuses.
+**TEL-16.** With `otel` on, `QuickMCP` adds FastMCP's `UsageMiddleware`, extended for resource reads
+(TEL-21), first in the server's middleware, ahead of everything that can answer a request, with
+`user_id="omit"`. Every tool call, prompt render and resource read is then recorded on
+`mcp.server.operation.duration`, named and labelled by the OpenTelemetry MCP conventions. Unknown
+component names are left off, so the series stay bounded. Because it runs first, it records each
+request as the client sent it. That includes requests a server's own middleware rewrites further in,
+such as an address it strips a prefix from, and requests that middleware refuses. A resource read's
+label is the exception: TEL-21 takes it from the URI the providers saw.
 
 **TEL-17.** Metrics leave the server as `OTEL_METRICS_EXPORTER` says when `QuickMCP` configures the
 meter provider (TEL-13): pushed over OTLP by default, or served for scraping on a port of their own
 with `prometheus`. `QuickMCP` adds no route to the server. A server's own instruments, from
 OpenTelemetry's global meter provider, leave the same way.
 
-**TEL-18.** *(proposed)* A log line the server writes inside a span shows the trace id and span id in
-its own text, whatever format the server's handlers use, so a backend that reads only the line (Loki
-from stdout) joins it to its trace. Outside a span, a line is unchanged. It builds on TEL-15's record
-fields, which stay.
+**TEL-18.** With `otel` on, a log line the server writes inside a span ends with ` trace_id=<32 hex>
+span_id=<16 hex>`, OpenTelemetry's own names, whatever format the server's handlers use. So a
+backend that reads only the line, such as Loki reading stdout, joins it to its trace. The ids are
+added to what the record's `getMessage()` returns, unless that message already holds them. Its `msg`
+and `args`, and every handler and formatter, are left as they are, so a formatter that prints
+`record.msg` raw doesn't show them. A line formatted later, on another thread, shows the span it was
+written in, and shows the ids once, even when a traceback follows them. Outside a span, a line is
+unchanged. TEL-15's record fields stay. When `OTEL_LOGS_EXPORTER` exports, the record's body carries
+the ids too. The stop puts back the record factory it found, unless something replaced it since,
+which then stays.
 
-**TEL-19.** *(proposed)* A failed push to Pyroscope is logged once, as a warning naming the kind of
-error, until a push succeeds again. The recovery is logged once at info. Neither line shows the
-address's credentials. A server whose Pyroscope is down at boot says so within the first push, not
-only at exit.
+An operator who reads these lines in Loki adds a derived field with the matcher `trace_id=(\w+)`,
+pointing at the trace backend, and the line links to its trace. A format that prints `record.msg`
+rather than the formatted message shows no ids.
+
+**TEL-19.** Pyroscope unreachable, checked on the push interval: with profiles on, the server checks
+the `profiles` address every 10 seconds, the interval it pushes on. It sends
+`GET <address>/ready` with the address's basic auth, follows no redirect, and goes through the
+environment's proxies. The check is reachability, not the push itself: pyroscope-io gives Python no
+status for a push.
+
+- A connection refused, a DNS, TLS or timeout failure, any other connection failure, a 401 or 403,
+  or a 5xx makes the address unreachable. Any other answer, a 404 included, is reachable, since some
+  hosted endpoints serve no `/ready`.
+- An address that isn't a URL, a non-numeric port included, is unreachable as `invalid address`. So
+  is one whose userinfo can't be split without guessing: an `@` after a `?` or `#`, or a userinfo
+  holding a `/` or `\`. Neither is ever probed.
+- The first failure logs one warning on `kubed.mcp.telemetry`,
+  `profiles: pyroscope at <host> unreachable: <kind>`, and nothing more until the address is
+  reachable again. Then it logs one info line, `profiles: pyroscope at <host> reachable again`.
+- `<host>` is shown as TEL-20 shows it, so an address with no host shows
+  `an address with no host`. No line shows a credential, the path, the query or an error's text.
+- The first check runs at start, so a server whose Pyroscope is down at boot says so within the
+  first interval, not only at exit. The check runs on a thread of its own, and starts and stops
+  with profiles.
 
 **TEL-20.** At start, the telemetry component logs one info line on `kubed.mcp.telemetry` naming
 the signals this start began and where each one goes, after the config's boot line and before the
@@ -187,9 +215,20 @@ If this start began none, because none is on, none could start or another start 
 process's signals (TEL-5), it logs `telemetry: off`. The line never shows a credential. Every server
 built on `QuickMCP` gets it, with no line of its own.
 
-**TEL-21.** *(proposed)* Call metrics (TEL-16) also record `resources/read`, labelled by the resource
-template the read matched, or by the static resource's URI, never by a templated URI's values, so the
-series stay bounded.
+**TEL-21.** Call metrics (TEL-16) also record `resources/read` on `mcp.server.operation.duration`,
+labelled `mcp.resource.template`.
+
+- The label comes from the template lookup alone. A read whose URI matches a template is labelled
+  by that template's `uri_template`, a static resource included when its URI also matches a
+  template. A successful read that matches no template is labelled by its static URI.
+- The URI is the one the server's providers saw: never with a gateway prefix (GW-4), and never a
+  templated URI's values, so the series stay bounded. The plugin layer's `skill://`, `prompts://`
+  and `agents://` reads are labelled too.
+- A failed read whose URI matches a template keeps that template's label. A failed read that
+  matches no template, a static resource's included, carries no label, only the error attributes
+  the other methods get.
+- The recorded duration of a read includes the template lookup that labels it.
+- A read through the `read_resource` tool records both a `tools/call` and a `resources/read` point.
 
 ## Not now
 
