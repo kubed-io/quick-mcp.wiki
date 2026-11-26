@@ -6,7 +6,7 @@
 > [the config core plan](2026-11-26-config-core.md) left. It closes that plan's three CFG-13
 > carry-overs. It also edits CFG-12 (adding `code`, with the kinds an open set), APP-2, APP-3 and
 > FAC-11. The epic's [design](2026-11-25-config-design.md) is the why, and this plan doesn't replace
-> it. Not built yet.
+> it. Built in #52.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -156,6 +156,9 @@ Where the spec left a detail open, the choice made here is marked **(settled her
        **(settled in the build: a value may start with `-`)**;
      - any other leftover, a short or malformed flag included, is a positional, counted and never
        quoted;
+     - every token after a bare `--` is a positional, counted and never quoted. argv is cut at the
+       first `--` before argparse sees it, so what an argparse version does with `--` doesn't
+       matter **(settled in the build)**;
      - an argparse error (a flag without its value) leaves the arg layer empty and reads no file.
        The load still validates env and the defaults and reports their errors with it.
    - **Blank first:** a value that is blank (item 6) is dropped before any decoding, and records
@@ -200,7 +203,11 @@ Where the spec left a detail open, the choice made here is marked **(settled her
      - For each model-typed field present in the merged data as a mapping, when the field's
        `info.default` is a `BaseModel` instance, the data is merged over that instance, at every
        depth.
-     - A `default_factory` is never called.
+     - When the field has a `default_factory` that takes no argument instead, it is called once,
+       and when its result is a `BaseModel` instance the data is merged over it exactly as over
+       `info.default`. A factory that takes the validated data is never called. pydantic calls
+       the factory itself when the field is absent, so it runs once per load either way
+       **(settled in the build)**.
      - So a section's customised default instance keeps the values a layer doesn't set.
      - Values given in code go over the defaults the same way. Instances given in code are kept as
        given.
@@ -264,8 +271,9 @@ Where the spec left a detail open, the choice made here is marked **(settled her
 - New public names: `Source` and `NoDecode` in `kubed.mcp` (eager, beside `Config`), `QuickMCP`'s
   `argv=` and `environ=`, and `mcp.config_sources`. The sensitive item becoming a secret type is
   the **BREAKING:** line. No other public name changes.
-- No error, log line, provenance record or dump holds a config value, a flag's value or a
-  positional's text. Every message names the path and the source in quick-mcp's words.
+- No error, provenance record or dump holds a config value, a flag's value or a positional's text,
+  and no log line holds a sensitive item's value. Every message names the path and the source in
+  quick-mcp's words.
 - **Tests:** no network, `tmp_path` for files, and test section classes at module level.
   - **Every test that loads a config passes `environ=` or `config=`, and never reads the
     process's env.** #49 inherits this rule, because its serving names `HOST`, `PORT` and

@@ -8,10 +8,12 @@
 > that research round 2 set for a shared resolver: "kb wanting env or flags for something in its file,
 > or a third server". The cause was 0.3.0's telemetry, which mcp-kb wired from its file only and
 > selenium-flow wired from its file, env vars and flags. CFG-2 to CFG-6, CFG-11 and CFG-15 to
-> CFG-17 are built, in [the config core plan](2026-11-26-config-core.md). **Overtaken:** the sketch's
-> `QuickMCP(..., config=[SeleniumFlow, Recording])` is `sections=[...]`, and `config=` carries values
-> in code (CFG-17). quick-mcp's `Field` takes `doc`, `env`, `arg` and `sensitive`, and a flag is never
-> derived.
+> CFG-17 are built, in [the config core plan](2026-11-26-config-core.md). CFG-7 to CFG-10 and CFG-12
+> to CFG-14 are built, in [the config sources plan](2026-11-26-config-sources.md). A sensitive item
+> is a pydantic secret type, and provenance adds `code`. **Overtaken:** the sketch's
+> `QuickMCP(..., config=[SeleniumFlow, Recording])` is `sections=[...]`, and `config=` carries
+> values in code (CFG-17). quick-mcp's `Field` takes `doc`, `env`, `arg` and `sensitive`, and a
+> flag is never derived.
 
 ## Intent
 

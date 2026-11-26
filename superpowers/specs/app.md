@@ -25,14 +25,18 @@ belong to that server.
 
 ## The object
 
-**APP-2.** `QuickMCP(name, *, sections=(), config=None, header_prefix=None,
-**fastmcp_options)` builds one FastMCP server, named `name`, with `fastmcp_options` passed through
-unchanged. `header_prefix` names the server's own headers (DLV-16). `mcp.server` is that instance,
-public, for what `QuickMCP` does not cover. `QuickMCP` wraps FastMCP and never subclasses it.
+**APP-2.** `QuickMCP(name, *, sections=(), config=None, argv=None, environ=None,
+header_prefix=None, **fastmcp_options)` builds one FastMCP server, named `name`, with
+`fastmcp_options` passed through unchanged. `header_prefix` names the server's own headers
+(DLV-16). `mcp.server` is that instance, public, for what `QuickMCP` does not cover. `QuickMCP`
+wraps FastMCP and never subclasses it.
 
 **APP-3.** `sections` registers the server's config sections (CFG-2, CFG-3), and `config`, when
 given, is the config's values in code (CFG-17). `mcp.config` is the loaded config, read-only, from
-construction on (CFG-11).
+construction on (CFG-11). `argv` is the server's flags and `environ` its env vars (CFG-8): with
+`argv=None` no flag is read, and with `environ=None` env vars come from `os.environ`. Passing
+either with `config` is a `TypeError`. `mcp.config_sources` is the record of where each item came
+from (CFG-12).
 
 **APP-4.** `mcp.prompt`, `mcp.add_middleware`, `mcp.add_provider`, `mcp.add_extension`,
 `mcp.add_transform` and `mcp.custom_route` are FastMCP's own methods of `mcp.server`, so each takes

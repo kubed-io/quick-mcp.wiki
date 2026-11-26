@@ -19,9 +19,9 @@ another class, and the class may carry computed properties and methods of its ow
 ## Neighbours
 
 **CFG-1.** The components that register sections and receive them at start are
-[components](components.md)' (CMP). Injection and lifetimes are the [container](container.md)'s (DI).
-Serving the server is the [app](app.md)'s (APP). Telemetry's own keys are [telemetry](telemetry.md)'s
-(TEL). Delivery's are [delivery](delivery.md)'s (DLV).
+[components](components.md)' (CMP). Injection and lifetimes are the [container](container.md)'s
+(DI). Serving the server is the [app](app.md)'s (APP). Telemetry's own keys are
+[telemetry](telemetry.md)'s (TEL). Delivery's are [delivery](delivery.md)'s (DLV).
 
 ## Sections
 
@@ -54,32 +54,75 @@ field's path.
 
 ## Items and sources
 
-**CFG-7.** *(proposed)* Each field may declare, beside its type and default:
+**CFG-7.** Each field may declare, beside its type and default:
 - `doc`;
 - `env`, the env var's full name, prefix included;
-- `arg`, the flag's full name;
+- `arg`, the flag's full name, `--` included;
 - `sensitive`.
 
 The spelling is `Field(default, *, doc=None, env=None, arg=None, sensitive=False, ...)`, pydantic's
 `Field` with these four.
 
-quick-mcp never derives an env name or a flag and never adds a prefix. A field with no `env` has no
-env var, and one with no `arg` has no flag.
+quick-mcp never derives an env name or a flag and never adds a prefix: a name is used exactly as
+written, case included. A field with no `env` has no env var, and one with no `arg` has no flag.
+`env` and `arg` may sit on any field reached through model fields, a model-typed one included.
 
-**CFG-8.** *(proposed)* The sources, lowest priority to highest, are:
+A sensitive item is one whose type holds a pydantic secret type (`SecretStr`, `SecretBytes`,
+`Secret[T]` or a subclass) anywhere in its annotation, as `SecretStr | None` and `list[SecretStr]`
+do, but not inside another model's fields. It is sensitive marked or not, and it is read with
+`get_secret_value()`. `sensitive=True` on any other type is a `TypeError`.
+
+Registration refuses, naming the field's path:
+- with a `TypeError`:
+  - a flag that doesn't have the form `--name`: `--`, then a character other than `-`, with no `=`
+    and no whitespace anywhere;
+  - an env name holding `=` or a NUL character;
+  - a name on a field of a model reached only through an annotation that holds the model other
+    than alone or with `None`: a list, a dict, a tuple, a set, a union with other types or a
+    `Secret[...]`. Such a field has no one path to set it at. A model that is also a model-typed
+    field's type keeps its names;
+  - `env` or `arg` on a field whose `validation_alias` isn't a `str`, such as an `AliasChoices` or
+    an `AliasPath`: a named item takes a plain string alias or none;
+  - `env`, `arg` or `sensitive` given by a `Field` inside the field's annotation rather than on the
+    field;
+- with a `ValueError`:
+  - one env name or flag declared by two fields, naming both, one model class at two paths
+    included;
+  - `CONFIG_FILE` or `--config-file`, which quick-mcp reads for the config file.
+
+**CFG-8.** The sources, lowest priority to highest, are:
 1. the field's default;
 2. the config file;
 3. env vars;
 4. arguments.
 
-Higher sources override lower ones with a deep merge.
+Mappings merge at every depth, over the defaults, a model instance given as a default included,
+and so is one made by a `default_factory` that takes no argument, called once when a source sets
+part of its field. A factory that takes the validated data is never called for the merge. A list, a
+scalar or a secret replaces the lower value whole. Among env vars, or among arguments, a
+name on a nested field beats one on the model field that holds it. An env var or a flag is read
+only when a field declares it.
 
-**CFG-9.** *(proposed)* The config file is one YAML file for the whole config, keyed as the
-composed config is. It's named by `CONFIG_FILE` or `--config-file`. A server with no file loads
-from the other sources alone. A file that's named but missing or unreadable is an error.
+The arguments are the ones the server passes, `QuickMCP(argv=sys.argv[1:])`, and with none passed
+none are read. Env vars come from `os.environ`, or from the mapping passed as `environ=`.
 
-**CFG-10.** *(proposed)* A blank value counts as unset in every source: an empty env var, an empty
-flag, or an empty or null file entry. It never overrides a lower source.
+A value from an env var or a flag is a string, validated as pydantic's lax mode does. A list, set,
+tuple, dict or model field takes JSON, an array or an object, and so does a union whose members
+all take the same. A field annotated with `NoDecode`, or typed `Json[T]`, gets the raw string for
+its own validators.
+
+**CFG-9.** The config file is one YAML file for the whole config, keyed as the composed config is.
+It's named by `--config-file`, or else by `CONFIG_FILE`, and a blank name names none. Its path is
+used as given, relative to the working directory. A server with no file named loads from the other
+sources alone. A named file that's missing, isn't a file, can't be read as UTF-8, isn't valid YAML
+or doesn't hold a mapping stops the load with an error naming the file. A file isn't valid YAML
+when the loader refuses it for any reason, a value its tag can't build included, or when a mapping
+in it holds itself through an anchor. The error never quotes the file. An empty file holds no
+values.
+
+**CFG-10.** A blank value, `null` or a string that's empty once trimmed, counts as unset in an env
+var, a flag, or a file entry at any depth of mappings. An item of a list is left to the validators.
+A blank value never overrides a lower source, and is never decoded.
 
 **CFG-11.** The config loads once, in `QuickMCP(...)`, before any component starts (CMP-3) and
 before the server's own build code reads it: `mcp.config` holds it from construction on, and
@@ -88,16 +131,44 @@ top level is frozen and there's no reload. A section is frozen only if its class
 
 ## Provenance and errors
 
-**CFG-12.** *(proposed)* Each item of the loaded config records the source that set it: `default`,
-`file`, `env` with the variable's name, `arg` with the flag, or `hook` (CMP-6). A server reads the
-record through a public call.
+**CFG-12.** Each leaf item of the loaded config records the source that set it, as
+`Source(kind, name)`. A leaf item is a field that doesn't hold one model, alone or with `None`, or
+that holds a model it already sits inside. The kinds are an open set:
+- `default`;
+- `file`, with its path;
+- `env`, with the variable's name;
+- `arg`, with the flag;
+- `code`, for values given in `config=`.
 
-**CFG-13.** *(proposed)* A sensitive item's value never appears in a log line, an error, the
-provenance record or a dump of the config. A validation error on a sensitive item names the item
-and its source, never the value.
+CMP-6 adds `hook`. As a string, a source is its kind, then its name when it has one: `default`,
+`env PORT`.
 
-**CFG-14.** *(proposed)* A validation error names the item's path, its source and what was
-expected. One load reports every error it finds, not just the first.
+A server reads the record as `mcp.config_sources`, a read-only mapping from each leaf item's dotted
+path to its `Source`, in item order. A load that succeeds logs one info line on the
+`kubed.mcp.config` logger, listing each leaf item set by a source other than its default with its
+value as JSON and its source, or saying `config: all defaults`. A value with no JSON form shows as
+its type's name, `"<SimpleNamespace>"`.
+
+**CFG-13.** A sensitive item's value never appears in a log line, the provenance record or a dump
+of the config or of any section. The boot line shows it as `***`. No error text of quick-mcp's or
+pydantic's carries it, and an error on a sensitive item names the item and its source, and nothing
+below the item: no value, key or index. A server's own validator's message is kept as written
+(CFG-14), so a validator must not put the value in it.
+
+**CFG-14.** A load error names the item's path, its source and what was expected:
+`  recording.hosts (env RECORDING_HOSTS): must be a JSON array`.
+- The source is the highest one holding the path. An unknown key is attributed to the source that
+  holds it.
+- One load reports every error it finds, those from arguments and env vars included, in one
+  `ValueError`.
+- An unknown or abbreviated flag, a flag without its value, or a positional argument is one of
+  those errors, and never ends the process. An unknown flag is named, and the value after it is
+  never shown. A positional is counted, never quoted. A short or malformed flag is a positional, so
+  `-p 9000` counts as two, and so is every argument after a bare `--`. After a flag without its
+  value, no argument and no file is read.
+- An error with the config file is reported alone.
+- No text of quick-mcp's or pydantic's quotes a value. A server's own validator's message is kept
+  as written, so it quotes none only if the validator doesn't.
 
 ## Schema
 
@@ -120,3 +191,119 @@ mapping keyed as the composed config, whose values may be section instances, or 
 instances, each at the key its class holds, with a root instance's fields at the top level. It then
 reads no file, no env var and no argument. A class, or an object that isn't an instance of a
 registered section, is refused with a `TypeError`. Two instances for one key are a `ValueError`.
+
+## Setting the config
+
+For an operator. This states no rule the rows above don't.
+
+**The file.** One YAML file holds the whole config, keyed as the config is: the root section's
+items at the top, and each section's under its key.
+
+```yaml
+port: 8080
+recording:
+  tags: [qa, nightly]
+```
+
+Name it with `--config-file kb.yaml` or `CONFIG_FILE=kb.yaml`. The flag wins, and a blank flag
+leaves `CONFIG_FILE` to name it. The path is used as given, relative to the working directory, and
+a file that is named but can't be used fails the load.
+
+**Env vars and flags.** An item has an env var or a flag only when the server declares one, and the
+name is used exactly as declared. The server's config schema, `config_schema()`, lists them as each
+property's `env` and `arg`. A flag's value follows it, `--port 9000`, or follows `=`,
+`--port=9000`. A value that starts with `-` is written with `=`, `--port=-1` or
+`--token=-s3cret`: written apart, `--token -s3cret` reads as two flags, and the first has no value.
+A short or malformed flag is counted as a positional argument and never quoted, so `-p 9000` is
+two, and so is every argument after a bare `--`. No item takes a positional.
+
+**Lists, dicts and models** set from an env var or a flag are JSON: `recording.hosts` is set by
+`--recording-hosts '["a", "b"]'` or `RECORDING_HOSTS='["a", "b"]'`, and a model field by an object,
+such as `'{"dir": "/data", "keep": 3}'`. A field the server marks to read its own text takes the
+format the server documents instead.
+
+**Blank means unset.** An env var or a flag that's empty or only spaces, and a file entry that's
+empty or `null`, sets nothing: the value below it stays. `PORT=` doesn't clear a port.
+
+**Precedence**, lowest to highest: the defaults, the file, env vars, flags. Mappings merge key by
+key at every depth, so the file can set one key of a section and an env var another. Anything else,
+a list included, replaces what's below it whole. When one env var sets a whole model field and
+another one of its fields, the field's wins, and the same goes for flags.
+
+**The boot line.** When the config loads, the server logs one `INFO` line on the
+`kubed.mcp.config` logger, naming each item set by a source other than its default, its value as
+JSON and where it came from. A secret shows as `***`:
+
+```
+config: port=9000 (arg --port), token=*** (env GRID_TOKEN)
+```
+
+With nothing set, it reads `config: all defaults`. A config that doesn't load raises one
+`ValueError` holding every error the load found, each naming the item's path and its source, or
+the config file's error alone. The server decides whether that stops it. quick-mcp's own texts never
+show a value.
+
+## Writing a server's config
+
+For a server author. This states no rule the rows above don't.
+
+**The entry point** passes the server's arguments. quick-mcp never reads `sys.argv`, so a server
+that passes none reads no flags.
+
+```python
+import sys
+from typing import Annotated
+
+from pydantic import Secret, SecretStr, field_validator
+
+from kubed.mcp import Config, Field, NoDecode, QuickMCP, config
+
+
+@config()
+class Settings(Config):
+    port: int = Field(8000, doc="The port to serve on.", env="PORT", arg="--port")
+    token: SecretStr | None = Field(
+        None, doc="The grid's token.", env="GRID_TOKEN", arg="--token"
+    )
+    pin: Secret[int] | None = Field(None, env="GRID_PIN")
+
+
+@config("recording")
+class Recording(Config):
+    tags: Annotated[list[str], NoDecode] = Field([], env="RECORDING_TAGS")
+    hosts: list[str] = Field([], env="RECORDING_HOSTS", arg="--recording-hosts")
+
+    @field_validator("tags", mode="before")
+    @classmethod
+    def split(cls, value: object) -> object:
+        return value.split(",") if isinstance(value, str) else value
+
+
+mcp = QuickMCP("grid", sections=[Settings, Recording], argv=sys.argv[1:])
+```
+
+This module is a script, so its arguments are the server's. A module another program imports, such
+as pytest, `fastmcp run` or `fastmcp inspect`, builds its server without `argv=`, or builds it in
+its `main()` or under `if __name__ == "__main__":`, because that program's arguments aren't the
+server's. The boot line shows once the server's logging is configured at `INFO`.
+
+A server with a parser of its own passes what that parser leaves, such as the rest from
+`parse_known_args()`. `--help`, subcommands, and exiting on a config error are the server's:
+quick-mcp has no `--help`, and raises `ValueError` where argparse would exit.
+
+**Tests** pass `environ=`, a mapping that stands in for `os.environ`, or `config=`, which reads
+nothing. Every test that loads a config passes one of them, so a `PORT` set on a CI runner never
+reaches it: `QuickMCP("grid", sections=[Settings], environ={"PORT": "9000"})`. Passing `argv=` or
+`environ=` with `config=` is a `TypeError`.
+
+**`NoDecode`.** Without it, `RECORDING_TAGS` would have to be a JSON array. With it, the field's
+`mode="before"` validator gets the raw text, `qa,smoke`, and splits it. The file's YAML list still
+reaches the same validator as a list, so it handles both.
+
+**Secrets.** A field typed `SecretStr`, `SecretBytes` or `Secret[T]` is sensitive, with or without
+`sensitive=True`. pydantic masks it in `repr`, `str` and every dump, the boot line shows it as
+`***`, and the server reads it with `mcp.config.token.get_secret_value()`.
+
+**Where a value came from.** `mcp.config_sources` maps each item's dotted path to its `Source`:
+`mcp.config_sources["recording.tags"]` is `Source(kind="env", name="RECORDING_TAGS")`, and its
+string is `env RECORDING_TAGS`.
