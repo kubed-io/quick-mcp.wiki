@@ -5,7 +5,8 @@
 > [Telemetry Guide](https://github.com/kubed-io/quick-mcp/wiki/Telemetry-Guide), a script that
 > measures what the page states, and a pointer from [telemetry](../specs/telemetry.md)'s Profiles
 > section.
-> **Overtaken:** nothing yet.
+> **Overtaken:** the knob table went on the Telemetry Guide too, by Dr K's approval on #67, and
+> TEL-2 and TEL-8 link to the spec's [telemetry](../specs/telemetry.md) area page.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

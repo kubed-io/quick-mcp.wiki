@@ -77,6 +77,9 @@ span's profile.
 `profile_memory` turns on allocation sampling (`mem_enabled`), which yields allocated and in-use
 objects and bytes. Either runs without the other. With both off, profiles start nothing.
 
+What profiling costs a server, measured, and how to lower it with these settings, is on the
+[Telemetry Guide](https://github.com/kubed-io/quick-mcp/wiki/Telemetry-Guide).
+
 **TEL-9.** Each profile is labelled with `tags`. It also gets `namespace` and `pod` when
 the `POD_NAMESPACE` and `POD_NAME` environment variables are set, as the Kubernetes downward API sets
 them. A key in `tags` overrides the one from the environment.
