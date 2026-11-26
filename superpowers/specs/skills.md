@@ -102,10 +102,10 @@ one, per request, and take the first answer that is not None.
 
 **SKL-14.** `resources/directory/read` takes a required, non-empty `uri` and an optional `cursor`,
 and returns `{"resources": [...]}`, a page of at most 100 children, with `nextCursor` while more
-remain. It matches `uri` exactly as sent. A `uri` that names no folder, a file's or one with a
-trailing slash included, fails with `-32602` and `Directory not found`. A `cursor` is the decimal
-offset of a child, from 1 to one less than the number of children; any other fails with `-32602`
-and `Invalid directory cursor`.
+remain. It matches `uri` as GW-4 leaves it: less the request's prefix, its dot segments resolved. A
+`uri` that names no folder, a file's or one with a trailing slash included, fails with `-32602` and
+`Directory not found`. A `cursor` is the decimal offset of a child, from 1 to one less than the
+number of children; any other fails with `-32602` and `Invalid directory cursor`.
 
 **SKL-15.** Beside each folder are two files, read with plain `resources/read`, so they pass a
 proxy that refuses methods it does not know:
@@ -116,8 +116,8 @@ proxy that refuses methods it does not know:
 | `<folder>/_index.md` | `text/markdown` | one `<uri>: <description>` line per child, in the same order, a description's newlines collapsed |
 
 **SKL-16.** A read of an index normalises its URI as every `resources/read` does, so
-`skill://demo/x/../references/_index.md` is the `references` index, while
-`resources/directory/read` refuses `skill://demo/x/../references` (SKL-14).
+`skill://demo/x/../references/_index.md` is the `references` index, and
+`resources/directory/read` of `skill://demo/x/../references` lists that folder (GW-4).
 
 **SKL-17.** `_manifest` and the indexes answer different questions: the manifest is every file of
 one skill, recursive, with sizes and digests, for fetching and verifying a whole skill; an index is
@@ -154,4 +154,4 @@ of a skill, `SKILL.md` included, with its `sha256:` digest and size, and is offe
 every file it names reads, for this caller, as the file it lists. `skills/list` returns
 `{"resultType": "complete", "ttlMs": 0, "cacheScope": "private", "skills": [...]}`, sorted by URI,
 and pages as FastMCP pages every list. `skills/get` returns the same envelope with `skill`, and any
-URI but an entry's `SKILL.md` fails with `-32602` and `Unknown skill URI: <uri>`.
+URI that is not, as GW-4 leaves it, an entry's `SKILL.md` fails with `-32602` and `Unknown skill URI: <uri>`.

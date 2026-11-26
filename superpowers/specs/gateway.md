@@ -53,17 +53,17 @@ provider is asked, in this order, so every provider sees the plain address:
 1. An address holding an escaped `/`, `%2F` or `%2f`, resolves to nothing, with or without a
    prefix. No escape is decoded here, and a provider that decoded one would find another address.
 2. The request's own prefix is taken off.
-3. In `resources/read`, the address's dot segments are resolved, in its path alone: an empty or
+3. The address's dot segments are resolved, in its path alone: an empty or
    `.` segment goes, a `..` takes the segment before it, and a `..` with none before it resolves to
    nothing. A trailing `/` is kept, so it names no folder (SKL-11) and misses as it does without a
-   gateway. A query or fragment is kept as sent. `skills/get` and `resources/directory/read` match
-   the address as sent (SKL-14), less the prefix.
+   gateway. A query or fragment is kept as sent.
 
 An address with any other prefix, or a prefixed one on a request with none, is left as sent and
 finds nothing. An address that resolves to nothing fails as a missing one does: the same code,
 message and `data`, naming the address the client sent. A read answers with the URI the client
 sent, and a folder's hint (SKL-18) names the folder as sent. An address of any other scheme is
-passed on untouched.
+passed on untouched. `skills/get` and `resources/directory/read` answer with the plain address's
+entry or children, whose URIs are structured (GW-8).
 
 ## Outgoing text
 
@@ -105,4 +105,8 @@ not rewritten. A server whose own text names its own addresses behind a gateway 
 **GW-11.** `kubed.mcp.gateway.prefix()` returns the current request's prefix, resolved
 as GW-2 and GW-3 say, or None, and None outside a request. `kubed.mcp.gateway.prefixed(text,
 prefix)` returns `text` written by GW-5's rule under `prefix`, and `text` unchanged when `prefix` is
-None. A `prefix` GW-3 refuses raises `ValueError`.
+None. `kubed.mcp.gateway.unprefixed(uri, prefix=None)` is its inverse for one address: `uri` less
+`prefix` when it starts with `prefix` and a scheme the plugins serve, and `uri` unchanged otherwise
+or when `prefix` is None. It resolves no dot segment and refuses no `%2F`, which are GW-4's other
+steps, and GW-4 takes the request's prefix off with it. A `prefix` GW-3 refuses raises `ValueError`
+in either.
