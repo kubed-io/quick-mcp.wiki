@@ -78,14 +78,14 @@ the request has no prefix. On stdio there is no header and no query, so the defa
 request made inside another, a tool's read, shares the resolution of the one it is made in, and
 every listing, tool and read of a request reads that one resolution.
 
-**DLV-4.** `Delivery` is a `Protocol` of three read-only attributes, `resources`, `listed` and
-`via`, each the default for its input or None for the built-in one. `QuickMCP` reads the config's
-`delivery` attribute when it has one, as it reads `Serving` (APP-7). A server's own config section
-satisfies it, and `QuickMCP` never knows its class. `resources` and `via` are strings of DLV-2's
-values; `listed` is one too, or a collection of kinds, and an empty one or `none` lists none.
-A value its input does not take is dropped with
-one warning when `QuickMCP` is built, naming `config delivery.<attribute>`, and that source gives
-nothing.
+**DLV-4.** The built-in `delivery` section (`DeliverySettings`, CMP-4) gives each input's
+default: `resources`, `listed` and `via`, each a string of DLV-2's values or None for the built-in
+one, from `DELIVERY_RESOURCES`, `DELIVERY_LISTED` and `DELIVERY_VIA` or the `--delivery-resources`,
+`--delivery-listed` and `--delivery-via` flags. `listed` is a comma string of kinds, and `none`
+lists none. A value its input does not take is dropped with one warning when `QuickMCP` is built,
+naming `config delivery.<attribute>`, and that source gives nothing. `Delivery` is the partial type
+`delivery_default` answers with (DLV-14): a `Protocol` of the same three read-only attributes, where
+`listed` may also be a collection of kinds.
 
 **DLV-5.** A value an input does not take is ignored, and the next source in DLV-3 answers: an
 invalid server header falls to the shared one, an invalid header to the query parameter, and so on
