@@ -209,7 +209,9 @@ git commit -m "feat(telemetry): the start line names each OTLP exporter's endpoi
 
 **Files:**
 - Modify: `docs/superpowers/specs/telemetry.md` (the wiki), TEL-20 (lines 189–216).
-- Modify: `CHANGELOG.md`, `[Unreleased]` → `### Added`.
+- Modify: `CHANGELOG.md`, `[Unreleased]` → `### Changed`. Dr K's ruling: the change adds detail to
+  a log line, not to the API, so it releases as `release:patch`. A minor would make 0.5.0 and push
+  both servers past their `<0.5` pins for nothing.
 
 - [ ] **Step 1: TEL-20's example line** becomes:
 
@@ -230,7 +232,7 @@ telemetry: profiles → pyroscope.example.com:4040; otel → traces otlp (collec
 - [ ] **Step 3: The CHANGELOG.** `[Unreleased]` is empty today, so add the heading and one line:
 
 ```markdown
-### Added
+### Changed
 
 - The telemetry start line shows where each OTLP exporter sends, as host and port.
 ```
