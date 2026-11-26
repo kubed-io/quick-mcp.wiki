@@ -4,7 +4,8 @@
 > [gateway](../specs/gateway.md) (GW-4, GW-11) and [skills](../specs/skills.md) (SKL-14, SKL-16,
 > SKL-23), each row edited in the task that changes the code under it. It overturns one call of
 > [the gateway prefix plan](2026-11-24-gateway-prefix.md), that dot segments resolve in
-> `resources/read` only, and Task 1 records that in that plan's History.
+> `resources/read` only, and Task 1 records that in that plan's History. Approved by Dr K on #56,
+> with `release:patch`.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -68,6 +69,7 @@ text is given in each task. No separate design file: the change is five row edit
   pointer here. Never push the wiki's `master`.
 - Changelog: only `[Unreleased]`, one short line per entry, never a version heading. Task 1 adds
   the `### Changed` line and Task 2 the `### Added` line. `### Added` goes above `### Changed`.
+- The release is `release:patch` (Dr K on #56), never minor: 0.4.0 is Epic 5's line.
 - Every task must pass two checks from the repository root, after `pip install -e .[test,tasks]`:
   `pytest` (what `test.yml` runs) and `ruff check .` (what `lint.yml` runs).
 - Tests use `pytestmark = pytest.mark.unit` and no network. Raw requests go through
@@ -194,7 +196,8 @@ async def test_a_dotted_folder_pages_as_the_plain_one():  # Review Focus 4
   - In `2026-11-24-gateway-prefix.md`'s History, add the line: "> **Overtaken:** dot segments
     resolve on `skills/get` and `resources/directory/read` too (GW-4, SKL-14, #46)."
   - `CHANGELOG.md` `[Unreleased]`, `### Changed`: "`skills/get` and `resources/directory/read`
-    resolve `.` and `..` segments, as `resources/read` does."
+    resolve `.` and `..` segments as `resources/read` does, on a direct connection as well as
+    behind a gateway."
 
 - [ ] **Step 6: Commit** (wiki first, then here):
   `feat(gateway): resolve dot segments on skills/get and resources/directory/read`
@@ -292,8 +295,10 @@ def test_unprefixed_inverts_prefixed(address, prefix):
 
 ## After the tasks
 
-- The pull request takes `release:minor`: it adds a public name and changes behaviour on direct
-  connections.
+- The pull request takes `release:patch`, not minor (Dr K on #56). A minor from main would
+  release 0.4.0, and 0.4.0 is Epic 5's line (`0.4.0-rc.1` is out from `issue-47`). In effect it
+  is a fix: a dotted address now resolves as GW-4 says. The `### Changed` line still names the
+  change on direct connections.
 - mcp-kb#81 (PR #93) drops its G1, and its hint middleware (`NameTheFileToRead`) calls
   `unprefixed(uri, prefix())`. SKL-49 changes on the kb side when kb adopts this.
 - selenium-flow needs nothing.
