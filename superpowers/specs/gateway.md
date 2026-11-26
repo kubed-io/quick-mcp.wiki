@@ -53,17 +53,17 @@ provider is asked, in this order, so every provider sees the plain address:
 1. An address holding an escaped `/`, `%2F` or `%2f`, resolves to nothing, with or without a
    prefix. No escape is decoded here, and a provider that decoded one would find another address.
 2. The request's own prefix is taken off.
-3. In `resources/read`, the address's dot segments are resolved, in its path alone: an empty or
+3. The address's dot segments are resolved, in its path alone: an empty or
    `.` segment goes, a `..` takes the segment before it, and a `..` with none before it resolves to
    nothing. A trailing `/` is kept, so it names no folder (SKL-11) and misses as it does without a
-   gateway. A query or fragment is kept as sent. `skills/get` and `resources/directory/read` match
-   the address as sent (SKL-14), less the prefix.
+   gateway. A query or fragment is kept as sent.
 
 An address with any other prefix, or a prefixed one on a request with none, is left as sent and
 finds nothing. An address that resolves to nothing fails as a missing one does: the same code,
 message and `data`, naming the address the client sent. A read answers with the URI the client
 sent, and a folder's hint (SKL-18) names the folder as sent. An address of any other scheme is
-passed on untouched.
+passed on untouched. `skills/get` and `resources/directory/read` answer with the plain address's
+entry or children, whose URIs are structured (GW-8).
 
 ## Outgoing text
 

@@ -119,7 +119,7 @@ text is given in each task. No separate design file: the change is five row edit
 **Interfaces:**
 - Produces: `_plain(uri: str, prefix: str | None) -> str`, which Task 2 changes inside only.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
   In `tests/test_gateway_addresses.py`:
 
@@ -164,20 +164,20 @@ async def test_a_dotted_folder_pages_as_the_plain_one():  # Review Focus 4
         await read_directory(client, uri=ROOT, cursor="1")
 ```
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
   Run: `pytest tests/test_gateway_addresses.py tests/test_skill_folders.py -v`
   Expected: FAIL. `_plain` still requires `dots`, so `test_the_plain_address` fails with a
   `TypeError`. The new `READS_BACK` and `SEEN` rows and both folder tests miss with
   `Directory not found` or `Unknown skill URI`. The new `MISSES` rows already pass.
 
-- [ ] **Step 3: Implement** the Files list above (design calls 1 and 4).
+- [x] **Step 3: Implement** the Files list above (design calls 1 and 4).
 
-- [ ] **Step 4: Run** `pytest` and `ruff check .`. Expected: all pass, including
+- [x] **Step 4: Run** `pytest` and `ruff check .`. Expected: all pass, including
   `test_a_trailing_slash_is_a_plain_miss` and `test_every_address_in_the_served_text_reads`
   unchanged.
 
-- [ ] **Step 5: Spec, History and changelog**
+- [x] **Step 5: Spec, History and changelog**
   - GW-4: step 3 becomes "The address's dot segments are resolved, in its path alone: an
     empty or `.` segment goes, a `..` takes the segment before it, and a `..` with none before it
     resolves to nothing. A trailing `/` is kept, so it names no folder (SKL-11) and misses as it
@@ -199,7 +199,7 @@ async def test_a_dotted_folder_pages_as_the_plain_one():  # Review Focus 4
     resolve `.` and `..` segments as `resources/read` does, on a direct connection as well as
     behind a gateway."
 
-- [ ] **Step 6: Commit** (wiki first, then here):
+- [x] **Step 6: Commit** (wiki first, then here):
   `feat(gateway): resolve dot segments on skills/get and resources/directory/read`
 
 ---

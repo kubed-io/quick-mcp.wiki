@@ -6,6 +6,8 @@
 > [gateway](../specs/gateway.md) (GW-1 to GW-8, GW-10, GW-11). GW-9, GW-4's `read_resource` clause and
 > GW-7's instructions and tool results moved to [delivery](../specs/delivery.md) (DLV-6, DLV-11,
 > DLV-12), built by #21 and #22.
+>
+> **Overtaken:** dot segments resolve on `skills/get` and `resources/directory/read` too (GW-4, SKL-14, #46).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
