@@ -148,9 +148,12 @@ Where the spec left a detail open, the choice made here is marked **(settled her
      - It is parsed with `parse_known_args`.
      - A repeated flag keeps its last value.
    - **argv errors**, collected:
-     - a leftover token that starts with `-` is an unknown flag. Its text up to any `=` is the
-       flag, and a following token that doesn't start with `-` is its value, never reported;
-     - any other leftover is a positional;
+     - a leftover token whose text up to any `=` has a flag's shape (`^--[^-\s=][^\s=]*$`) is an
+       unknown flag, reported by that text. When it has no `=`, a following token without a
+       flag's shape is its value, never reported, even when it starts with `-` (a token such as `-s3cret`)
+       **(settled in the build: a value may start with `-`)**;
+     - any other leftover, a short or malformed flag included, is a positional, counted and never
+       quoted;
      - an argparse error (a flag without its value) leaves the arg layer empty and reads no file.
        The load still validates env and the defaults and reports their errors with it.
    - **Blank first:** a value that is blank (item 6) is dropped before any decoding, and records
@@ -211,7 +214,9 @@ Where the spec left a detail open, the choice made here is marked **(settled her
    - **`_source(loc, layers) -> Source`,** replacing `_source(loc, given)`:
      - **A layer holds `loc`** when walking its data by the `loc` parts reaches the end, or reaches
        a value that isn't a mapping (a `BaseModel` instance holds everything below it).
-     - **The source** is the highest layer holding `loc`, else `Source("default")`.
+     - **The source** is the highest layer holding `loc`, else `Source("default")`. An env or arg
+       layer with no contribution takes no part, so a load with nothing set says `default`
+       **(settled in the build)**.
      - **Its name** is that of the deepest contribution whose `loc` is a prefix of `loc`. Failing
        that, when exactly one contribution lies below `loc`, its name. Otherwise `None`.
    - **The record:**
