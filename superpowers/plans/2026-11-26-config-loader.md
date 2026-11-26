@@ -85,9 +85,12 @@ Where the spec left a detail open, the choice made here is marked **(settled her
         `loaded= is already loaded: pass sections=, argv= to load_config(), not with loaded=`, naming
         each one given, `", "`-joined, each with its `=` **(settled here)**. An empty value given
         (`sections=[]`, `hooks={}`, `environ={}`) counts as given.
-     3. With `loaded` given, `loaded._claim()`: a `LoadedConfig` that already built a server is the
-        one-server `TypeError` (design item 2). It is claimed only once the arguments pass, so a
-        refused call leaves it unbuilt.
+     3. `loaded._claim()` runs immediately before the first component registers, once
+        `header_prefix` and FastMCP's options have passed too: a `LoadedConfig` that already built
+        a server is the one-server `TypeError` (design item 2). A call refused for any argument
+        leaves the load unbuilt. Once registration starts it stays claimed, as its components may
+        be attached to the half-built server **(settled in the build: the review found that a claim
+        before `header_prefix` used up the load on a refused call)**.
      4. Without `loaded`, `loaded = load_config(sections=() if sections is None else sections,
         components=() if components is None else components, hooks=…, config=…, argv=…,
         environ=…)`.
