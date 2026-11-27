@@ -3,7 +3,8 @@
 > **History.** Written 2026-11-27 for #79 (quick-mcp#84, part of epic #83). What it changes is in
 > the living spec: [skills](../specs/skills.md) cites SEP-2640 rule by rule, SKL-14 gains
 > `resultType`, and SKL-25 to SKL-29 are new (SKL-30 only if Task 2 finds it), with
-> [gateway](../specs/gateway.md) GW-8 citing #82, all in Task 4.
+> [gateway](../specs/gateway.md) GW-8 citing #82, all in Task 4. Revised the same day on Dr K's
+> review: an over-limit skill served per request is logged once, not on every request.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -67,6 +68,11 @@ The SEP, section by section, against the code. Each line says what this plan doe
      `_trimmed` (a catalogue), `EntryOnlySkillProvider.load_manifests` (per request) and
      `_Rewrite.skill`. A skill over a limit is not served, with an error giving FastMCP's wording.
      It also gets a changelog line.
+     - The error comes once, never per request (Dr K, 2026-11-27, as #74 removed the per-view
+       hidden-file error). A catalogue and a rewrite log it once already, at build. Per request,
+       the skill is refused on every request but logged once per process for each skill path and
+       size, through a small seen-set beside the check. The refusal is what keeps it from going
+       quiet.
 
    Hidden paths are never counted. Reserved files are counted, then dropped.
 9. **Directory Listing.** This conforms except for `resultType`. Task 1 adds
@@ -116,7 +122,8 @@ The SEP, section by section, against the code. Each line says what this plan doe
    bytes a read returns. This is pinned in Task 2 by `test_every_file_verifies` on all four
    servers, with `FILES` carrying CRLF text (and a binary file in the folder server).
 4. **A per-request catalogue (`load_skills()` override) holding a skill over the limits.** It is
-   never served. It is pinned in Task 3 by `test_a_skill_over_the_limits_is_never_served[per-request-*]`.
+   refused on every request and logged once, not once per request. It is pinned in Task 3 by
+   `test_a_skill_over_the_limits_is_never_served[per-request-*]`, which makes two requests.
 5. **A folder read on a plugin's `prompts://` tree**, which the agents extension binds. It carries
    `resultType` too. It is pinned in Task 1 by `test_a_prompts_folder_read_is_complete`.
 
@@ -456,6 +463,9 @@ git commit -m "test(skills): pin the Skills extension against SEP-2640 final"
   - `skills._over_limits(files: Mapping[str, int]) -> str | None`, where `files` maps each served
     path to its size. It returns FastMCP's `_validate_limits` message when the skill is over a
     limit, and None otherwise.
+  - `skills._OVER_LIMITS_LOGGED: set[tuple[str, int, int]]`, a module-level seen-set of
+    `(catalogue path, file count, total bytes)`: the per-request skills already logged in this
+    process.
 
 - [ ] **Step 1: Write the tests**
 
@@ -486,24 +496,25 @@ class PerRequest(EntryOnlySkillProvider):
 @pytest.mark.parametrize("how", ["catalogue", "per-request"])
 @pytest.mark.parametrize("over", ["files", "bytes"])
 async def test_a_skill_over_the_limits_is_never_served(monkeypatch, caplog, over, how):
+    """Refused on every request, and logged once: two requests here."""
     files, reason = over_the_limits(monkeypatch, over)
     try:
         skill = Skill.from_files(files)
     except ValueError as exc:
         assert reason in str(exc)  # FastMCP refuses it: there is no Skill to serve
         return
+    monkeypatch.setattr(skills, "_OVER_LIMITS_LOGGED", set())  # no other test's skill
     mcp = QuickMCP("t")
     with caplog.at_level(logging.ERROR):
         serve(mcp.server, [skill] if how == "catalogue" else PerRequest(skill))
         async with Client(mcp.server) as client:
-            entries = (await request(client, "skills/list"))["skills"]
-            with pytest.raises(MCPError):
-                await client.read_resource("skill://tmp-skill/SKILL.md")
+            for _ in range(2):
+                assert (await request(client, "skills/list"))["skills"] == []
+                with pytest.raises(MCPError):
+                    await client.read_resource("skill://tmp-skill/SKILL.md")
     errors = [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR]
-    assert entries == []
-    assert errors and all("tmp-skill" in e and reason in e for e in errors)
-    if how == "catalogue":
-        assert len(errors) == 1
+    assert len(errors) == 1
+    assert "tmp-skill" in errors[0] and reason in errors[0]
 
 
 async def test_a_rewrite_past_the_limits_fails_the_skill(tmp_path, monkeypatch, caplog):
@@ -525,8 +536,10 @@ async def test_a_rewrite_past_the_limits_fails_the_skill(tmp_path, monkeypatch, 
     assert f"A skill may contain at most {size + 100} bytes" in errors[0]
 ```
 
-Import `logging`, `fastmcp.skills.skill as fastmcp_skill`, `QuickMCP` from `kubed.mcp`,
-`EntryOnlySkillProvider` from `kubed.mcp.skills`, and `DEMO` from `plugin_server`.
+Import `logging`, `fastmcp.skills.skill as fastmcp_skill`, `QuickMCP` and `skills` from
+`kubed.mcp`, `EntryOnlySkillProvider` from `kubed.mcp.skills`, and `DEMO` from `plugin_server`.
+The `monkeypatch.setattr` on `_OVER_LIMITS_LOGGED` is reached only in branch B, where the name
+exists.
 
 - [ ] **Step 2: Run them, which settles the branch**
 
@@ -535,9 +548,9 @@ Expected:
 - **Branch A:** `Skill.from_files` raises, so both `test_a_skill_over_the_limits_is_never_served`
   cases return early and PASS, and `test_a_rewrite_past_the_limits_fails_the_skill` PASSES
   through `_Rewrite.skill`'s existing `except ValueError`. There is no code to write: go to Step 5.
-- **Branch B:** the catalogue and per-request cases FAIL, because the skill is listed, and the
-  rewrite case FAILS, because the skill is served with no error. Write which branch it was into
-  the PR's report.
+- **Branch B:** the catalogue and per-request cases FAIL with `AttributeError` on
+  `_OVER_LIMITS_LOGGED`, and the rewrite case FAILS, because the skill is served with no error.
+  Write which branch it was into the PR's report.
 
 - [ ] **Step 3 (branch B only): Implement**
 
@@ -549,9 +562,10 @@ Expected:
   `log.error("skill %s is over the Skills extension's limits, so it is not served: %s", skill.name, reason)`.
   A file's size is `len(data)`, with `str` data encoded as UTF-8.
 - `EntryOnlySkillProvider.load_manifests`: after `_without_unserved`, leave out a manifest for
-  which `_over_limits({p: f.size for p, f in m.files.items()})` is not None, logging the same
-  error each time. That is per request, because a per-request catalogue holding one is the
-  server's bug and should not go quiet.
+  which `_over_limits({p: f.size for p, f in m.files.items()})` is not None, on every request.
+  Log the same error only when `(path, len(m.files), total bytes)` is not yet in
+  `_OVER_LIMITS_LOGGED`, then add it. The key is the skill's path and size, so a skill that
+  changes size is logged again. A skill `_trimmed` already left out never reaches this check.
 - `_Rewrite.skill`: after the name check, if `skills._over_limits(...)` over `built`'s files is
   not None, call `self._failed(served, None, entry, what, reason)` and return None (PLUG-59).
 
@@ -679,7 +693,8 @@ are never counted (SKL-24). Reserved files are counted, then dropped (SKL-6).
   says."
 - **B:** "`load_skill` counts them before reading (SKL-5). A skill given to
   `EntryOnlySkillProvider` over a limit is not served, with one error naming it and FastMCP's
-  reason. One that `load_skills()` returns is not served either, with that error on each request.
+  reason. One that `load_skills()` returns is refused on every request, and that error is logged
+  once per process for each skill path and size.
   A rewrite that takes a skill over a limit fails it as PLUG-59 says."
 
 Only if Task 2 recorded a `ROW_NAME` other than `demo-skill`, add:
