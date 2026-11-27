@@ -407,13 +407,18 @@ served (PLUG-51). `mcp.plugins` is the served set's plugins, in the order they w
 it, so it can read the request (`request_values()`, FAC-9). It returns a `View`: a `key`, any
 hashable value, and `admits(plugin) -> bool`. A server with no view has one key and admits every
 plugin. A request with no HTTP request, on stdio, calls `fn()` the same way, and `request_values()`
-answers there as FAC-9 says. `View(key, admits)` is a frozen dataclass; `admits` runs only when a
-build is made (PLUG-55), so the key must decide it. A `fn()` that raises, a view whose key isn't
-hashable, or a build that fails, fails the request with `-32603` "Internal server error" on every
-protocol era, the original logged at error; a `fn()` or build that raises an `MCPError` fails it
-with that error's own code, message and data. A set `fn()` serves (PLUG-51) is the one the request
-reads: the set is read after `fn()` returns. A request made inside a request, a tool's
-`ctx.read_resource`, shares its pin.
+answers there as FAC-9 says. `fn` may be a coroutine function, or any callable whose result is
+awaitable: the result is awaited inside the request, in the task of the read that pins it, never in
+a worker thread, so a context variable `fn()` sets is seen there after the pin. A synchronous `fn`
+runs on the event loop and must not block: I/O goes in an async view. If `mcp.plugin_view` sets
+another view while an async `fn()` awaits, the new view is called in its place. `View(key, admits)`
+is a frozen dataclass; `admits` runs only when a build is made (PLUG-55), so the key must decide it.
+A `fn()` that raises, a view whose key isn't hashable, or a build that fails, fails the request with
+`-32603` "Internal server error" on every protocol era, the original logged at error; a `fn()` or
+build that raises an `MCPError` fails it with that error's own code, message and data. A set `fn()`
+serves (PLUG-51) is the one the request reads: the set is read after `fn()` returns or, for an async
+view, after its result is awaited. A request made inside a request, a tool's `ctx.read_resource`,
+shares its pin.
 
 **PLUG-54.** For one request every skill, folder, index, manifest, entry, prompt and agent comes
 from the plugins the view admits. A plugin the view does not admit is absent for that request: not
