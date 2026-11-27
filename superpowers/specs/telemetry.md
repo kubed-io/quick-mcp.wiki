@@ -286,6 +286,33 @@ labelled `mcp.resource.template`.
 - If FastMCP's server has changed so the stream can't be left out, one warning is logged, and the
   server serves (TEL-6).
 
+**TEL-23.** With `otel` on, the server measures its garbage collections, so a stall of the event
+loop either lines up with a collection or rules one out.
+
+- Two instruments, from OpenTelemetry's global meter provider, whoever set it (TEL-13), leave as
+  TEL-17 says. Both carry `cpython.gc.generation`, the collection's generation as an int, 0, 1 or 2:
+
+  | Instrument | Kind | Unit | What it holds |
+  |---|---|---|---|
+  | `cpython.gc.collections` | counter | `{collection}` | collections run |
+  | `cpython.gc.duration` | histogram | `s` | how long each collection paused the process |
+
+  The histogram's buckets are `0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5`
+  seconds. In Prometheus they are `cpython_gc_collections_total` and
+  `cpython_gc_duration_seconds_bucket`, `_sum` and `_count`, labelled `cpython_gc_generation`.
+- A collection of 0.5 s or more also logs one warning on `kubed.mcp.telemetry`, naming its
+  generation and its duration in seconds. When a span was current as it ran, the line carries that
+  span's trace id, as TEL-15 and TEL-18 put it on a line: the trace it stalled.
+- The callback Python runs inside a collection does no I/O, no logging and no recording on an
+  instrument. It reads the clock and, for a collection of 0.5 s or more, the current span, and
+  puts the collection on a bounded queue, which drops its oldest entries when full. A task on the
+  event loop drains the queue every second, recording each collection and logging each warning.
+  Collections in other threads are queued too, and the next drain records them.
+- It starts and stops with the signals and is owned like them (TEL-5): it starts with OpenTelemetry
+  and stops before OpenTelemetry's providers shut down, after one last drain. It never raises: a
+  failure to start logs the error's type, and OpenTelemetry runs without it (TEL-6). With no
+  running event loop at start, nothing is registered and no collection is captured.
+
 ## Not now
 
 - **eBPF profiling.** It needs a privileged agent on every node, and Dr K ruled that out.
