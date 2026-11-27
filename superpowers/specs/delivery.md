@@ -42,7 +42,7 @@ gateway route injects belongs to the deployment.
 
 ## The inputs
 
-**DLV-2.** A request carries at most three inputs, each as a header or a query parameter of the
+**DLV-2.** A request carries at most four inputs, each as a header or a query parameter of the
 connection's URL:
 
 | Header | Query | Values | Default |
@@ -50,6 +50,7 @@ connection's URL:
 | `X-MCP-Resources` | `resources` | `on` (or `true`, `1`, `yes`), `off` (or `false`, `0`, `no`, `none`) | `on` |
 | `X-MCP-Listed` | `listed` | a comma-separated set of `skills`, `prompts` and `agents`; empty or `none` for none | `X-MCP-Via`'s preset, at its source (DLV-3, DLV-9) |
 | `X-MCP-Via` | `via` | `mcp`, `extension`, `local` | `mcp` |
+| `X-MCP-Max` | `max` | a whole number of 1 or more, or `all` for no cap; it counts skills only (DLV-17) | `100` |
 
 Values are matched case-insensitively, with spaces around them ignored. Of a repeated header or
 parameter the first value is read. An empty value is no value, and the next source answers, except
@@ -79,13 +80,14 @@ request made inside another, a tool's read, shares the resolution of the one it 
 every listing, tool and read of a request reads that one resolution.
 
 **DLV-4.** The built-in `delivery` section (`DeliverySettings`, CMP-4) gives each input's
-default: `resources`, `listed` and `via`, each a string of DLV-2's values or None for the built-in
-one, from `DELIVERY_RESOURCES`, `DELIVERY_LISTED` and `DELIVERY_VIA` or the `--delivery-resources`,
-`--delivery-listed` and `--delivery-via` flags. `listed` is a comma string of kinds, and `none`
+default: `resources`, `listed`, `via` and `max`, each a string of DLV-2's values, `max` also a
+whole number, or None for the built-in one, from `DELIVERY_RESOURCES`, `DELIVERY_LISTED`,
+`DELIVERY_VIA` and `DELIVERY_MAX` or the `--delivery-resources`, `--delivery-listed`,
+`--delivery-via` and `--delivery-max` flags. `listed` is a comma string of kinds, and `none`
 lists none. A value its input does not take is dropped with one warning when `QuickMCP` is built,
 naming `config delivery.<attribute>`, and that source gives nothing. `Delivery` is the partial type
-`delivery_default` answers with (DLV-14): a `Protocol` of the same three read-only attributes, where
-`listed` may also be a collection of kinds.
+`delivery_default` answers with (DLV-14): a `Protocol` of the same four read-only attributes, where
+`listed` may also be a collection of kinds and `max` a whole number, never a `bool`.
 
 **DLV-5.** A value an input does not take is ignored, and the next source in DLV-3 answers: an
 invalid server header falls to the shared one, an invalid header to the query parameter, and so on
@@ -106,6 +108,7 @@ to, and `<Prefix>-<Name>`:
 | `X-MCP-Resources` | `Kb-Resources` |
 | `X-MCP-Listed` | `Kb-Listed` |
 | `X-MCP-Via` | `Kb-Via` |
+| `X-MCP-Max` | `Kb-Max` |
 
 The server's own name wins when both arrive (DLV-3), and an invalid one falls to the alias with a
 warning (DLV-5). A query parameter has one spelling. With no `header_prefix` only the `X-MCP-*`
@@ -160,7 +163,8 @@ a provider (`add_provider`), is not checked.
 is the row its folder lists it by (PLUG-68), its description and `_meta` included. Folders and
 indexes are never listed. The server's own resources, those no plugin serves, a catalogue it serves
 with `skills.serve` among them, are always listed. `prompts/list`, `skills/list` and `agents/list`
-do not change with it: they follow `X-MCP-Via` (DLV-10).
+do not change with it: they follow `X-MCP-Via` (DLV-10). `resources/list`'s skill rows are capped
+as DLV-17 says.
 
 ## Via
 
@@ -185,11 +189,42 @@ all under the request's view (PLUG-54). Under `extension`, the hook installs the
 from their `prompts://` indexes (PLUG-68), so listing them in `prompts/list` too would show each
 twice.
 
+## The cap
+
+**DLV-17.** `X-MCP-Max` caps how many skills a listing shows. It counts skills alone, over the
+whole listing and not per page, before the listing is paged, so it caps the listing's total, not
+each page's. It cuts `skills/list`'s entries and the `SKILL.md` rows of `resources/list`, and so
+`list_resources`' (DLV-6). A prompt's or an agent's row, `prompts/list` and `agents/list` are never
+counted or cut. Which skills it keeps is a rule, the same on every call:
+
+1. The server's own skills, those of each catalogue it serves with `skills.serve`, are never cut
+   (DLV-8, DLV-10), and are listed as SKL-23 serves them. They all count toward the cap, those
+   `skills/list` withholds from a caller (SKL-23) included.
+2. The plugins' skills fill the room left, `max` less the server's own skills, and never less
+   than none. They are ranked by plugin, in the order the plugins were added (PLUG-4). Within a
+   plugin they are ranked by skills folder, in the order read, and within a folder by name
+   (PLUG-19). A listing keeps the first that fit, so a server chooses which survive by the order
+   it adds its plugins.
+3. When the server's own skills alone reach the cap, every one of them is listed and no plugin
+   skill is.
+
+A skill from any other source, a mounted server's, is neither counted nor cut. A listing shows
+what it keeps in its own order: `skills/list` sorted by URI (SKL-23). Among the plugins' skills,
+`skills/list` keeps the first that fit of those it serves the caller, so one it withholds (SKL-23)
+gives its place to the next; `resources/list` fills the same room from the build's rows, so the
+two can differ by such a skill. Under `X-MCP-Via: local`,
+`skills/list` lists none of the plugins' skills (DLV-9), so none is cut there. A `resources/list`
+that lists skills anyway, by `X-MCP-Listed: skills`, keeps the first plugin rows that fit the same
+room, so it can show skills `skills/list` does not. Past the cap every skill still answers
+`skills/get`, and every file `resources/read`, its folders' `_index.md` and `_index.json`, its
+`_manifest` and `resources/directory/read` included (DLV-10). An instructions fn gets the numbers
+as `Resolved.skills` (DLV-11), to say the list was cut and point at the rest.
+
 ## Instructions
 
 **DLV-11.** `mcp.instructions(fn)` sets the server's instructions, and returns `fn`.
 `fn(delivery)` is called once per `initialize` and once per `server/discover`. `delivery` is a
-`kubed.mcp.delivery.Resolved`, what the request resolved, with five read-only attributes:
+`kubed.mcp.delivery.Resolved`, what the request resolved, with seven read-only attributes:
 
 - `resources`, `"on"` or `"off"`;
 - `listed`, a `frozenset` of kinds;
@@ -198,7 +233,16 @@ twice.
 - `extensions`, a `frozenset` of the extension ids the client declares, empty when it declares
   none, or None when the request does not say. On `initialize` it is read from the request's
   `capabilities.extensions`, and on any other request from where FastMCP's
-  `client_supports_extension` reads it.
+  `client_supports_extension` reads it;
+- `max`, the cap the request took (DLV-17): a whole number, or None for no cap;
+- `skills`, a `kubed.mcp.delivery.SkillCount`, a frozen dataclass of `listed`, how many skills the
+  request's `skills/list` shows, the server's own included, and `cut`, how many of the plugins'
+  skills the cap left out of it. It is counted on `initialize` and `server/discover` for `fn`,
+  from the request's build (PLUG-55) and the server's own catalogues, never from a listing, so a
+  skill `skills/list` withholds from a caller (SKL-23) is still counted. Anywhere else it is
+  None, as it is on a server that serves no skill. A count that fails is left out, never failing
+  the handshake: a view or build that fails is logged at error once per view and error, and the
+  request's next read fails as PLUG-53 says.
 
 `fn`'s string is the result's `instructions`, written with the prefix as served text is (GW-5)
 after `fn` returns it. A server with no `fn`, an `fn` that returns None, and an `fn` that raises or
@@ -207,9 +251,9 @@ are logged at error. A second call replaces the first.
 
 **DLV-12.** `initialize` and `server/discover` results carry what the request
 resolved, as `_meta["io.kubed/delivery"]`: `{"resources": ..., "listed": [...], "via": ...,
-"prefix": ...}`, `listed` in DLV-2's order (`skills`, `prompts`, `agents`) and `prefix` null without
-one, so a client or a hook can see what the server took from it. `extensions` is not echoed: the
-client sent it.
+"prefix": ..., "max": ...}`, `listed` in DLV-2's order (`skills`, `prompts`, `agents`),
+`prefix` null without one, and `max` the number or `"all"`, never null, so a client or a hook can
+see what the server took from it. `extensions` is not echoed: the client sent it. Nor is `skills`.
 
 ## Defaults per client
 

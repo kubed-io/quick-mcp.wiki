@@ -149,6 +149,7 @@ arg='--host': restate Field(..., env='HOST', arg='--host') to keep them`.
 | `resources` | `str \| None` | `None` | `DELIVERY_RESOURCES` | `--delivery-resources` |
 | `listed` | `str \| None`, a comma string | `None` | `DELIVERY_LISTED` | `--delivery-listed` |
 | `via` | `str \| None` | `None` | `DELIVERY_VIA` | `--delivery-via` |
+| `max` | `str \| int \| None`, a whole number or `all` | `None` | `DELIVERY_MAX` | `--delivery-max` |
 
 ## Writing a component
 

@@ -183,9 +183,9 @@ FastMCP declares extensions only in `server/discover`, though it answers their m
 of a skill, `SKILL.md` included, with its `sha256:` digest and size, and is offered only while
 every file it names reads, for this caller, as the file it lists. `skills/list` returns
 `{"resultType": "complete", "ttlMs": 0, "cacheScope": "private", "skills": [...]}`, sorted by URI,
-and pages as FastMCP pages every list. `skills/get` returns the same envelope with `skill`, and any
-URI that is not, as GW-4 leaves it, an entry's `SKILL.md` fails with `-32602` and
-`Unknown skill URI: <uri>`.
+and pages as FastMCP pages every list, the plugins' skills capped first as DLV-17 says.
+`skills/get` returns the same envelope with `skill`, and any URI that is not, as GW-4 leaves it, an
+entry's `SKILL.md` fails with `-32602` and `Unknown skill URI: <uri>`.
 Each rule carries the SEP section it comes from:
 - Every entry names each file once, `SKILL.md` included (SEP-2640: *Resources*).
 - A digest is `sha256:` and 64 lowercase hex characters, and both it and `size` are over the
