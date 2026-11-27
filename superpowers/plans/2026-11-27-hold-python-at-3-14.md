@@ -2,7 +2,7 @@
 
 > **History.** Written 2026-11-27 for Dr K: the plan of record for #94, built in #95. It changes no
 > requirement: [package](../specs/package.md) PKG-7 (`requires-python >=3.11`) and PKG-8 (3.11 to
-> 3.14) are already what this holds. Not built yet.
+> 3.14) are already what this holds. Shipped in #95.
 > **Overtaken:** nothing yet.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
