@@ -140,15 +140,19 @@ OpenTelemetry's handler then stays on root. On a root the server left bare it is
 so warnings reach only the collector, and Python's `lastResort` no longer prints them.
 
 **TEL-16.** With `otel` on, `QuickMCP` adds FastMCP's `UsageMiddleware`, extended for resource reads
-(TEL-21), first in the server's middleware, ahead of everything that can answer a request, with
-`user_id="omit"`. Every tool call, prompt render and resource read is then recorded on
-`mcp.server.operation.duration`, named and labelled by the OpenTelemetry MCP conventions. Unknown
-component names are left off, so the series stay bounded. A prompt render is labelled by the prompt's
-name, bounded by the prompts served, a plugin's prefixed name (PLUG-63) included, and carries no
-plugin label. Because it runs first, it records each request as the client sent it. That includes
-requests a server's own middleware rewrites further in, such as an address it strips a prefix from,
-and requests that middleware refuses. A resource read's label is the exception: TEL-21 takes it from
-the URI the providers saw.
+(TEL-21) and listings, first in the server's middleware, ahead of everything that can answer a
+request, with `user_id="omit"`. It then records `tools/call`, `prompts/get`, `resources/read`
+(TEL-21), and the listings `tools/list`, `resources/list`, `resources/templates/list`,
+`prompts/list`, `server/discover`, `skills/list` and `agents/list` on
+`mcp.server.operation.duration`, named and labelled by the OpenTelemetry MCP conventions. A listing
+carries `mcp.method.name` and no component name, cursor or URI, so its series are bounded by its
+method. A listing a tool makes through the server's middleware is recorded too. `skills/get`,
+`agents/get` and `resources/directory/read` are not recorded. Unknown component names are left off,
+so the series stay bounded. A prompt render is labelled by the prompt's name, bounded by the prompts served, a
+plugin's prefixed name (PLUG-63) included, and carries no plugin label. Because it runs first, it
+records each request as the client sent it. That includes requests a server's own middleware
+rewrites further in, such as an address it strips a prefix from, and requests that middleware
+refuses. A resource read's label is the exception: TEL-21 takes it from the URI the providers saw.
 
 **TEL-17.** Metrics leave the server as `OTEL_METRICS_EXPORTER` says when `QuickMCP` configures the
 meter provider (TEL-13): pushed over OTLP by default, or served for scraping on a port of their own
