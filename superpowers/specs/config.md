@@ -258,7 +258,7 @@ a file that is named but can't be used fails the load.
 **Env vars and flags.** An item has an env var or a flag only when the server declares one, and the
 name is used exactly as declared. The server's config schema, `config_schema()`, lists them as each
 property's `env` and `arg`, and every server has the built-ins' (`TRANSPORT`, `HOST`, `PORT`,
-`LOG_LEVEL`, `TELEMETRY_*` and `DELIVERY_*`, in
+`LOG_LEVEL`, `GRACEFUL_TIMEOUT`, `TELEMETRY_*` and `DELIVERY_*`, in
 [components](components.md#the-built-ins-settings)). A flag's value follows it, `--port 9000`, or
 follows `=`, `--port=9000`. A value that starts with `-` is written with `=`, `--port=-1` or
 `--token=-s3cret`: written apart, `--token -s3cret` reads as two flags, and the first has no value.

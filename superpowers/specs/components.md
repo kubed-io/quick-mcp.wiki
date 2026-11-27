@@ -64,8 +64,8 @@ share.
 **CMP-4.** Every server has three built-ins, registered and started before any component of the
 server's, each with its section in the config and the schema (their fields are in [The built-ins'
 settings](#the-built-ins-settings)):
-- **serving** at the key `serving`, `ServingSettings`: transport, host, port and log level, which
-  `run()` reads (APP-7);
+- **serving** at the key `serving`, `ServingSettings`: transport, host, port, log level and the
+  graceful timeout, which `run()` reads (APP-7);
 - **telemetry** at the key `telemetry`, `TelemetrySettings`: TEL's settings and signals (TEL-2);
 - **delivery** at the key `delivery`, `DeliverySettings`: the config's defaults that DLV's resolver
   reads (DLV-4).
@@ -120,14 +120,16 @@ Each field's env var and flag are used exactly as written (CFG-7).
 | `host` | `str` | `"127.0.0.1"` | `HOST` | `--host` |
 | `port` | `int` | `8000` | `PORT` | `--port` |
 | `log_level` | `Literal["CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG"]` | `"INFO"` | `LOG_LEVEL` | `--log-level` |
+| `graceful_timeout` | `float`, `>= 0` | `15` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` |
 
 The transports are the ones FastMCP's `run` takes. The level is read case-insensitively, a
-subclass's restated `log_level` included, so `LOG_LEVEL=info` loads as `INFO`. A subclass that
-changes a default restates `Field(default, env=..., arg=...)` on each field it changes, as
-`host: str = Field("0.0.0.0", env="HOST", arg="--host")`. pydantic drops a field's metadata when a
-subclass redefines it, so a bare `host: str = "0.0.0.0"` is refused when the config is composed
-(CFG-3): `serving.host: redefines ServingSettings.host without its env='HOST' and arg='--host':
-restate Field(..., env='HOST', arg='--host') to keep them`.
+subclass's restated `log_level` included, so `LOG_LEVEL=info` loads as `INFO`. The graceful timeout
+is the seconds in-flight HTTP requests get to finish when the server stops (APP-15); stdio doesn't
+read it. A subclass that changes a default restates `Field(default, env=..., arg=...)` on each field
+it changes, as `host: str = Field("0.0.0.0", env="HOST", arg="--host")`. pydantic drops a field's
+metadata when a subclass redefines it, so a bare `host: str = "0.0.0.0"` is refused when the config
+is composed (CFG-3): `serving.host: redefines ServingSettings.host without its env='HOST' and
+arg='--host': restate Field(..., env='HOST', arg='--host') to keep them`.
 
 **`telemetry`**, `TelemetrySettings`:
 
