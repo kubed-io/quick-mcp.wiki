@@ -230,11 +230,12 @@ and noted `<path> is not served: a skill is one folder below its skills folder`,
 plugin root. One that another skills folder serves, a declared `.` reading `skills/x/` say, is not
 noted.
 
-**PLUG-20.** Each skill is loaded strictly with `load_skill` (SKL-5): one FastMCP refuses is not
-served, with an error naming its folder and the reason, and the rest of the plugin is served. The
-skills every plugin serves are one catalogue, keyed by their paths (PLUG-16), served by one provider
-(PLUG-41) through `serve()` (SKL-4). It is added with the first plugin that serves a skill, so a
-server whose plugins serve none has no skills provider and no Skills extension.
+**PLUG-20.** Each skill is loaded strictly with `load_skill` (SKL-5), without its hidden paths
+(SKL-24): one FastMCP refuses is not served, with an error naming its folder and the reason, and the
+rest of the plugin is served. The skills every plugin serves are one catalogue, keyed by their paths
+(PLUG-16), served by one provider (PLUG-41) through `serve()` (SKL-4). It is added with the first
+plugin that serves a skill, so a server whose plugins serve none has no skills provider and no Skills
+extension.
 
 **PLUG-75.** A skill's file other than its `SKILL.md` reads as UTF-8 text when it is a text file: it
 is text-like and its bytes are UTF-8. Any other file reads as a blob of its bytes, a text-like file

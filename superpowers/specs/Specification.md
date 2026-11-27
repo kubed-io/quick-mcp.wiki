@@ -18,7 +18,7 @@ CONTRIBUTING.md.
 | [Container](container.md) | DI | Recipes keyed by type, the singleton, session and transient lifetimes, the order rule, teardown, overrides, `Inject[T]` and `lookup` |
 | [Facade](facade.md) | FAC | The FastMCP and MCP SDK names re-exported from `kubed.mcp`, `.protocol` and `.auth`, and `request_values()` |
 | [Plugins](plugins.md) | PLUG | `add_plugin`, `add_loader` and the registry, loaders, the Claude plugin manifest, namespaces, and serving a plugin's skills, its commands as prompts and its agents |
-| [Skills](skills.md) | SKL | The serving rules the plugin layer applies to every skill: catalogues, strict loading, the entry-only listing, reserved names, folders and their indexes, the Skills extension |
+| [Skills](skills.md) | SKL | The serving rules the plugin layer applies to every skill: catalogues, strict loading, the entry-only listing, reserved names, hidden paths, folders and their indexes, the Skills extension |
 | [Telemetry](telemetry.md) | TEL | The `telemetry` section, the signals' lifetime, the start line, profiles to Pyroscope, OpenTelemetry from the standard `OTEL_*` variables, the link from spans to profiles, trace ids on log records, and FastMCP's call metrics |
 | [Delivery](delivery.md) | DLV | What a client can take and what is listed for it: `X-MCP-Resources` and the resource tools, `X-MCP-Listed`, the `X-MCP-Via` preset, defaults per config and per client, instructions per request |
 | [Bundles](bundles.md) | BND | A server's plugins as a Claude Code marketplace: the routes, the archive per bundle, and translating served text back into a local plugin's forms |

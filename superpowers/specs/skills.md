@@ -15,6 +15,7 @@ call them on its own. This area covers `kubed/mcp/skills.py` and
 - A host that reads directory resources lists a skill's root and descends into `references`; a
   model behind a proxy that refuses unknown methods reads `<folder>/_index.md` instead.
 - A plugin's skill that FastMCP refuses is not served, and an error names the folder and the reason.
+- A skill folder that holds a `.gitignore`, a `.git/` or a `.venv/` is served without them.
 - A catalogue that depends on the request (a scope, a mode) is built per request, and its folders
   and indexes follow it.
 
@@ -46,23 +47,41 @@ call adds neither again.
 
 ## Loading
 
-**SKL-5.** `load_skill(path)` reads a skill folder with FastMCP's `Skill.from_directory`, and is
-strict: a folder FastMCP refuses (its frontmatter, a name that is not the folder's, a symlink or
-special file, more than 512 files or 16 MiB) returns None, with one error naming the folder and the
-reason. A folder with no `SKILL.md` is no skill: None, with a warning. A loaded skill comes back
-without its reserved files (SKL-6).
+**SKL-5.** `load_skill(path)` builds a skill with FastMCP's `Skill.from_files` from the folder's
+files, less its hidden paths (SKL-24). It makes the checks `Skill.from_directory` makes, with its
+wording, and is strict. A folder FastMCP refuses returns None, with one error naming the folder and
+the reason. FastMCP refuses a folder for its frontmatter, for a name that is not the folder's, for a
+symlink or special file outside a hidden path, or for more than 512 files or 16 MiB. The limits are
+counted before any file is read, and hidden paths are not counted. A folder with no `SKILL.md` is no
+skill: None, with a warning. A loaded skill comes back without its reserved files (SKL-6).
 
 ## Reserved names
 
 **SKL-6.** A file named `_index.json` or `_index.md`, in any folder, and a `_manifest` at a skill's
 root, are never served: their URIs read as a folder's index (SKL-15) and as the manifest (SKL-9).
 `without_reserved(skill)` returns the skill without them, with a warning naming each, and the same
-skill when there are none. A folder with such a name is named in a warning too; its files stay in
-the skill. A `_manifest` below the root is an ordinary file or folder.
+skill when there are none. It drops a hidden path too (SKL-24), without a warning. A folder with such
+a name is named in a warning too; its files stay in the skill. A `_manifest` below the root is an
+ordinary file or folder.
 
 **SKL-7.** A catalogue given to `EntryOnlySkillProvider` goes through `without_reserved`. One that
-`load_skills()` returns is served without its reserved files, silently, so the warnings come once,
-when a skill is built, and never per request.
+`load_skills()` returns is served without its reserved files and its hidden paths, silently, so the
+warnings come once, when a skill is built, and never per request.
+
+## Hidden paths
+
+**SKL-24.** A hidden path is one with a segment, below the skill's root, whose name starts with `.`:
+a file or a folder, at any depth (`.env`, `.git/config`, `assets/.gitkeep`). It is never served:
+- it is in no `resources/list`, no folder's children or index, no `_manifest` and no `skills/list`
+  entry;
+- `resources/read` of its URI fails as a missing URI does;
+- a folder that holds only hidden paths is no folder (SKL-11).
+
+A hidden path never causes its skill to be dropped. `load_skill` does not enter a hidden folder, so
+nothing under it is read, counted against the limits or judged, and a symlink in `.venv/` is
+included in that. A hidden path is left out without a warning or an error, and a reserved name
+inside one is not warned of either. `load_skill` and `without_reserved` each log one DEBUG line per
+skill naming the hidden paths they left out.
 
 ## Listing and reading
 
