@@ -143,10 +143,12 @@ so warnings reach only the collector, and Python's `lastResort` no longer prints
 (TEL-21), first in the server's middleware, ahead of everything that can answer a request, with
 `user_id="omit"`. Every tool call, prompt render and resource read is then recorded on
 `mcp.server.operation.duration`, named and labelled by the OpenTelemetry MCP conventions. Unknown
-component names are left off, so the series stay bounded. Because it runs first, it records each
-request as the client sent it. That includes requests a server's own middleware rewrites further in,
-such as an address it strips a prefix from, and requests that middleware refuses. A resource read's
-label is the exception: TEL-21 takes it from the URI the providers saw.
+component names are left off, so the series stay bounded. A prompt render is labelled by the prompt's
+name, bounded by the prompts served, a plugin's prefixed name (PLUG-63) included, and carries no
+plugin label. Because it runs first, it records each request as the client sent it. That includes
+requests a server's own middleware rewrites further in, such as an address it strips a prefix from,
+and requests that middleware refuses. A resource read's label is the exception: TEL-21 takes it from
+the URI the providers saw.
 
 **TEL-17.** Metrics leave the server as `OTEL_METRICS_EXPORTER` says when `QuickMCP` configures the
 meter provider (TEL-13): pushed over OTLP by default, or served for scraping on a port of their own
@@ -228,16 +230,47 @@ built on `QuickMCP` gets it, with no line of its own.
 **TEL-21.** Call metrics (TEL-16) also record `resources/read` on `mcp.server.operation.duration`,
 labelled `mcp.resource.template`.
 
-- The label comes from the template lookup alone. A read whose URI matches a template is labelled
-  by that template's `uri_template`, a static resource included when its URI also matches a
-  template. A successful read that matches no template is labelled by its static URI.
+- The plugin layer labels a read first, from the request's build. A read of a served prompt or
+  agent file, or of a URI below a served skill's root or below a folder of prompt or agent files, is
+  labelled by a pattern and two more attributes, never by its URI:
+  - `kubed.plugin.library`: the first segment of the plugin's namespace, `grafana` for
+    `grafana/grafana-k6`;
+  - `kubed.plugin.name`: the plugin's `name`, `grafana-k6`.
+
+  In Prometheus these are `mcp_resource_template`, `kubed_plugin_library` and `kubed_plugin_name`.
+  A skill's name is never a label.
+- The plugin is a served file's own, or the skill's for anything below the skill's root, or, for
+  anything else below a folder of prompt or agent files, its index included, the first admitted
+  plugin with a file in the folder (PLUG-68). `{path}` is every segment between the library and the file's
+  name:
+
+  | A read of | `mcp.resource.template` |
+  |---|---|
+  | a skill's `SKILL.md` | `skill://{library}/{path}/SKILL.md` |
+  | a skill's `_manifest` | `skill://{library}/{path}/_manifest` |
+  | a skill folder's index, the skill's own root included | `skill://{library}/{path}/_index.md`, `skill://{library}/{path}/_index.json` |
+  | any other file of a skill | `skill://{library}/{path}` |
+  | a prompt or agent file | `prompts://{library}/{path}`, `agents://{library}/{path}` |
+  | a prompt or agent folder's index | `prompts://{library}/{path}/_index.md`, `prompts://{library}/{path}/_index.json`, and the same for `agents://` |
+
+  The root's `SKILL.md` and `_manifest` take their own patterns. A `SKILL.md` or `_manifest` in a
+  subfolder is any other file.
+- The lookup reads the build the request already pinned, never a file, so whether the file is there
+  doesn't decide the labels. It never pins: a read that pinned no build, a server's with no plugin
+  served among them, isn't the layer's.
+- Every other read is labelled from the template lookup. A read whose URI matches a template is
+  labelled by that template's `uri_template`, a static resource included when its URI also matches
+  a template. A successful read that matches no template is labelled by its static URI. A server's
+  own resources outside those are such reads, mcp-kb's `skill://<library>/_index.md` among them,
+  and are the server's to label.
 - The URI is the one the server's providers saw: never with a gateway prefix (GW-4), and never a
-  templated URI's values, so the series stay bounded. The plugin layer's `skill://`, `prompts://`
-  and `agents://` reads are labelled too.
-- A failed read whose URI matches a template keeps that template's label. A failed read that
-  matches no template, a static resource's included, carries no label, only the error attributes
-  the other methods get.
-- The recorded duration of a read includes the template lookup that labels it.
+  templated URI's values, so the series stay bounded.
+- A failed read keeps the layer's labels, or else the label of the template its URI matches. A
+  failed read that is neither the layer's nor a template's, a static resource's included, carries
+  no label, only the error attributes the other methods get. A read FastMCP counts as a routing
+  error, a missing file's among them, carries none of the three.
+- The read's span keeps the exact URI as `mcp.resource.uri`.
+- The recorded duration of a read includes the lookups that label it.
 - A read through the `read_resource` tool records both a `tools/call` and a `resources/read` point.
 
 **TEL-22.** A `subscriptions/listen` stream is the client's connection, not an operation.
