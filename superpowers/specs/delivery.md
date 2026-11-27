@@ -18,10 +18,14 @@ point. This area covers the inputs, their defaults, the resource tools and the i
 - A client with the server's plugins installed, by a bundle or any other way, sends
   `X-MCP-Via: local`: `resources/list`, `prompts/list`, `skills/list` and `agents/list` list none of
   the plugins' material, so nothing arrives twice, while a stale link still reads.
-- A hook that installs agents and commands from the server sends `X-MCP-Via: extension` on the
-  connections it serves: `prompts/list` leaves out the plugins' prompts, which the hook installs as
-  commands from their `prompts://` indexes, while `skills/list` and `agents/list`, which it installs
-  from, stay.
+- A client that takes skills by the Skills extension, as interactive Claude Code does, sends
+  `X-MCP-Via: extension` (`Kb-Via`, `Sf-Via`): `skills/list` lists the skills, the server's own
+  included, `resources/list` leaves them out, and prompts are still listed. Under `mcp` and
+  `extension` alike, the kb-agents hook installs the plugins' agents from `agents/list`, the only
+  path for agents until Claude Code takes the agents extension.
+- Each mode lists a skill one way: `mcp` as a resource row, `extension` in `skills/list`, `local`
+  by the installed plugin. A skill reads, and `skills/get` answers, in every mode. An explicit
+  `X-MCP-Listed` shows a kind as rows anyway.
 - A server's instructions say one thing to a client that reads the Skills extension and another to
   one that does not, and point where the material is for the mode the client sent.
 - A gateway route that cannot know its client injects a default header, and a client that sends
@@ -50,7 +54,7 @@ connection's URL:
 | `X-MCP-Resources` | `resources` | `on` (or `true`, `1`, `yes`), `off` (or `false`, `0`, `no`, `none`) | `on` |
 | `X-MCP-Listed` | `listed` | a comma-separated set of `skills`, `prompts` and `agents`; empty or `none` for none | `X-MCP-Via`'s preset, at its source (DLV-3, DLV-9) |
 | `X-MCP-Via` | `via` | `mcp`, `extension`, `local` | `mcp` |
-| `X-MCP-Max` | `max` | a whole number of 1 or more, or `all` for no cap; it counts skills only (DLV-17) | `100` |
+| `X-MCP-Max` | `max` | a whole number of 1 or more, at most 10 digits, or `all` for no cap; it counts skills only (DLV-17) | `100` |
 
 Values are matched case-insensitively, with spaces around them ignored. Of a repeated header or
 parameter the first value is read. An empty value is no value, and the next source answers, except
@@ -87,7 +91,8 @@ whole number, or None for the built-in one, from `DELIVERY_RESOURCES`, `DELIVERY
 lists none. A value its input does not take is dropped with one warning when `QuickMCP` is built,
 naming `config delivery.<attribute>`, and that source gives nothing. `Delivery` is the partial type
 `delivery_default` answers with (DLV-14): a `Protocol` of the same four read-only attributes, where
-`listed` may also be a collection of kinds and `max` a whole number, never a `bool`.
+`listed` may also be a collection of kinds and `max` a whole number, never a `bool`. A whole number
+of more than 10 digits is not taken, and is never turned into text to be checked.
 
 **DLV-5.** A value an input does not take is ignored, and the next source in DLV-3 answers: an
 invalid server header falls to the shared one, an invalid header to the query parameter, and so on
@@ -96,7 +101,8 @@ X-MCP-Listed`, `query parameter listed`) and the value, cut to 64 characters. On
 session, source and value when the request has a session, and once per source and value across the
 server when it has none, as on the 2026-07-28 protocol. The warnings remembered are bounded, the
 oldest forgotten first. Unknown kinds in `X-MCP-Listed` are dropped and the rest kept; a value with
-no kind left, other than an empty one or `none`, is not taken.
+no kind left, other than an empty one or `none`, is not taken. A `max` of more than 10 digits,
+leading zeros counted, is not taken from any source.
 
 **DLV-16.** `QuickMCP(..., header_prefix="Kb")` names the server's own headers. Every input read
 from a header is then read under two names, `X-MCP-<Name>`, the alias every kubed-mcp server answers
@@ -158,18 +164,20 @@ a provider (`add_provider`), is not checked.
 ## Listing
 
 **DLV-8.** `resources/list` shows the kinds `X-MCP-Listed` names, as the request resolved it
-(DLV-3): for `skills`, one row per skill (SKL-8); for `prompts`, one row per prompt, its
-`prompts://` file; for `agents`, one row per agent, its `agents://` file. A prompt's or agent's row
-is the row its folder lists it by (PLUG-68), its description and `_meta` included. Folders and
-indexes are never listed. The server's own resources, those no plugin serves, a catalogue it serves
-with `skills.serve` among them, are always listed. `prompts/list`, `skills/list` and `agents/list`
-do not change with it: they follow `X-MCP-Via` (DLV-10). `resources/list`'s skill rows are capped
-as DLV-17 says.
+(DLV-3): for `skills`, one row per skill (SKL-8), the plugins' and those of each catalogue the
+server serves with `skills.serve` alike; for `prompts`, one row per prompt, its `prompts://` file;
+for `agents`, one row per agent, its `agents://` file. A prompt's or agent's row is the row its
+folder lists it by (PLUG-68), its description and `_meta` included. Folders and indexes are never
+listed. The server's other own resources, those no plugin serves and no `skills.serve` catalogue
+holds, are always listed. `prompts/list`, `skills/list` and `agents/list` do not change with it:
+they follow `X-MCP-Via` (DLV-9, DLV-10). An explicit `X-MCP-Listed` that names a kind its
+`X-MCP-Via` lists elsewhere lists that kind twice, as the operator chose (DLV-9).
+`resources/list`'s skill rows are capped as DLV-17 says.
 
 ## Via
 
 **DLV-9.** `X-MCP-Via` is a preset. It sets `X-MCP-Listed`'s default in DLV-2, and
-says which of the plugins' prompts, skills and agents their own listings show. The preset ranks at
+says what `prompts/list`, `skills/list` and `agents/list` show. The preset ranks at
 the source of DLV-3 its `X-MCP-Via` came from, so the client's own mode wins over the server's:
 a client that sends `X-MCP-Via: local` lists none over a config that lists skills. An
 `X-MCP-Listed` from the same source or an earlier one still wins over the preset. A plugin is
@@ -177,29 +185,70 @@ installed on a `local` client by a [bundle](bundles.md) or any other way.
 
 | Via | `X-MCP-Listed` default | `prompts/list` | `skills/list` | `agents/list` |
 |---|---|---|---|---|
-| `mcp` | `skills` | the plugins' | the plugins' | the plugins' |
-| `extension` | none | none of the plugins' | the plugins' | the plugins' |
-| `local` | none | none of the plugins' | none of the plugins' | none of the plugins' |
+| `mcp` | `skills` | the plugins' and the server's own | none: no plugin's, and none of the server's own | the plugins' |
+| `extension` | none | the plugins' and the server's own | the plugins' and the server's own | the plugins' |
+| `local` | none | the server's own only | the server's own only | none of the plugins' |
 
-**DLV-10.** Hiding is unlisting, never unserving. A listing that shows none of the
-plugins' entries leaves out theirs alone: the server's own prompts, and the skills of a catalogue it
-serves with `skills.serve`, are always listed. In every mode each plugin prompt still answers
-`prompts/get`, each skill `skills/get`, each agent `agents/get`, and every file `resources/read`,
-all under the request's view (PLUG-54). Under `extension`, the hook installs the plugins' commands
-from their `prompts://` indexes (PLUG-68), so listing them in `prompts/list` too would show each
-twice.
+The Skills extension is declared in every mode, `directoryRead` included (SKL-20); only what the
+listings show follows `X-MCP-Via`. The mode comes from `X-MCP-Via` alone, never from what one
+request declares: a `skills/list` whose `_meta` declares the Skills extension is answered as its
+mode says. An `X-MCP-Listed` that wins over the preset (DLV-3) is honoured in every mode, even
+where it lists a kind twice: `skills` under `extension`, `prompts` or `agents` under `mcp`.
+
+**DLV-10.** Hiding is unlisting, never unserving. In every mode each plugin prompt still answers
+`prompts/get`, each skill `skills/get`, each agent `agents/get`, every file `resources/read` and
+every folder `resources/directory/read`, all under the request's view (PLUG-54). The server's own
+prompts are always in `prompts/list`. The skills of a catalogue it serves with `skills.serve` are
+listed as the plugins' are, one way per mode: in `resources/list` as `X-MCP-Listed` says (DLV-8),
+and in `skills/list` under `extension` and `local`, never under `mcp`. Under `mcp` and
+`extension`, the kb-agents hook installs the plugins' agents from `agents/list`; under `local`,
+the installed plugin brings them. A `skills/list` that lists none of the plugins' skills, under
+`mcp` and `local`, builds nothing for them, so a view that fails (PLUG-53) fails no such listing.
+
+This holds where `QuickMCP` resolves delivery. A catalogue served with `skills.serve` on a FastMCP
+server no `QuickMCP` wraps lists its skills in both `resources/list` and `skills/list`, as it
+always has.
+
+### Where each kind comes from
+
+| Via | skills | prompts | agents |
+|---|---|---|---|
+| `mcp` | `resources/list` rows, the server's own included | `prompts/list` | the kb-agents hook, from `agents/list` |
+| `extension` | `skills/list`, the server's own included | `prompts/list` | the kb-agents hook, from `agents/list` |
+| `local` | the installed plugin; the server's own in `skills/list` | the installed plugin; the server's own in `prompts/list` | the installed plugin |
+
+Agents switch the way skills do once Claude Code takes the agents extension (PLUG-27 is
+unchanged).
+
+### Edge cases
+
+| Case | What a client sees |
+|---|---|
+| `mcp`, `X-MCP-Listed` none | skills listed nowhere; every one reads, and `skills/get` answers; the instructions' `_index.md` finds them |
+| `mcp`, a `skills/list` whose `_meta` declares Skills | still `mcp`: no plugin's and none of the server's own skills listed |
+| `extension` with an explicit `X-MCP-Listed: skills` | skills in `skills/list` and as rows, both capped alike (the opt-in) |
+| `mcp` with an explicit `X-MCP-Listed: prompts` or `agents` | those kinds as rows and in `prompts/list` / `agents/list` (the opt-in) |
+| the server's own `skills.serve` skills | `mcp` rows; `extension` `skills/list`; `local` `skills/list`; rows anywhere an explicit `X-MCP-Listed` names `skills` |
+| a `skills.serve` catalogue on a FastMCP server no `QuickMCP` wraps | rows and `skills/list` both, in every request (DLV-10) |
+| a FastMCP server with a `skills.serve` catalogue mounted on a `QuickMCP` | its skills follow the `QuickMCP`'s mode, as its own do: the request is the `QuickMCP`'s |
+| `skills/get`, `resources/read`, `resources/directory/read` under any mode | answer, under the view |
+| a legacy 2025-11-25 session | resolved per request as on 2026-07-28; `initialize` declares Skills (SKL-22) in every mode |
+| the cap and the handshake count | the cap cuts the mode's listing; `Resolved.skills` counts it (DLV-11) |
+| `-p` / the SDK under `extension` | no skills listed: they never call `skills/list` (Known limits) |
+| an own `skills.serve` key shaped `<namespace>/<skill>`, so its URI is a plugin skill's, under `local` | listed in `skills/list`, yet `skills/get` answers nothing for it, and FastMCP's duplicate warning does not fire: a misconfiguration (a listing that shows none of the plugins' skills asks them for no URI, DLV-10) |
 
 ## The cap
 
 **DLV-17.** `X-MCP-Max` caps how many skills a listing shows. It counts skills alone, over the
 whole listing and not per page, before the listing is paged, so it caps the listing's total, not
-each page's. It cuts `skills/list`'s entries and the `SKILL.md` rows of `resources/list`, and so
-`list_resources`' (DLV-6). A prompt's or an agent's row, `prompts/list` and `agents/list` are never
-counted or cut. Which skills it keeps is a rule, the same on every call:
+each page's. It cuts the listing the request's mode lists skills in (DLV-9): the `SKILL.md` rows of
+`resources/list`, and so `list_resources`' (DLV-6), or `skills/list`'s entries. When an explicit
+`X-MCP-Listed` shows skills in both, it cuts both by the same rule. A prompt's or an agent's row,
+`prompts/list` and `agents/list` are never counted or cut. Which skills it keeps is a rule, the same on every call:
 
 1. The server's own skills, those of each catalogue it serves with `skills.serve`, are never cut
-   (DLV-8, DLV-10), and are listed as SKL-23 serves them. They all count toward the cap, those
-   `skills/list` withholds from a caller (SKL-23) included.
+   (DLV-8, DLV-10), and are listed wherever the mode lists skills, as SKL-23 serves them. They all
+   count toward the cap, those `skills/list` withholds from a caller (SKL-23) included.
 2. The plugins' skills fill the room left, `max` less the server's own skills, and never less
    than none. They are ranked by plugin, in the order the plugins were added (PLUG-4). Within a
    plugin they are ranked by skills folder, in the order read, and within a folder by name
@@ -209,15 +258,16 @@ counted or cut. Which skills it keeps is a rule, the same on every call:
    skill is.
 
 A skill from any other source, a mounted server's, is neither counted nor cut. A listing shows
-what it keeps in its own order: `skills/list` sorted by URI (SKL-23). Among the plugins' skills,
-`skills/list` keeps the first that fit of those it serves the caller, so one it withholds (SKL-23)
-gives its place to the next; `resources/list` fills the same room from the build's rows, so the
-two can differ by such a skill. Under `X-MCP-Via: local`,
-`skills/list` lists none of the plugins' skills (DLV-9), so none is cut there. A `resources/list`
-that lists skills anyway, by `X-MCP-Listed: skills`, keeps the first plugin rows that fit the same
-room, so it can show skills `skills/list` does not. Past the cap every skill still answers
-`skills/get`, and every file `resources/read`, its folders' `_index.md` and `_index.json`, its
-`_manifest` and `resources/directory/read` included (DLV-10). An instructions fn gets the numbers
+what it keeps in its own order: `skills/list` sorted by URI (SKL-23).
+
+When both listings show skills, `skills/list` keeps the first that fit of those it serves the
+caller, so one it withholds (SKL-23) gives its place to the next, and `resources/list` fills the
+same room from the build's rows: the two can differ by such a skill. Under `X-MCP-Via: local`,
+`skills/list` lists none of the plugins' skills (DLV-9), so none is cut there; a `resources/list`
+that lists skills anyway, by an explicit `X-MCP-Listed: skills`, keeps the first plugin rows that
+fit the same room. Past the cap every skill still answers `skills/get`, and every file
+`resources/read`, its folders' `_index.md` and `_index.json`, its `_manifest` and
+`resources/directory/read` included (DLV-10). An instructions fn gets the numbers
 as `Resolved.skills` (DLV-11), to say the list was cut and point at the rest.
 
 ## Instructions
@@ -233,12 +283,16 @@ as `Resolved.skills` (DLV-11), to say the list was cut and point at the rest.
 - `extensions`, a `frozenset` of the extension ids the client declares, empty when it declares
   none, or None when the request does not say. On `initialize` it is read from the request's
   `capabilities.extensions`, and on any other request from where FastMCP's
-  `client_supports_extension` reads it;
+  `client_supports_extension` reads it. Instructions key on `via`, not on it: no declaration
+  chooses a mode (DLV-9);
 - `max`, the cap the request took (DLV-17): a whole number, or None for no cap;
 - `skills`, a `kubed.mcp.delivery.SkillCount`, a frozen dataclass of `listed`, how many skills the
-  request's `skills/list` shows, the server's own included, and `cut`, how many of the plugins'
-  skills the cap left out of it. It is counted on `initialize` and `server/discover` for `fn`,
-  from the request's build (PLUG-55) and the server's own catalogues, never from a listing, so a
+  request lists, the server's own included, in the listing its mode lists skills in: under `mcp`
+  the `SKILL.md` rows of `resources/list`, as `X-MCP-Listed` gives them, and under `extension` and
+  `local` `skills/list`; and `cut`, how many of the plugins' skills the cap left out of that
+  listing. A listing that shows no plugin skill (`local`, or `mcp` with `X-MCP-Listed` leaving out
+  `skills`) cuts none, and counting it builds nothing. It is counted on `initialize` and
+  `server/discover` for `fn`, from the request's build (PLUG-55) and the server's own catalogues, never from a listing, so a
   skill `skills/list` withholds from a caller (SKL-23) is still counted. Anywhere else it is
   None, as it is on a server that serves no skill. A count that fails is left out, never failing
   the handshake: a view or build that fails is logged at error once per view and error, and the
@@ -286,3 +340,37 @@ only where a server needs one today:
 | `Visual Studio Code` | `resources` `off` | selenium-flow: VS Code reads no resources |
 
 A client with no `clientInfo` matches no row.
+
+### Captured declarations
+
+Why the table has no row for Claude Code. Claude Code 2.1.332 was captured on 2026-11-27 against
+an echo server that answers `server/discover` at 2026-07-28 and declares Skills:
+
+| Client | User-Agent | First request | Extensions declared | Calls `skills/list` |
+|---|---|---|---|---|
+| `claude -p` | `claude-code/2.1.332 (sdk-cli)` | `server/discover` 2026-07-28 | `tasks`, every request | never |
+| Agent SDK spawn (VS Code, stream-json) | `claude-code/2.1.332 (claude-vscode, agent-sdk/0.3.332)` | same | `tasks`, every request | never |
+| either, discover refused | — | `initialize` 2025-11-25 | none (`extensions` absent) | — |
+| interactive Claude Code (VS Code) | `claude-code/2.1.332 (claude-vscode, agent-sdk/0.3.332)` | same | `tasks`; plus `skills` on `skills/list` only | yes |
+
+- All send clientInfo `claude-code` / "Claude Code" / `2.1.332`, roots `listChanged`, and
+  elicitation form and url.
+- The interactive order is discover → `prompts/list` → `skills/list` → `resources/list` →
+  `tools/list`. A skill's `SKILL.md` is read with plain `resources/read`, declaring `tasks` only.
+  It never sends `initialize`, `subscriptions/listen`, `resources/templates/list`,
+  `resources/directory/read` or `skills/get`, and it shows a skill as `<server>:<skill>`.
+- Its discover is byte-for-byte the SDK spawn's, and its Skills declaration rides on one request.
+  So neither clientInfo nor a declaration chooses the mode: every client gets `X-MCP-Via`'s
+  default, `mcp`, unless it sends one.
+
+### Known limits
+
+- A config that interactive Claude Code shares with `claude -p`, the SDK or a generic subagent
+  cannot serve both natively. With `X-MCP-Via: extension` there, `-p` lists no skills, because it
+  never calls `skills/list`.
+- The recommendation: `-p`, the SDK and the runners use the default `mcp`, which works, subagents
+  included. `mcp` resources reach the most clients today; `extension` is newer and has gaps.
+- Untested, and easier said than done: a defined subagent (an agent file with frontmatter) might
+  carry its own MCP settings, such as another `X-MCP-Via`. It is for a later test, not a promise.
+- Claude Code and the MCP protocol move fast, and agentgateway 1.8
+  ([#82](https://github.com/kubed-io/quick-mcp/issues/82)) is pending. Either may change this.

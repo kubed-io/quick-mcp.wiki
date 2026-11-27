@@ -90,9 +90,10 @@ entry's `resources` (SEP-2640: *Resources*).
 ## Listing and reading
 
 **SKL-8.** `resources/list` shows one row per skill, its `SKILL.md`, with the skill's description. A
-plugin's skills are listed only when the request lists skills, as it does by default (DLV-8). No
-other file, no folder, no index and no manifest is listed, as a resource or as a
-template. Its row's name is FastMCP's (SKL-30; SEP-2640: *Resource Metadata*).
+plugin's skills, and those of a catalogue served with `skills.serve`, are listed only when the
+request lists skills, as it does by default under `mcp` (DLV-8). On a FastMCP server no `QuickMCP`
+wraps, a catalogue's rows are always listed (DLV-10). No other file, no folder, no index and no
+manifest is listed, as a resource or as a template. Its row's name is FastMCP's (SKL-30; SEP-2640: *Resource Metadata*).
 
 **SKL-9.** Every file of a skill reads by its exact URI, `skill://<path>/<file>`, as it is served:
 the bytes in the skill, as UTF-8 text when it is a text file (PLUG-75) and as a blob otherwise, a
@@ -102,7 +103,7 @@ a whole skill through it, with or without the Skills extension. SEP-2640 names F
 `_manifest` as diverging from its design (SEP-2640: *Backward Compatibility*). It is no SEP
 surface: a host acting on a skill uses the skill's entry. It lists the same files as the entry,
 with the same digests and sizes (SKL-23), and is kept for `Client.read_skill` and for
-resource-mode clients.
+clients under `X-MCP-Via: mcp` (DLV-9).
 
 **SKL-10.** A file's description is the skill's description for `SKILL.md`; the first `# ` heading
 outside a code fence for a Markdown file; and `File from <name> skill` for any other file, a
@@ -194,7 +195,7 @@ Each rule carries the SEP section it comes from:
   `allowed-tools` and any other. A header that JSON cannot hold verbatim, such as a bare YAML
   date or `.nan`, refuses the skill (SKL-5), so no entry renders one otherwise
   (SEP-2640: *Frontmatter*).
-- `skills/get` answers for a skill no listing names, as under `X-MCP-Via: local` (DLV-9, DLV-10)
+- `skills/get` answers for a skill no listing names, as under `mcp` and `local` (DLV-9, DLV-10)
   (SEP-2640: *Retrieval via `skills/get`*).
 - The envelope is SEP-2640: *Enumeration via `skills/list`*'s, and its paging is SKL-28.
 - Behind a gateway an entry's URIs are structured and never prefixed (GW-8,
@@ -207,12 +208,12 @@ Each rule carries the SEP section it comes from:
 (SEP-2640: *Resources*).
 
 **SKL-26.** `<folder>/_index.md`, `<folder>/_index.json` and `skill://<path>/_manifest` are views
-for resource-mode clients. They are found by exact URI and are not files of the skill, so they are
-in no entry's `resources` (SKL-6, SKL-12). A host acting on a skill treats a read of an unlisted
-file as a verification failure, equal to a digest mismatch (SEP-2640: *Integrity and
-verification*), so it refuses these reads. A skill's `SKILL.md` must not link to them.
+for clients under `X-MCP-Via: mcp` (DLV-9). They are found by exact URI and are not files of the
+skill, so they are in no entry's `resources` (SKL-6, SKL-12). A host acting on a skill treats a
+read of an unlisted file as a verification failure, equal to a digest mismatch (SEP-2640:
+*Integrity and verification*), so it refuses these reads. A skill's `SKILL.md` must not link to them.
 `NameTheIndex`'s hint (SKL-18) and a server's instructions that name a `_manifest` are for
-resource-mode clients and for proxies that refuse unknown methods.
+clients under `X-MCP-Via: mcp` (DLV-9) and for proxies that refuse unknown methods.
 
 **SKL-27.** A catalogue never nests one skill inside another (SKL-2). A `SKILL.md` in a folder
 below a skill's root is an ordinary file of that skill, listed in its entry's `resources`, and has
