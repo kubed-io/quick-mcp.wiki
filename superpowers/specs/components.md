@@ -124,8 +124,9 @@ Each field's env var and flag are used exactly as written (CFG-7).
 
 The transports are the ones FastMCP's `run` takes. The level is read case-insensitively, a
 subclass's restated `log_level` included, so `LOG_LEVEL=info` loads as `INFO`. The graceful timeout
-is the seconds in-flight HTTP requests get to finish when the server stops (APP-15); stdio doesn't
-read it. A subclass that changes a default restates `Field(default, env=..., arg=...)` on each field
+is the seconds in-flight HTTP requests get to finish when the server stops (APP-15): a stop by
+signal ends listen streams at once; a programmatic stop waits up to `graceful_timeout` for them.
+stdio doesn't read it. A subclass that changes a default restates `Field(default, env=..., arg=...)` on each field
 it changes, as `host: str = Field("0.0.0.0", env="HOST", arg="--host")`. pydantic drops a field's
 metadata when a subclass redefines it, so a bare `host: str = "0.0.0.0"` is refused when the config
 is composed (CFG-3): `serving.host: redefines ServingSettings.host without its env='HOST' and

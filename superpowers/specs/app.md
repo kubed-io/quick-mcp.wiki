@@ -126,4 +126,8 @@ life of the process.
 **APP-15.** On HTTP, open `subscriptions/listen` streams end cleanly when the server begins to stop,
 on a stop signal: each gets a complete response with an empty final body, and nothing is logged
 above DEBUG for it. Every other request keeps `graceful_timeout` seconds to finish. A request still
-running past `graceful_timeout` is cancelled, and uvicorn logs it.
+running past `graceful_timeout` is cancelled, and uvicorn logs it. A stop by signal ends listen
+streams at once; a programmatic stop waits up to `graceful_timeout` for them. The listen-ender
+hooks uvicorn's signal handler, so a stop made by setting `should_exit` directly leaves open
+listen streams to uvicorn, which waits out the full `graceful_timeout` while one is open. A server
+that stops itself in code can set `graceful_timeout` lower.
