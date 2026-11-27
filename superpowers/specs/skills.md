@@ -4,7 +4,9 @@ The rules every served skill follows: how a catalogue of skills becomes resource
 and what is only read, the folders as directory resources with their index files, and the Skills
 extension. The plugin layer applies them to the skills of every plugin it serves; a server does not
 call them on its own. This area covers `kubed/mcp/skills.py` and
-`kubed.mcp.protocol.AdvertiseLegacyExtensions`.
+`kubed.mcp.protocol.AdvertiseLegacyExtensions`. The Skills extension is
+[SEP-2640](https://modelcontextprotocol.io/seps/2640-skills-extension) (Final). A rule that
+carries one of its sections cites it as (SEP-2640: *section*).
 
 ## Use cases
 
@@ -51,9 +53,10 @@ call adds neither again.
 files, less its hidden paths (SKL-24). It makes the checks `Skill.from_directory` makes, with its
 wording, and is strict. A folder FastMCP refuses returns None, with one error naming the folder and
 the reason. FastMCP refuses a folder for its frontmatter, for a name that is not the folder's, for a
-symlink or special file outside a hidden path, or for more than 512 files or 16 MiB. The limits are
-counted before any file is read, and hidden paths are not counted. A folder with no `SKILL.md` is no
-skill: None, with a warning. A loaded skill comes back without its reserved files (SKL-6).
+symlink or special file outside a hidden path, or for more than 512 files or 16 MiB (SEP-2640:
+*Limits*; every other path: SKL-29). The limits are counted before any file is read, and hidden
+paths are not counted. A folder with no `SKILL.md` is no skill: None, with a warning. A loaded skill
+comes back without its reserved files (SKL-6).
 
 ## Reserved names
 
@@ -81,19 +84,25 @@ A hidden path never causes its skill to be dropped. `load_skill` does not enter 
 nothing under it is read, counted against the limits or judged, and a symlink in `.venv/` is
 included in that. A hidden path is left out without a warning or an error, and a reserved name
 inside one is not warned of either. `load_skill` and `without_reserved` each log one DEBUG line per
-skill naming the hidden paths they left out.
+skill naming the hidden paths they left out. Being no file of the skill, a hidden path is in no
+entry's `resources` (SEP-2640: *Resources*).
 
 ## Listing and reading
 
 **SKL-8.** `resources/list` shows one row per skill, its `SKILL.md`, with the skill's description. A
 plugin's skills are listed only when the request lists skills, as it does by default (DLV-8). No
-other file, no folder, no index and no manifest is listed, as a resource or as a template.
+other file, no folder, no index and no manifest is listed, as a resource or as a
+template. Its row's name is FastMCP's (SKL-30; SEP-2640: *Resource Metadata*).
 
 **SKL-9.** Every file of a skill reads by its exact URI, `skill://<path>/<file>`, as it is served:
 the bytes in the skill, as UTF-8 text when it is a text file (PLUG-75) and as a blob otherwise, a
 `.md` file as `text/markdown` with its frontmatter kept. `skill://<path>/_manifest` is FastMCP's
 file listing, every file with its size and SHA-256. FastMCP's `Client.read_skill` reads and verifies
-a whole skill through it, with or without the Skills extension.
+a whole skill through it, with or without the Skills extension. SEP-2640 names FastMCP's per-skill
+`_manifest` as diverging from its design (SEP-2640: *Backward Compatibility*). It is no SEP
+surface: a host acting on a skill uses the skill's entry. It lists the same files as the entry,
+with the same digests and sizes (SKL-23), and is kept for `Client.read_skill` and for
+resource-mode clients.
 
 **SKL-10.** A file's description is the skill's description for `SKILL.md`; the first `# ` heading
 outside a code fence for a Markdown file; and `File from <name> skill` for any other file, a
@@ -120,11 +129,12 @@ extension (SKL-21) and `NameTheIndex` (SKL-18) ask every provider in `server.pro
 one, per request, and take the first answer that is not None.
 
 **SKL-14.** `resources/directory/read` takes a required, non-empty `uri` and an optional `cursor`,
-and returns `{"resources": [...]}`, a page of at most 100 children, with `nextCursor` while more
-remain. It matches `uri` as GW-4 leaves it: less the request's prefix, its dot segments resolved. A
-`uri` that names no folder, a file's or one with a trailing slash included, fails with `-32602` and
-`Directory not found`. A `cursor` is the decimal offset of a child, from 1 to one less than the
-number of children; any other fails with `-32602` and `Invalid directory cursor`.
+and returns `{"resultType": "complete", "resources": [...]}`, a page of at most 100 children, with
+`nextCursor` while more remain. It matches `uri` as GW-4 leaves it: less the request's prefix, its
+dot segments resolved. A `uri` that names no folder, a file's or one with a trailing slash included,
+fails with `-32602` and `Directory not found`. A `cursor` is the decimal offset of a child, from 1
+to one less than the number of children; any other fails with `-32602` and
+`Invalid directory cursor` (SEP-2640: *Directory Listing*).
 
 **SKL-15.** Beside each folder are two files, read with plain `resources/read`, so they pass a
 proxy that refuses methods it does not know:
@@ -140,7 +150,7 @@ proxy that refuses methods it does not know:
 
 **SKL-17.** `_manifest` and the indexes answer different questions: the manifest is every file of
 one skill, recursive, with sizes and digests, for fetching and verifying a whole skill; an index is
-one folder's direct children, for browsing.
+one folder's direct children, for browsing. Neither is a file of the skill (SKL-26).
 
 **SKL-18.** A folder serves no content. `resources/read` of a folder URI fails as a missing URI
 does, `-32602` with `data` `{"uri": <uri>}`, and `NameTheIndex` makes the message name the index:
@@ -159,18 +169,69 @@ only what it lacks. It declares `{"directoryRead": true}`, binds FastMCP's own `
 extension registered on the server before it binds it already (the plugin layer's agents extension,
 PLUG-68). Its
 `clone()` is the same class, so a server that mounts one serving skills registers this extension,
-not FastMCP's. Each addition goes when FastMCP ships it.
+not FastMCP's. Each addition goes when FastMCP ships it (SEP-2640: *Capability Declaration*).
 
 **SKL-21.** `resources/directory/read` answers from the server's providers (SKL-13), inside a
 FastMCP `Context`, so a catalogue loaded per request is loaded once for it.
 
 **SKL-22.** `AdvertiseLegacyExtensions(declared)` is a middleware that adds each extension in
 `declared` to a legacy `initialize` reply's `capabilities.extensions`, beside any already there.
-FastMCP declares extensions only in `server/discover`, though it answers their methods in both eras.
+FastMCP declares extensions only in `server/discover`, though it answers their methods in both eras
+(SEP-2640: *Capability Declaration*).
 
 **SKL-23.** The entries, their results and their caching are FastMCP's: an entry names every file
 of a skill, `SKILL.md` included, with its `sha256:` digest and size, and is offered only while
 every file it names reads, for this caller, as the file it lists. `skills/list` returns
 `{"resultType": "complete", "ttlMs": 0, "cacheScope": "private", "skills": [...]}`, sorted by URI,
 and pages as FastMCP pages every list. `skills/get` returns the same envelope with `skill`, and any
-URI that is not, as GW-4 leaves it, an entry's `SKILL.md` fails with `-32602` and `Unknown skill URI: <uri>`.
+URI that is not, as GW-4 leaves it, an entry's `SKILL.md` fails with `-32602` and
+`Unknown skill URI: <uri>`.
+Each rule carries the SEP section it comes from:
+- Every entry names each file once, `SKILL.md` included (SEP-2640: *Resources*).
+- A digest is `sha256:` and 64 lowercase hex characters, and both it and `size` are over the
+  bytes `resources/read` returns (SEP-2640: *Integrity and verification*).
+- `frontmatter` is the `SKILL.md` header verbatim, every field kept: `license`, `metadata`,
+  `allowed-tools` and any other. A header that JSON cannot hold verbatim, such as a bare YAML
+  date or `.nan`, refuses the skill (SKL-5), so no entry renders one otherwise
+  (SEP-2640: *Frontmatter*).
+- `skills/get` answers for a skill no listing names, as under `X-MCP-Via: local` (DLV-9, DLV-10)
+  (SEP-2640: *Retrieval via `skills/get`*).
+- The envelope is SEP-2640: *Enumeration via `skills/list`*'s, and its paging is SKL-28.
+- Behind a gateway an entry's URIs are structured and never prefixed (GW-8,
+  [#82](https://github.com/kubed-io/quick-mcp/issues/82)).
+
+## SEP-2640 conformance
+
+**SKL-25.** Every entry's `resources` is an array naming every file the skill serves. No entry is
+`"dynamic"`: every skill served is a fixed set of files, built before it is served
+(SEP-2640: *Resources*).
+
+**SKL-26.** `<folder>/_index.md`, `<folder>/_index.json` and `skill://<path>/_manifest` are views
+for resource-mode clients. They are found by exact URI and are not files of the skill, so they are
+in no entry's `resources` (SKL-6, SKL-12). A host acting on a skill treats a read of an unlisted
+file as a verification failure, equal to a digest mismatch (SEP-2640: *Integrity and
+verification*), so it refuses these reads. A skill's `SKILL.md` must not link to them.
+`NameTheIndex`'s hint (SKL-18) and a server's instructions that name a `_manifest` are for
+resource-mode clients and for proxies that refuse unknown methods.
+
+**SKL-27.** A catalogue never nests one skill inside another (SKL-2). A `SKILL.md` in a folder
+below a skill's root is an ordinary file of that skill, listed in its entry's `resources`, and has
+no entry of its own: `skills/get` of its URI fails as SKL-23 says (SEP-2640: *Nested skills*).
+
+**SKL-28.** A known deviation. `skills/list` is FastMCP's handler, and with no list page size set
+it is one page and ignores any cursor. The base protocol says an invalid cursor SHOULD fail with
+`-32602`. With `list_page_size` set it pages, a `nextCursor` round-trips, an entry is never split,
+and an invalid cursor fails with `-32602`. It is FastMCP's to change, and this package does not
+replace the handler (SEP-2640: *Enumeration via `skills/list`*).
+
+**SKL-29.** No served skill exceeds 512 files or 16 MiB (SEP-2640: *Limits*). `load_skill` counts
+them before reading and never counts hidden paths (SKL-5, SKL-24). FastMCP's `Skill` constructors
+(`Skill.from_files`, `Skill(...)` and `Skill.from_directory`) build every other skill: a
+catalogue's, a per-request one's and a rewritten one's. They refuse one over the limits with the
+same wording, counting every file given, hidden paths included, which are then left out (SKL-24). A
+rewrite that takes a skill over a limit fails it as PLUG-59 says. Reserved files are counted, then
+dropped (SKL-6).
+
+**SKL-30.** FastMCP's `SKILL.md` row (SKL-8) is named `<path>/SKILL.md`, the skill's path in its
+catalogue (for example `demo-skill/SKILL.md`), not the frontmatter `name` that SEP-2640's
+*Resource Metadata* says it SHOULD be. The row is FastMCP's and is kept.
