@@ -17,7 +17,8 @@ dashboard approval), so it needs no `extends`.
 
 **Tech Stack:** Renovate's repository config (JSON), GitHub Actions.
 
-**Spec:** #94's brief, approved by Dr K on 2026-11-27. This plan is the record: there's no separate
+**Spec:** #94's brief, approved by Dr K on 2026-11-27, with the rule's description amended on #95
+to name both installs that break. This plan is the record: there's no separate
 spec file, because the change adds no requirement and edits none.
 
 ## The design this settles
@@ -27,7 +28,11 @@ spec file, because the change adds no requirement and edits none.
   `extends`, no other rule. The global config already sets everything else.
 - **The reason, in the description:** pyroscope-io, which the `telemetry` extra installs and `test`
   pulls in, has no cp315 wheel (1.4.0 stops at cp314), and its sdist needs a Rust toolchain. So
-  `pip install .[test,tasks]` in `test.yml` fails on 3.15.
+  on 3.15 two installs fail, and the description names both:
+  - `pip install .[test,tasks]` in `test.yml`, because `[test]` pulls in `[telemetry]`
+  - `pip install --editable '.[telemetry]'` in `lint.yml`'s Dependency Audit (line 79)
+
+  *(Dr K, 2026-11-27, on #95: the description says everything that breaks on 3.15.)*
 - **The lifting condition, in the description:** once pyroscope-io publishes cp315 wheels, delete
   the rule and move every pin to 3.15 in the same change: `lint.yml`, `package.yml`, the `test.yml`
   matrix, the pyproject classifiers and PKG-8.
@@ -37,7 +42,8 @@ spec file, because the change adds no requirement and edits none.
 
 ## Global Constraints
 
-- The description is the approved draft below, word for word. It names no person.
+- The description is the text in Task 1, Step 1, word for word: the draft approved on #94, with the
+  Dependency Audit install added on #95. It names no person.
 - `allowedVersions` is exactly `"<3.15"`, so 3.14 patch releases are still allowed.
 - `.github/` and `pyproject.toml` are not touched. No file claims 3.15 except `renovate.json`.
 - No changelog line: the pull request takes the `no changelog` label and no `release:*` label, so it
@@ -81,7 +87,7 @@ spec file, because the change adds no requirement and edits none.
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "packageRules": [
     {
-      "description": "Hold the interpreter at 3.14: pyroscope-io (kubed-mcp[telemetry], which [test] pulls in) ships no cp315 wheel, and its sdist needs a Rust toolchain, so `pip install .[test,tasks]` in test.yml fails on 3.15. Lift this rule once pyroscope-io publishes cp315 wheels, then move lint.yml, package.yml, the test.yml matrix, the pyproject classifiers and spec PKG-8 to 3.15 together.",
+      "description": "Hold the interpreter at 3.14: pyroscope-io (kubed-mcp[telemetry], which [test] pulls in) ships no cp315 wheel, and its sdist needs a Rust toolchain, so on 3.15 both `pip install .[test,tasks]` in test.yml and the Dependency Audit's `pip install --editable '.[telemetry]'` in lint.yml fail. Lift this rule once pyroscope-io publishes cp315 wheels, then move lint.yml, package.yml, the test.yml matrix, the pyproject classifiers and spec PKG-8 to 3.15 together.",
       "matchDepNames": ["python"],
       "allowedVersions": "<3.15"
     }
