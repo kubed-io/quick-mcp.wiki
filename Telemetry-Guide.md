@@ -50,9 +50,12 @@ In that session, `otel` cost no more than `off`.
 
 ## What a real server pays
 
-These figures are a floor for a bare server with one tool, not an estimate for a real one. Seen in
-production, not measured by the script: mcp-kb went from 7–10m with profiles off to 27–28m with
-them on, and selenium-flow from about 55m to about 80m. Set a limit from your own server's figures.
+These figures are a floor for a bare server with one tool, not an estimate for a real one. The
+CPU sampler's cost grows with the server, with more threads and deeper stacks to sample. On one
+mcp-kb build in production, measured over an hour each way, turning `profile_cpu` off took it
+from 27 millicores to 14, a median of 25 to 12. That is about 13 millicores, against 3 on the
+bare server from `both` to `memory`, since mcp-kb kept sampling allocations. Set a limit from
+your own server's figures.
 
 ## Lowering it
 
@@ -64,14 +67,15 @@ telemetry:
 ```
 
 or `TELEMETRY_PROFILE_CPU=false`. It gives up CPU flame graphs and keeps allocation profiles. On the
-bare server it takes idle from 5 millicores to 2, the `memory` row.
+bare server it takes idle from 5 millicores to 2, the `memory` row. On mcp-kb in production it took
+27 millicores to 14.
 
 The other switch is `profile_memory: false`, or `TELEMETRY_PROFILE_MEMORY=false`. It gives up
 allocation profiles and keeps CPU flame graphs.
 
-Under load, neither single switch saves much that this measurement can show. The two samplers
-together add about 5 millicores over `off`, and what turning one of them off saves couldn't be told
-apart from the spread of the runs.
+Under load, neither single switch saves much that the bare-server measurement can show. The two
+samplers together add about 5 millicores over `off`, and what turning one of them off saves
+couldn't be told apart from the spread of the runs.
 
 Two further steps:
 
