@@ -180,7 +180,7 @@ anything is read.
 **PLUG-16.** A skill is served at `skill://<namespace>/<name>/SKILL.md`, `<name>` being its folder's
 name, one level below the skills folder it was found in (PLUG-19). So on a server named
 `selenium-flow`, `skills/lint/` is `skill://selenium-flow/lint/SKILL.md` by default and
-`skill://kit/lint/SKILL.md` under `kit`. A declared skills folder that is a skill itself is its own
+`skill://kit/lint/SKILL.md` under `kit`. A skills folder that is a skill itself is its own
 name. A skill's sections, resources and helpers are files in its own
 folder, read through its `SKILL.md`.
 
@@ -220,15 +220,18 @@ one address at a time (PLUG-66), so they refuse no namespace.
 
 ## Skills
 
-**PLUG-19.** A plugin's skills are, in each of its skills folders, every folder directly in it holding a
-`SKILL.md`, in name order: one level only, as Claude Code loads them. A skill owns everything under its
-folder, so no folder below one is searched, and a dot folder is never searched. A declared skills path
-that is not a folder inside the root is noted `skills entry '<path>' is not a folder in the plugin`.
+**PLUG-19.** A plugin's skills are found as Claude Code finds them, in each of its skills folders
+(PLUG-13). A skills folder that itself holds a `SKILL.md`, `skills/` or a declared path, is that one
+skill. Any other skills folder holds as skills each folder directly in it that holds a `SKILL.md`,
+in name order: one level only, so no folder below one is searched, and a dot folder is never
+searched. Anything else is silently not a skill, as Claude Code passes it over: a folder that holds
+no `SKILL.md` directly, and a `SKILL.md` deeper than one level below a skills folder, earn no note,
+no warning and no log line. A `SKILL.md` inside a skill's folder, `skills/x/inner/SKILL.md`, is one
+of that skill's files (PLUG-20, SKL-8), never a skill of its own. A declared skills path that is not
+a folder inside the root is noted `skills entry '<path>' is not a folder in the plugin`.
 
-**PLUG-40.** A `SKILL.md` deeper in a skills folder, `skills/group/nested/SKILL.md`, is not served,
-and noted `<path> is not served: a skill is one folder below its skills folder`, its path from the
-plugin root. One that another skills folder serves, a declared `.` reading `skills/x/` say, is not
-noted.
+**PLUG-40.** *Withdrawn (quick-mcp#76).* A `SKILL.md` deeper than one level below a skills folder was
+noted as not served. It is now silently not a skill (PLUG-19).
 
 **PLUG-20.** Each skill is loaded strictly with `load_skill` (SKL-5), without its hidden paths
 (SKL-24): one FastMCP refuses is not served, with an error naming its folder and the reason, and the
