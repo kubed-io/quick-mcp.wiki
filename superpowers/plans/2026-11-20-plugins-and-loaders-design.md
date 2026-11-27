@@ -18,7 +18,9 @@
 > - commands and agents are read from a folder's direct `*.md` files, and a `commands` object map is
 >   noted and not served: both stay with kb's switch (PLUG-13, PLUG-21, PLUG-28);
 > - the agents extension is declared once a server has a plugin, whatever it holds (PLUG-27);
->   selenium-flow's "agents only with the skill" is its own `mcp.skill` switch, not a core rule.
+>   selenium-flow's "agents only with the skill" is its own `mcp.skill` switch, not a core rule;
+> - a `SKILL.md` deeper than one level is no longer noted (PLUG-40 withdrawn, #76): it is silently
+>   not a skill, as Claude Code passes it over (PLUG-19).
 > **Built (11-23, for 0.1.1):** Layout and names, as approved by Dr K: commands and agents at any
 > depth with `_`-joined names, skills one level only, usable names, the manifest's `skills` adding to
 > the scan and the default-folder note (PLUG-13, PLUG-16, PLUG-19, PLUG-21, PLUG-22, PLUG-28,
