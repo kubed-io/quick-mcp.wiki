@@ -86,12 +86,14 @@ arguments are filled in, so an address an argument brings is prefixed too, and o
 is not prefixed again. The instructions take the prefix as DLV-11 says, and the resource tools'
 results as DLV-6 says.
 
-**GW-8.** A structured address is never prefixed, since the gateway prefixes it itself:
-a listing row's `uri` and `name`, a template's `uriTemplate`, a Skills entry's `uri` and each file
-`uri`, a folder child's `uri`, and an agent's `_meta["io.kubed/agent"]` skills. A Skills entry's
-`frontmatter` is text and is prefixed, the same text its `SKILL.md` holds. A `_manifest` holds paths,
-not addresses, so it is the same with a prefix or without one, apart from the digests and sizes of
-the files the prefix changed.
+**GW-8.** A structured address is never prefixed, since the gateway prefixes it itself: a listing
+row's `uri` and `name`, a template's `uriTemplate`, a Skills entry's `uri` and each file `uri`, a
+folder child's `uri`, and an agent's `_meta["io.kubed/agent"]` skills. A Skills entry's
+`frontmatter` is text and is prefixed, the same text its `SKILL.md` holds. A `_manifest` holds
+paths, not addresses, so it is the same with a prefix or without one, apart from the digests and
+sizes of the files the prefix changed. Behind agentgateway this waits on its 1.8 release, which
+prefixes a Skills entry's `uri` and each file's `uri` itself
+([#82](https://github.com/kubed-io/quick-mcp/issues/82)).
 
 **GW-9.** The resolved prefix is reported in `_meta["io.kubed/delivery"]` as DLV-12
 says.
