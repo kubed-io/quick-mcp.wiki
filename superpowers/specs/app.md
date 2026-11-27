@@ -94,15 +94,18 @@ the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s 
 
 ## Running
 
-**APP-7.** `run()` reads the `serving` section (CMP-4): `transport`, `host`, `port` and
-`log_level`, as the config loaded them at construction.
+**APP-7.** `run()` reads the `serving` section (CMP-4): `transport`, `host`, `port`,
+`log_level` and `graceful_timeout`, as the config loaded them at construction.
 
 **APP-8.** `mcp.run(**http_options)` takes no serving settings of its own. A `transport`, `host`,
 `port`, `log_level` or `show_banner` in `http_options` is a `TypeError` before anything runs, and
 serving hasn't started. It names the key and where it is set: `run() takes no 'port': set
 serving.port in the config (PORT, --port, a serving: file key) or through hooks={'serving': ...}`,
-or for `show_banner`, `run() takes no 'show_banner': no banner is ever printed`. Serving starts
-when it is called, so `mcp.auth` is fixed from then on (APP-2).
+or for `show_banner`, `run() takes no 'show_banner': no banner is ever printed`. A
+`uvicorn_config` holding `timeout_graceful_shutdown` is the same `TypeError`: `run() takes no
+uvicorn_config['timeout_graceful_shutdown']: set serving.graceful_timeout in the config
+(GRACEFUL_TIMEOUT, --graceful-timeout, a serving: file key) or through hooks={'serving': ...}`.
+Serving starts when it is called, so `mcp.auth` is fixed from then on (APP-2).
 
 **APP-9.** Before serving, `run()` sets the root logger's level from `log_level`. It calls
 `logging.basicConfig()` first when the root logger has no handler, and adds none when it has one.
@@ -111,9 +114,16 @@ logger and makes it propagate, so FastMCP's records reach whatever handlers the 
 
 **APP-10.** On `stdio`, `run()` serves with `transport="stdio"` and `show_banner=False`, and
 nothing else. On any other transport it serves with that transport, `host`, `port` and
-`show_banner=False`, plus `http_options` unchanged (`path`, `middleware`, `uvicorn_config`).
+`show_banner=False`, plus `http_options`. Its `uvicorn_config` is the caller's, with
+`timeout_graceful_shutdown` set to `graceful_timeout`. Its `middleware` is the listen-ender
+(APP-15) first, then the caller's. The rest of `http_options`, such as `path`, is unchanged.
 No banner is ever printed, so FastMCP never asks PyPI for a newer release at start.
 
 **APP-11.** `run()` never passes a log level to FastMCP: given one, FastMCP's run puts its own
 handlers back on the `fastmcp` logger, undoing APP-9. It also stops that logger propagating, for the
 life of the process.
+
+**APP-15.** On HTTP, open `subscriptions/listen` streams end cleanly when the server begins to stop,
+on a stop signal: each gets a complete response with an empty final body, and nothing is logged
+above DEBUG for it. Every other request keeps `graceful_timeout` seconds to finish. A request still
+running past `graceful_timeout` is cancelled, and uvicorn logs it.
