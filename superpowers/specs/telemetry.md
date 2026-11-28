@@ -18,7 +18,7 @@ never asks for it carries nothing.
   joins the two.
 - An operator opens a flame graph's frame at its source line: in the server's own code at the commit
   its image was built from, or in kubed-mcp, FastMCP or the standard library at the version the image
-  installed. *(proposed)*
+  installed.
 - Someone installs a server from PyPI without the extra: no telemetry package is installed or imported,
   and the server runs as before. Their image builds can opt in with `kubed-mcp[telemetry]`.
 
@@ -343,7 +343,7 @@ shows each request's wait.
 
 ## Source links
 
-**TEL-26.** *(proposed)* `python -m kubed.mcp.pyroscope`, run inside the server's built image, writes
+**TEL-26.** `python -m kubed.mcp.pyroscope`, run inside the server's built image, writes
 the `.pyroscope.yaml` that Pyroscope reads from the server's repository at `service_git_ref`
 (TEL-25). It also checks a committed copy against the image. Only the image's paths and versions are
 true, so the command takes no paths or versions as flags.
@@ -395,7 +395,7 @@ It maps these, in this order, each with `language: python`:
     - fastmcp-slim isn't installed;
     - kubed-mcp's or fastmcp-slim's files hold no package, as in an editable install.
 
-**TEL-27.** *(proposed)* The refs and repositories that TEL-26 maps to:
+**TEL-27.** The refs and repositories that TEL-26 maps to:
 
 - **kubed-mcp's ref**, from its installed version:
   - a final `X.Y.Z` is the tag `vX.Y.Z`;
