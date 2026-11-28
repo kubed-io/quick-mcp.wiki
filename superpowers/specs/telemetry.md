@@ -90,7 +90,7 @@ them. A key in `tags` overrides the one from the environment.
 **TEL-10.** Profiles carry no per-call labels. The profiler's labels belong to an OS
 thread, and an async server runs many calls on one, so a tool's name would land on other tools' samples.
 
-**TEL-25.** Each profile is also labelled with the build it runs:
+**TEL-25.** Each profile is also labelled with the source its image was built from:
 
 - `service_repository` comes from `SERVICE_REPOSITORY`, the repository's GitHub URL, such as
   `https://github.com/example/server`.
@@ -379,8 +379,10 @@ It maps these, in this order, each with `language: python`:
   `fastmcp-slim`, kept in FastMCP's repository under `fastmcp_slim/`.
 - **Prefixes.** Each mapping's `path` lists the installed directory, ending in `/`, twice: with its
   leading `/` and without it. The directory is the one the interpreter imports from, with symlinks
-  left unresolved. A longer prefix wins in Pyroscope, so an image without a venv, whose site-packages
-  sits inside the standard library's directory, still maps each package to its own source.
+  left unresolved. The distribution is the installed one, looked up on the interpreter's path
+  without the working directory, so a source checkout the image was built in doesn't stand in for
+  it. A longer prefix wins in Pyroscope, so an image without a venv, whose site-packages sits
+  inside the standard library's directory, still maps each package to its own source.
 - **Each distribution is mapped once,** by its first row. So `--write kubed-mcp` maps kubed-mcp's
   package to a local path.
 - **The header.** The file opens with a comment naming the command that wrote it, with the

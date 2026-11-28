@@ -1,7 +1,7 @@
-# What telemetry costs
+# Telemetry Guide
 
-This page says what each signal costs a bare kubed-mcp server in CPU, and how to lower that cost
-with today's settings.
+This page says what each signal costs a bare kubed-mcp server in CPU and how to lower that cost
+with today's settings. It also says how to link a server's profiles to their source on GitHub.
 
 ## What it costs
 
@@ -127,3 +127,69 @@ TELEMETRY_PROFILES=<pyroscope address> python scripts/profile_cost.py measure --
 
 The settings are TEL-2, and what each sampler does is TEL-8, both in the spec's
 [telemetry area](https://github.com/kubed-io/quick-mcp/wiki/telemetry).
+
+## Source links
+
+With source links, a frame in a Grafana flame graph opens its file at its line on GitHub. That
+works for the server's own code, kubed-mcp, FastMCP and the standard library
+([TEL-25](https://github.com/kubed-io/quick-mcp/wiki/telemetry),
+[TEL-26](https://github.com/kubed-io/quick-mcp/wiki/telemetry)). Four steps set it up.
+
+**1. Set the build in the image.** The image carries the repository and the commit it was built
+from. Pass the commit as a build argument:
+
+```dockerfile
+ARG SERVICE_GIT_REF
+ENV SERVICE_REPOSITORY=https://github.com/example/server \
+    SERVICE_GIT_REF=${SERVICE_GIT_REF}
+```
+
+```bash
+docker build --build-arg SERVICE_GIT_REF="$(git rev-parse HEAD)" .
+```
+
+Put the `ARG` in the image's final stage, after its `FROM`. Declared before `FROM`, or only in a
+builder stage, `SERVICE_GIT_REF` is empty and profiles get no `service_git_ref`.
+
+**2. Write the file in the built image.** Commit it at the repository's root:
+
+```bash
+docker run --rm <image> python -m kubed.mcp.pyroscope --write <distribution> > .pyroscope.yaml
+```
+
+Pyroscope reads it from the repository at `service_git_ref`, so a file that is only in the image
+does nothing. `<distribution>` is the server's own distribution, such as `kubed-mcp-kb`.
+
+**3. Commit it with the change that moves a version.** The image built from that change checks
+clean. Until the file is committed the check fails, which is the point.
+
+**4. Check it in CI,** in a job after the image builds. The snippet assumes an `image` job with an
+`image` output naming the built image:
+
+```yaml
+source-map:
+  needs: image
+  runs-on: ubuntu-26.04
+  steps:
+  - uses: actions/checkout@v7
+    with:
+      persist-credentials: false
+  - name: Check .pyroscope.yaml
+    env:
+      IMAGE: ${{ needs.image.outputs.image }}
+    run: docker run -i --rm "$IMAGE" python -m kubed.mcp.pyroscope --check <distribution> < .pyroscope.yaml
+```
+
+`-i` is what lets stdin reach the command. `--check` exits 1 with a diff when the committed file is
+stale. It exits 2 when it read nothing, which is what a missing `-i` looks like
+([TEL-26](https://github.com/kubed-io/quick-mcp/wiki/telemetry)).
+
+What isn't mapped: other distributions' frames, such as pydantic's or uvicorn's, show no source. A
+package below `src/` in its repository isn't mapped either. Both are in the spec's "Not now".
+In an image without a venv, site-packages sits inside the standard library's directory. Those
+frames fall under the standard library's prefix and open a path cpython doesn't have. The
+refs kubed-mcp, FastMCP and the standard library map to are
+[TEL-27](https://github.com/kubed-io/quick-mcp/wiki/telemetry).
+
+On Grafana's side, the Pyroscope datasource needs the GitHub integration's session cookie kept, or
+every lookup after sign-in fails. That is the deployment's setting, not the server's.
