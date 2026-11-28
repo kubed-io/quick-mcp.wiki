@@ -16,6 +16,9 @@ never asks for it carries nothing.
   OTLP, and the server adds counters of its own beside them.
 - A log line written during a traced call carries that call's trace id in its text, so the backend
   joins the two.
+- An operator opens a flame graph's frame at its source line: in the server's own code at the commit
+  its image was built from, or in kubed-mcp, FastMCP or the standard library at the version the image
+  installed. *(proposed)*
 - Someone installs a server from PyPI without the extra: no telemetry package is installed or imported,
   and the server runs as before. Their image builds can opt in with `kubed-mcp[telemetry]`.
 
@@ -86,6 +89,17 @@ them. A key in `tags` overrides the one from the environment.
 
 **TEL-10.** Profiles carry no per-call labels. The profiler's labels belong to an OS
 thread, and an async server runs many calls on one, so a tool's name would land on other tools' samples.
+
+**TEL-24.** *(proposed)* Each profile is also labelled with the build it runs:
+
+- `service_repository` comes from `SERVICE_REPOSITORY`, the repository's GitHub URL, such as
+  `https://github.com/example/server`.
+- `service_git_ref` comes from `SERVICE_GIT_REF`, the commit the image was built from.
+
+A server's image sets both at build. Pyroscope then opens a frame's source at that commit, through
+the file TEL-25 writes. A variable that is unset or empty adds no label, and a key in `tags`
+overrides either one, as it does TEL-9's. These two variables label profiles only. Unlike
+`POD_NAMESPACE` and `POD_NAME`, they add nothing to the resource on traces and metrics (TEL-12).
 
 ## OpenTelemetry
 
@@ -313,8 +327,86 @@ loop either lines up with a collection or rules one out.
   failure to start logs the error's type, and OpenTelemetry runs without it (TEL-6). With no
   running event loop at start, nothing is registered and no collection is captured.
 
+## Source links
+
+**TEL-25.** *(proposed)* `python -m kubed.mcp.pyroscope`, run inside the server's built image, writes
+the `.pyroscope.yaml` that Pyroscope reads from the server's repository at `service_git_ref`
+(TEL-24). It also checks a committed copy against the image. Only the image's paths and versions are
+true, so the command takes no paths or versions as flags.
+
+- `--write <distribution>` prints the file on stdout. `<distribution>` is the server's own
+  distribution, such as `kubed-mcp-kb`, spelled any way pip accepts.
+- `--check <distribution> [<file>]` reads the committed file from `<file>`, or from stdin when there
+  is no `<file>` or it is `-`. It then builds the image's file.
+  - It exits 0 when both have the same `version` and map the same prefixes to the same language and
+    source, whatever their order, grouping or comments.
+  - Otherwise, including when the committed file isn't YAML of that shape, it prints a unified diff
+    from the committed file to the image's on stdout and one line on stderr saying to regenerate it,
+    and exits 1.
+  - Empty input exits 2, with one line on stderr saying it read nothing: `docker run` without `-i`
+    passes no stdin. So does a `<file>` that can't be read.
+- A server's CI runs it in the image it just built:
+  `docker run -i --rm <image> python -m kubed.mcp.pyroscope --check <distribution> < .pyroscope.yaml`.
+
+It maps these, in this order, each with `language: python`:
+
+| Installed | Source |
+|---|---|
+| each package of the named distribution | `local`, at its import path: `kubed/mcp_kb` for `kubed.mcp_kb` |
+| kubed-mcp's `kubed/mcp/` | `github`: the repository its Project-URL names, at its ref (TEL-26), path `kubed/mcp` |
+| fastmcp-slim's `fastmcp/` | `github`: the repository its Project-URL names, at `v<version>`, path `fastmcp_slim/fastmcp` |
+| the standard library, `sysconfig.get_paths()["stdlib"]` | `github`: `python/cpython` at `v<Python version>`, such as `v3.14.10`, path `Lib` |
+
+- **Packages.** A distribution's package is a directory in its installed files that holds an
+  `__init__.py` while its parent holds none. So a `kubed.*` package is `kubed/mcp_kb`, never `kubed/`.
+  The packages of the named distribution are in import-path order.
+- **FastMCP.** The `fastmcp` distribution installs no code of its own: `fastmcp/` comes from
+  `fastmcp-slim`, kept in FastMCP's repository under `fastmcp_slim/`.
+- **Prefixes.** Each mapping's `path` lists the installed directory, ending in `/`, twice: with its
+  leading `/` and without it. The directory is the one the interpreter imports from, with symlinks
+  left unresolved. A longer prefix wins in Pyroscope, so an image without a venv, whose site-packages
+  sits inside the standard library's directory, still maps each package to its own source.
+- **Each distribution is mapped once,** by its first row. So `--write kubed-mcp` maps kubed-mcp's
+  package to a local path.
+- **The header.** The file opens with a comment naming the command that wrote it, with the
+  distribution's `Name` from its metadata. The comment says to regenerate the file in the image rather
+  than edit it. The same image writes the same bytes.
+- **What it can't map.**
+  - Exit 2, with one line on stderr naming the distribution:
+    - the named distribution isn't installed, or its files hold no package;
+    - kubed-mcp's or fastmcp-slim's Project-URL names no GitHub repository;
+    - kubed-mcp's version has no ref.
+  - Left out, with one line on stderr:
+    - fastmcp-slim isn't installed;
+    - kubed-mcp's or fastmcp-slim's files hold no package, as in an editable install.
+
+**TEL-26.** *(proposed)* The refs and repositories that TEL-25 maps to:
+
+- **kubed-mcp's ref**, from its installed version:
+  - a final `X.Y.Z` is the tag `vX.Y.Z`;
+  - a release candidate, which pip reads as `X.Y.ZrcN`, is the tag `vX.Y.Z-rc.N`, as its release
+    tagged it;
+  - a development build has a local part starting `+g<sha>`, as in setuptools_scm's
+    `X.Y.Z.devN+g<sha>`, with a `.dYYYYMMDD` after it when the tree was dirty. Its ref is the full
+    commit, the `vcs_info.commit_id` of the distribution's `direct_url.json`, when it was installed
+    from git. Otherwise it is the `<sha>`: GitHub resolves a short commit as a ref;
+  - any other version has no ref.
+- **fastmcp-slim's ref** is `v<version>`.
+- **The standard library's ref** is `v` and the interpreter's `platform.python_version()`.
+- **A repository** is the first Project-URL whose label, lowercased and stripped of spaces and
+  punctuation, is `source`, `repository`, `sourcecode` or `github`, the labels PEP 753 gives for
+  source code. Its URL is `https://github.com/<owner>/<repo>`, which may end in `.git` or `/`.
+
 ## Not now
 
+- **The build's commit on traces and metrics.** `vcs.repository.url.full` and
+  `vcs.ref.head.revision` as resource attributes are a later change. Profiles are what source links
+  need (TEL-24).
+- **`service_root_path`.** It would come from `SERVICE_ROOT_PATH` and is a later change.
+- **Mapping more distributions,** such as pydantic, starlette, uvicorn, anyio and mcp. Their tag
+  schemes vary, and a wrong ref shows the wrong lines.
+- **A repository whose packages sit below a folder,** such as `src/`. A local path is the package's
+  import path, relative to the repository's root.
 - **eBPF profiling.** It needs a privileged agent on every node, and Dr K ruled that out.
 - **Per-call profile labels.** See TEL-10.
 - **A collector in front of the backends.** The addresses are config, so a deployment can put one in
