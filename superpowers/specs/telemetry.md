@@ -358,8 +358,9 @@ It maps these, in this order, each with `language: python`:
 | the standard library, `sysconfig.get_paths()["stdlib"]` | `github`: `python/cpython` at `v<Python version>`, such as `v3.14.10`, path `Lib` |
 
 - **Packages.** A distribution's package is a directory in its installed files that holds an
-  `__init__.py` while its parent holds none. So a `kubed.*` package is `kubed/mcp_kb`, never `kubed/`.
-  The packages of the named distribution are in import-path order.
+  `__init__.py` while no directory above it does. So a `kubed.*` package is `kubed/mcp_kb`, never
+  `kubed/`, and `fastmcp/contrib/mcp_mixin` is part of `fastmcp`. The packages of the named
+  distribution are in import-path order.
 - **FastMCP.** The `fastmcp` distribution installs no code of its own: `fastmcp/` comes from
   `fastmcp-slim`, kept in FastMCP's repository under `fastmcp_slim/`.
 - **Prefixes.** Each mapping's `path` lists the installed directory, ending in `/`, twice: with its
