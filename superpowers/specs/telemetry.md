@@ -327,6 +327,7 @@ loop either lines up with a collection or rules one out.
   failure to start logs the error's type, and OpenTelemetry runs without it (TEL-6). With no
   running event loop at start, nothing is registered and no collection is captured.
 
+<<<<<<< wiki/issue-100
 ## Source links
 
 **TEL-25.** *(proposed)* `python -m kubed.mcp.pyroscope`, run inside the server's built image, writes
@@ -397,6 +398,21 @@ It maps these, in this order, each with `language: python`:
 - **A repository** is the first Project-URL whose label, lowercased and stripped of spaces and
   punctuation, is `source`, `repository`, `sourcecode` or `github`, the labels PEP 753 gives for
   source code. Its URL is `https://github.com/<owner>/<repo>`, which may end in `.git` or `/`.
+=======
+**TEL-24.** A build made or waited on ([PLUG-55](plugins.md)) is a span `kubed.mcp.build`, from
+OpenTelemetry's global tracer provider, whoever set it. A kept build has none: that is every
+request's.
+
+| Attribute | Type | What it holds |
+|---|---|---|
+| `kubed.build.generation` | int | the generation built |
+| `kubed.build.prefixed` | bool | whether the build's key holds a prefix ([GW-6](gateway.md)) |
+| `kubed.build.outcome` | string | `made`; `waited` for a reader of a key another is building; `cancelled` for a build cancelled before it was made |
+| `kubed.build.skills`, `kubed.build.prompts`, `kubed.build.agents` | int | on `made`: how many the build serves |
+
+A rewritten build's span covers its wait for the rewritten builds asked for before it, so a trace
+shows each request's wait.
+>>>>>>> wiki/main
 
 ## Not now
 
