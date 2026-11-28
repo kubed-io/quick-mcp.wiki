@@ -90,7 +90,7 @@ them. A key in `tags` overrides the one from the environment.
 **TEL-10.** Profiles carry no per-call labels. The profiler's labels belong to an OS
 thread, and an async server runs many calls on one, so a tool's name would land on other tools' samples.
 
-**TEL-24.** *(proposed)* Each profile is also labelled with the build it runs:
+**TEL-24.** Each profile is also labelled with the build it runs:
 
 - `service_repository` comes from `SERVICE_REPOSITORY`, the repository's GitHub URL, such as
   `https://github.com/example/server`.

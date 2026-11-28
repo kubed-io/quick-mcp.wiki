@@ -86,7 +86,7 @@ code is below, and each choice made here is marked **(settled here)**.
    | GitHub-mapped, no package | stderr | `{Name}'s files hold no package, as in an editable install: its frames stay unmapped` |
    | stale | stderr | `.pyroscope.yaml is stale: regenerate it with --write {Name} in this image` |
    | empty input | stderr | `read nothing: pass the file's path, or run docker with -i so stdin reaches the command` |
-| `<file>` unreadable | stderr | `{file} can't be read: {type(error).__name__}` |
+   | `<file>` unreadable | stderr | `{file} can't be read: {type(error).__name__}` |
    | diff headers | stdout | `--- .pyroscope.yaml (committed)` and `+++ .pyroscope.yaml (this image)` |
 
 7. **The rendered document.** The header comes first, then
