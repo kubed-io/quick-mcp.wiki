@@ -2,10 +2,11 @@
 
 > **History.** Written 2026-11-28 for Dr K. It is the plan of record for #100, built in #101 on
 > `issue-100`, which merges into `main` as a minor release. It adds [telemetry](../specs/telemetry.md)
-> TEL-24, TEL-25 and TEL-26, *(proposed)* until the task that builds each row drops the tag, and a
+> TEL-25, TEL-26 and TEL-27, *(proposed)* until the task that builds each row drops the tag, and a
 > section to the [Telemetry Guide](../../Telemetry-Guide.md). It replaces the draft rows in #100's
-> notes. Their TEL-9a is TEL-24 here, because ids count up and never take a letter. Their TEL-24 and
-> TEL-25 are TEL-25 and TEL-26.
+> notes. Their TEL-9a is TEL-25 here, because ids count up and never take a letter. Their TEL-24 and
+> TEL-25 are TEL-26 and TEL-27. The rows were first numbered TEL-24 to TEL-26, and moved up one when
+> main took TEL-24 for the build span.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -22,7 +23,7 @@ network and no image.
 **Tech Stack:** Python 3.11–3.14, `importlib.metadata`, `sysconfig`, `platform`, `argparse`,
 `difflib`, PyYAML 6 (already a runtime dependency), pytest, ruff.
 
-**Spec:** [telemetry](../specs/telemetry.md) TEL-24 to TEL-26, written this round from #100's notes
+**Spec:** [telemetry](../specs/telemetry.md) TEL-25 to TEL-27, written this round from #100's notes
 and Dr K's rulings on the issue (2026-11-28, 01:02, 01:11 and 01:18 UTC; `spec approved`). The rows
 are the requirement. This plan is the record of how they're built.
 
@@ -38,7 +39,7 @@ Dr K's rulings aren't to be reopened:
 
 The spec agent's calls, confirmed here: `--check` reads stdin, the server's distribution is an
 argument, only three distributions and the standard library are mapped, and there is no
-`service_root_path`. The command does exactly what TEL-25 and TEL-26 say. What they leave to the
+`service_root_path`. The command does exactly what TEL-26 and TEL-27 say. What they leave to the
 code is below, and each choice made here is marked **(settled here)**.
 
 1. **FastMCP is read from `fastmcp-slim`, not `fastmcp` (settled here, found in this round).**
@@ -104,11 +105,11 @@ code is below, and each choice made here is marked **(settled here)**.
 
 - `from __future__ import annotations` at the top of every module. `kubed/` gets no `__init__.py`.
 - **No public name changes**, and no `[project.scripts]` entry. The command's contract is its
-  arguments, output and exit codes (TEL-25). Every name in `kubed/mcp/pyroscope.py` but `main` is
+  arguments, output and exit codes (TEL-26). Every name in `kubed/mcp/pyroscope.py` but `main` is
   private.
 - `kubed/mcp/pyroscope.py` imports only the standard library and `yaml`, with no relative import,
   and doesn't need the `telemetry` extra.
-- `_otel._resource_attributes` isn't touched. The two new labels are for profiles only (TEL-24).
+- `_otel._resource_attributes` isn't touched. The two new labels are for profiles only (TEL-25).
 - **Tests:**
   - no network;
   - the module's tests build distributions as `importlib.metadata.Distribution` fakes, never by
@@ -142,14 +143,14 @@ code is below, and each choice made here is marked **(settled here)**.
 
 ---
 
-### Task 1: TEL-24, the build's labels on profiles
+### Task 1: TEL-25, the build's labels on profiles
 
 **Files:**
 - Modify: `kubed/mcp/telemetry.py`: `_profile_tags`, and its docstring.
 - Modify: `tests/test_telemetry.py`: the `_clean` fixture and `_child`'s exclusion list gain
   `SERVICE_REPOSITORY` and `SERVICE_GIT_REF`. New tests go beside
   `test_profiles_carry_the_pod_and_tags_win`.
-- Modify: `docs/superpowers/specs/telemetry.md`: drop *(proposed)* from TEL-24.
+- Modify: `docs/superpowers/specs/telemetry.md`: drop *(proposed)* from TEL-25.
 
 **Interfaces:**
 - Consumes: `_profile_tags(tags: Mapping[str, str]) -> dict[str, str]`, the `pyroscope` and
@@ -220,7 +221,7 @@ Run: `pytest tests/test_telemetry.py -v`
 Expected: PASS, `test_profiles_carry_the_pod_and_tags_win` and `test_an_empty_pod_variable_adds_no_label`
 unchanged.
 
-- [ ] **Step 5: Drop *(proposed)* from TEL-24, run the checks, commit**
+- [ ] **Step 5: Drop *(proposed)* from TEL-25, run the checks, commit**
 
 Run: `ruff check . && ruff format --check . && pytest`
 Expected: all pass.
@@ -230,7 +231,7 @@ git add kubed/mcp/telemetry.py tests/test_telemetry.py
 git commit -m "feat(telemetry): profiles carry service_repository and service_git_ref from the build"
 ```
 
-### Task 2: TEL-25 and TEL-26, the image's mappings
+### Task 2: TEL-26 and TEL-27, the image's mappings
 
 **Files:**
 - Create: `kubed/mcp/pyroscope.py`: the module docstring, `_MONOREPO`, `_Mapping`, `_Unmappable`,
@@ -249,7 +250,7 @@ git commit -m "feat(telemetry): profiles carry service_repository and service_gi
     `directory` is absolute and ends in `/`;
   - `class _Unmappable(Exception)`, whose message is the stderr line without its prefix (design item 6);
   - `_normalise(name: str) -> str`: PEP 503, lowercase with each run of `-`, `_` and `.` as `-`;
-  - `_ref(version: str, commit: str | None) -> str | None`: kubed-mcp's rule (TEL-26). `None` means
+  - `_ref(version: str, commit: str | None) -> str | None`: kubed-mcp's rule (TEL-27). `None` means
     no ref;
   - `_commit(dist: Distribution) -> str | None`: `direct_url.json`'s `vcs_info.commit_id`, or `None`
     when the file, `vcs_info` or the key is missing, or the file isn't JSON;
@@ -260,7 +261,7 @@ git commit -m "feat(telemetry): profiles carry service_repository and service_gi
     `None` on `PackageNotFoundError`), `_stdlib() -> str` (`sysconfig.get_paths()["stdlib"]`) and
     `_python() -> str` (`platform.python_version()`);
   - `_mappings(name: str, warn: Callable[[str], None]) -> tuple[str, list[_Mapping]]`: the
-    distribution's metadata `Name` and its mappings in TEL-25's order. It raises `_Unmappable`;
+    distribution's metadata `Name` and its mappings in TEL-26's order. It raises `_Unmappable`;
   - `_render(name: str, mappings: Sequence[_Mapping]) -> str`: the header for `name`, then the
     document (design item 7).
 
@@ -439,7 +440,7 @@ Expected: collection fails with `ModuleNotFoundError: No module named 'kubed.mcp
 - **`_packages`** reads `dist.files or []`. It keeps each `__init__.py` whose parent's own
   `__init__.py` isn't among the files. The import path is `parent.as_posix()`. The directory is
   `f"{dist.locate_file(parent)}/"`, not resolved.
-- **`_mappings`** builds each row of TEL-25's table in order, skipping a distribution whose
+- **`_mappings`** builds each row of TEL-26's table in order, skipping a distribution whose
   normalised name an earlier row already mapped:
   - the named distribution's packages become `local` sources;
   - kubed-mcp, at `_ref(version, _commit(dist))`, has GitHub path `kubed/mcp`;
@@ -464,7 +465,7 @@ git add kubed/mcp/pyroscope.py tests/test_source_links.py tests/test_facade.py
 git commit -m "feat(telemetry): map an image's packages to their sources for Pyroscope"
 ```
 
-### Task 3: TEL-25, `--write` and `--check`
+### Task 3: TEL-26, `--write` and `--check`
 
 **Files:**
 - Modify: `kubed/mcp/pyroscope.py`: `_normalised`, `main` and the `__main__` guard.
@@ -473,7 +474,7 @@ git commit -m "feat(telemetry): map an image's packages to their sources for Pyr
   `gh api repos/kubed-io/mcp-kb/contents/.pyroscope.yaml -H "Accept: application/vnd.github.raw"`.
   Its header comment gets one line naming where it came from and the commit it was copied at.
 - Modify: `tests/test_source_links.py`: this task's tests.
-- Modify: `docs/superpowers/specs/telemetry.md`: drop *(proposed)* from TEL-25, TEL-26 and the use case.
+- Modify: `docs/superpowers/specs/telemetry.md`: drop *(proposed)* from TEL-26, TEL-27 and the use case.
 
 **Interfaces:**
 - Consumes: `_mappings`, `_render`, `_Unmappable`, `_normalise` and the seams from Task 2.
@@ -623,7 +624,7 @@ that isn't a comment or a moved ref is a bug in the module, since mcp-kb's file 
 Pyroscope today. A ref that has moved since mcp-kb committed means the fixture's versions are what
 `image(...)` takes, so set them to the file's.
 
-- [ ] **Step 5: Drop *(proposed)* from TEL-25, TEL-26 and the use case; checks; commit**
+- [ ] **Step 5: Drop *(proposed)* from TEL-26, TEL-27 and the use case; checks; commit**
 
 Run: `ruff check . && ruff format --check . && pytest`
 Expected: all pass.
@@ -644,7 +645,7 @@ git commit -m "feat(telemetry): python -m kubed.mcp.pyroscope writes and checks 
 
 - [ ] **Step 1: The guide's `## Source links`**, for the operator of a server, in this order:
   1. What it gives: a frame in a Grafana flame graph opens its file at its line on GitHub, for the
-     server, kubed-mcp, FastMCP and the standard library (TEL-24, TEL-25).
+     server, kubed-mcp, FastMCP and the standard library (TEL-25, TEL-26).
   2. The image sets the build, with the commit passed as a build argument:
 
      ```dockerfile
@@ -678,7 +679,7 @@ git commit -m "feat(telemetry): python -m kubed.mcp.pyroscope writes and checks 
 
      `-i` is what lets stdin reach the command.
   6. What isn't mapped: other distributions' frames, such as pydantic's or uvicorn's, show no
-     source. A package below `src/` in its repository isn't mapped either (TEL-25's "Not now").
+     source. A package below `src/` in its repository isn't mapped either (TEL-26's "Not now").
   7. Grafana's side, in one line: the Pyroscope datasource needs the GitHub integration's session
      cookie kept, or every lookup after sign-in fails. That is the deployment's, not the server's.
 

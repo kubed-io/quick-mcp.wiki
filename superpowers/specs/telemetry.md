@@ -90,14 +90,14 @@ them. A key in `tags` overrides the one from the environment.
 **TEL-10.** Profiles carry no per-call labels. The profiler's labels belong to an OS
 thread, and an async server runs many calls on one, so a tool's name would land on other tools' samples.
 
-**TEL-24.** Each profile is also labelled with the build it runs:
+**TEL-25.** Each profile is also labelled with the build it runs:
 
 - `service_repository` comes from `SERVICE_REPOSITORY`, the repository's GitHub URL, such as
   `https://github.com/example/server`.
 - `service_git_ref` comes from `SERVICE_GIT_REF`, the commit the image was built from.
 
 A server's image sets both at build. Pyroscope then opens a frame's source at that commit, through
-the file TEL-25 writes. A variable that is unset or empty adds no label, and a key in `tags`
+the file TEL-26 writes. A variable that is unset or empty adds no label, and a key in `tags`
 overrides either one, as it does TEL-9's. These two variables label profiles only. Unlike
 `POD_NAMESPACE` and `POD_NAME`, they add nothing to the resource on traces and metrics (TEL-12).
 
@@ -327,12 +327,25 @@ loop either lines up with a collection or rules one out.
   failure to start logs the error's type, and OpenTelemetry runs without it (TEL-6). With no
   running event loop at start, nothing is registered and no collection is captured.
 
-<<<<<<< wiki/issue-100
+**TEL-24.** A build made or waited on ([PLUG-55](plugins.md)) is a span `kubed.mcp.build`, from
+OpenTelemetry's global tracer provider, whoever set it. A kept build has none: that is every
+request's.
+
+| Attribute | Type | What it holds |
+|---|---|---|
+| `kubed.build.generation` | int | the generation built |
+| `kubed.build.prefixed` | bool | whether the build's key holds a prefix ([GW-6](gateway.md)) |
+| `kubed.build.outcome` | string | `made`; `waited` for a reader of a key another is building; `cancelled` for a build cancelled before it was made |
+| `kubed.build.skills`, `kubed.build.prompts`, `kubed.build.agents` | int | on `made`: how many the build serves |
+
+A rewritten build's span covers its wait for the rewritten builds asked for before it, so a trace
+shows each request's wait.
+
 ## Source links
 
-**TEL-25.** *(proposed)* `python -m kubed.mcp.pyroscope`, run inside the server's built image, writes
+**TEL-26.** *(proposed)* `python -m kubed.mcp.pyroscope`, run inside the server's built image, writes
 the `.pyroscope.yaml` that Pyroscope reads from the server's repository at `service_git_ref`
-(TEL-24). It also checks a committed copy against the image. Only the image's paths and versions are
+(TEL-25). It also checks a committed copy against the image. Only the image's paths and versions are
 true, so the command takes no paths or versions as flags.
 
 - `--write <distribution>` prints the file on stdout. `<distribution>` is the server's own
@@ -354,7 +367,7 @@ It maps these, in this order, each with `language: python`:
 | Installed | Source |
 |---|---|
 | each package of the named distribution | `local`, at its import path: `kubed/mcp_kb` for `kubed.mcp_kb` |
-| kubed-mcp's `kubed/mcp/` | `github`: the repository its Project-URL names, at its ref (TEL-26), path `kubed/mcp` |
+| kubed-mcp's `kubed/mcp/` | `github`: the repository its Project-URL names, at its ref (TEL-27), path `kubed/mcp` |
 | fastmcp-slim's `fastmcp/` | `github`: the repository its Project-URL names, at `v<version>`, path `fastmcp_slim/fastmcp` |
 | the standard library, `sysconfig.get_paths()["stdlib"]` | `github`: `python/cpython` at `v<Python version>`, such as `v3.14.10`, path `Lib` |
 
@@ -382,7 +395,7 @@ It maps these, in this order, each with `language: python`:
     - fastmcp-slim isn't installed;
     - kubed-mcp's or fastmcp-slim's files hold no package, as in an editable install.
 
-**TEL-26.** *(proposed)* The refs and repositories that TEL-25 maps to:
+**TEL-27.** *(proposed)* The refs and repositories that TEL-26 maps to:
 
 - **kubed-mcp's ref**, from its installed version:
   - a final `X.Y.Z` is the tag `vX.Y.Z`;
@@ -398,27 +411,12 @@ It maps these, in this order, each with `language: python`:
 - **A repository** is the first Project-URL whose label, lowercased and stripped of spaces and
   punctuation, is `source`, `repository`, `sourcecode` or `github`, the labels PEP 753 gives for
   source code. Its URL is `https://github.com/<owner>/<repo>`, which may end in `.git` or `/`.
-=======
-**TEL-24.** A build made or waited on ([PLUG-55](plugins.md)) is a span `kubed.mcp.build`, from
-OpenTelemetry's global tracer provider, whoever set it. A kept build has none: that is every
-request's.
-
-| Attribute | Type | What it holds |
-|---|---|---|
-| `kubed.build.generation` | int | the generation built |
-| `kubed.build.prefixed` | bool | whether the build's key holds a prefix ([GW-6](gateway.md)) |
-| `kubed.build.outcome` | string | `made`; `waited` for a reader of a key another is building; `cancelled` for a build cancelled before it was made |
-| `kubed.build.skills`, `kubed.build.prompts`, `kubed.build.agents` | int | on `made`: how many the build serves |
-
-A rewritten build's span covers its wait for the rewritten builds asked for before it, so a trace
-shows each request's wait.
->>>>>>> wiki/main
 
 ## Not now
 
 - **The build's commit on traces and metrics.** `vcs.repository.url.full` and
   `vcs.ref.head.revision` as resource attributes are a later change. Profiles are what source links
-  need (TEL-24).
+  need (TEL-25).
 - **`service_root_path`.** It would come from `SERVICE_ROOT_PATH` and is a later change.
 - **Mapping more distributions,** such as pydantic, starlette, uvicorn, anyio and mcp. Their tag
   schemes vary, and a wrong ref shows the wrong lines.
