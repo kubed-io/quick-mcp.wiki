@@ -430,7 +430,10 @@ absent one does, with the same code and message.
 the request's prefix ([GW-6](gateway.md)). A new generation never reuses an older one's build. A
 build also holds each skill's `resources/list` row (SKL-8), made with it, so a listing builds none;
 whether the rows are shown is still each request's (DLV-8). A read of a skill's file, a folder's
-children and `skills/list`'s entries are still made per request (SKL-19).
+children and `skills/list`'s entries are still made per request (SKL-19). A rewritten build
+(PLUG-56) yields to other requests between the items it serves, and rewritten builds are made one
+at a time, in the order asked for; a build with no rewriting waits for none of them. A reader of a
+key already being built waits for that build.
 
 ## Rewriting
 
