@@ -38,14 +38,20 @@ Two things don't work as a substitute:
 
   | Harness | Where | Keys | Kinds |
   |---|---|---|---|
-  | Claude Code | `.claude/rules/**/*.md` | `paths` (list or comma string); every other key ignored | none = at launch; `paths` = when a matching file is read or edited |
+  | Claude Code | `.claude/rules/**/*.md`, project and user only | `paths` (list or comma string); every other key ignored | none = at launch; `paths` = when a matching file is read or edited |
   | Antigravity | a plugin's `rules/*.md` (one level), `.agents/rules/` | `trigger` (required), `globs` (comma string), `description` | `always_on`, `glob`, `model_decision`, `manual` |
   | Windsurf / Devin | `.devin/rules/*.md` | `trigger`, `globs`, `description` | the same four |
   | Cursor | `.cursor/rules/**/*.mdc` | `alwaysApply`, `globs`, `description` | always, by files, by description, manual |
   | Copilot | `.github/instructions/*.instructions.md` | `applyTo` (comma string) | repo-wide, by files |
 
-  Antigravity is the only one whose **plugins** ship rules. Claude Code reads rules only from a
-  project or a user folder, never from a plugin.
+  Antigravity, Cursor (now Grok Build) and Copilot's Agent Plugins have rules as a plugin
+  component. **Claude Code does not.** Its plugin reference has no rules component and no `rules`
+  field, and `claude plugin validate` says `Unknown field 'rules'. Claude Code ignores it at load
+  time`. The feature request, anthropics/claude-code#14200, is open. Community Claude plugins ship a
+  top-level `rules/` anyway, at any depth, with Claude Code's `paths:` frontmatter or none (for
+  example SimpleClaude's `rules/effective-go.md` with `paths: ["**/*.go"]`). They load it with an
+  installer that copies it into `.claude/rules/`, or with a hooks module. Anthropic's own
+  `mods/agents-md` adds instruction files through the mod event `prompt.context`.
 - **URI schemes.** The core spec requires only that a custom scheme conform to RFC 3986. The one
   normative precedent is SEP-2640 (Skills, Final): a singular `skill://`, with plural method names
   (`skills/list`, `skills/get`). The draft agents extension names agents and gives them no URI. No
@@ -67,9 +73,11 @@ Dr K's calls:
    RUL-18).
 
 My calls, for Dr K to check:
-5. **Only `rules/*.md`, one level.** That is Antigravity's plugin layout, the only plugin format
-   with rules. `.claude/rules/` is a project's folder, not a plugin's, and quick-mcp never reads a
-   dot folder. No manifest field, since no plugin format defines one (RUL-2).
+5. **A plugin's rules are its `rules/**/*.md`,** the layout the plugins that ship rules use, and
+   the depth Claude Code reads `.claude/rules/` at. A rule in a subfolder is named by its folders, as
+   a command is (RUL-2, RUL-6). `.claude/rules/` is a project's folder, not a plugin's, and the
+   plugin layer reads no dot folder. No manifest field is read: Claude Code strips one, and no
+   format agrees on its shape.
 6. **Read any harness's keys.** One trigger is worked out from `trigger`, `alwaysApply`, a glob
    key, and the description. No header means always on, as Claude Code and AGENTS.md mean. The
    globs come from `globs`, `paths`, `glob` or `applyTo`, as a list or a comma string (RUL-4,
@@ -113,6 +121,10 @@ Bash commands for `skill://` addresses. Extending it adds no new mod, settings b
     description;
   - one list of the `model_decision` rules: `<address>: <description>`, under one heading that
     says to read a rule when its description fits the task.
+- **`prompt.context`** may be the better carrier for always-on rules: Anthropic's own
+  `mods/agents-md` adds AGENTS.md through it, as an instruction file beside CLAUDE.md. The build
+  tests whether it reaches `--agent` sessions and subagents. If it doesn't, the two `classic` events
+  stay.
 - **`classic.PostToolUse`** for `Read`, `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Glob`,
   `Grep` and `Bash`. It takes the paths the call touched:
   - `file_path`, `notebook_path` and `path` from a file tool;
@@ -167,8 +179,7 @@ On the rc, through mcp-kb with part 5's rules and a Claude Code session running 
 
 ## Not now
 
-- **Rules in nested folders, a manifest `rules` field, `rules.json`.** No plugin format needs them
-  yet.
+- **A manifest `rules` field.** Claude Code strips it, and the formats disagree on its shape.
 - **`notifications/rules/list_changed`.** No other kind sends one; a client reloads with its agents.
 - **Rules from a server's own code** (`mcp.rule(...)`). Only plugins have rules, and no server has
   asked.

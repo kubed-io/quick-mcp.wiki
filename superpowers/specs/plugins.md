@@ -656,4 +656,4 @@ schemes (RUL-14). PLUG-37's table has the row:
 
 | Kind | In the plugin | Claude Code, locally | MCP name | MCP address |
 |---|---|---|---|---|
-| rule | `rules/<file>.md`, one level only | none: a Claude Code plugin carries no rules | the file's stem, prefixed as a prompt's (RUL-6) | `rule://<namespace>/<file>.md`, `rules/list`, `rules/get` |
+| rule | `rules/<a>/…/<file>.md`, any depth | none: Claude Code loads no rules from a plugin, so a plugin's `rules/` loads only through a hook or an installer | `<a>_…_<stem>`, prefixed as a prompt's (RUL-6) | `rule://<namespace>/<a>/…/<file>.md`, `rules/list`, `rules/get` |

@@ -382,8 +382,8 @@ its `rule://` file, the row its folder lists it by (RUL-10). No `X-MCP-Via` pres
 every preset in DLV-9 keeps its default. DLV-2's values and DLV-12's `listed` order take it in as
 `skills`, `prompts`, `agents`, `rules`. The cap (DLV-17) never counts or cuts a rule.
 
-**DLV-19.** *(proposed)* `rules/list` lists the plugins' rules in every mode, `local` included. A
-Claude Code plugin carries no rules (BND-13), so a local install brings none and nothing arrives
+**DLV-19.** *(proposed)* `rules/list` lists the plugins' rules in every mode, `local` included. Claude
+Code loads no rules from a plugin (BND-13), so a local install brings none and nothing arrives
 twice. DLV-9's table gains the column `rules/list`, which is "the plugins'" in all three rows. The
 table in *Where each kind comes from* gains `rules`: the kb-agents hook, from `rules/list`, in every
 mode. A client whose installed plugins do carry rules, as an Antigravity plugin can (BND-14), and

@@ -36,10 +36,10 @@ path against a glob, and putting a rule in front of a model, are the client's (s
 
 ## Finding rules
 
-**RUL-2.** *(proposed)* A plugin's rules are the `*.md` files directly in its `rules/` folder, when
-that is a folder inside the plugin's root, in name order. Only that one level is read, as
-Antigravity reads a plugin's rules: a folder below `rules/`, a dot file and a file that resolves
-outside the root are silently not rules, with no note and no warning. A manifest has no `rules`
+**RUL-2.** *(proposed)* A plugin's rules are the `*.md` files at any depth in its `rules/` folder,
+when that is a folder inside the plugin's root, in path order, as Claude Code reads `.claude/rules/`
+and as plugins that ship rules lay them out. A dot folder or dot file below `rules/`, and a file that
+resolves outside the root, are silently not rules, with no note and no warning. A manifest has no `rules`
 field, and one it sets is ignored (PLUG-11). A `rules/` folder that cannot be listed is noted as
 PLUG-36 says, and the rest of the plugin serves.
 
@@ -82,11 +82,12 @@ no expansion and no check of their syntax. A pattern is relative to the root of 
 workspace. A rule whose trigger is not `glob` keeps its globs in its frontmatter, and its listed
 globs are `[]`.
 
-**RUL-6.** *(proposed)* A rule's name is its file's stem, `yaml-style` for `rules/yaml-style.md`
-and `AGENTS` for `rules/AGENTS.md`, under the namespace as a prompt's is (PLUG-17, PLUG-63): the
-stem alone under the server's own name, and `<first segment>_<stem>` under another namespace. A
-frontmatter `name` is not read. The stem must be a usable name (PLUG-15), else the rule is skipped:
-`rule name '<stem>' is not a usable name`.
+**RUL-6.** *(proposed)* A rule's name is the folders between `rules/` and its file, then its
+file's stem, joined with `_`, as a command's is (PLUG-37): `yaml-style` for `rules/yaml-style.md`,
+`AGENTS` for `rules/AGENTS.md` and `go_style` for `rules/go/style.md`. It sits under the namespace
+as a prompt's does (PLUG-17, PLUG-63): alone under the server's own name, and `<first segment>_`
+before it under another namespace. A frontmatter `name` is not read. Every segment must be a usable
+name (PLUG-15), else the rule is skipped: `rule name '<name>' is not a usable name`.
 
 **RUL-7.** *(proposed)* A rule's description is its frontmatter `description` when that is a
 string that is not blank, its whitespace collapsed. Otherwise it is the first `# ` heading of the
@@ -95,13 +96,15 @@ the rule: `description is not a string`.
 
 ## Serving
 
-**RUL-8.** *(proposed)* Each rule is the resource `rule://<namespace>/<file>`, `<file>` its file
-name: `rule://grafana/yaml-style.md`. The address is percent-quoted as a skill's URI is (PLUG-66),
+**RUL-8.** *(proposed)* Each rule is the resource `rule://<namespace>/<path>`, `<path>` its file's
+path below `rules/`: `rule://grafana/yaml-style.md`, `rule://grafana/go/style.md`. The address is percent-quoted as a skill's URI is (PLUG-66),
 with `/` kept. It reads as the file as served (PLUG-56), `text/markdown`, with its frontmatter kept.
 A rule's file is a text file of its plugin, so the rewriters see it (RUL-13).
 
-**RUL-9.** *(proposed)* An address and a name are claims, as an agent's are (PLUG-64, PLUG-66). The
-first plugin in a set to serve a rule's address or name keeps it. A later plugin's rule that takes
+**RUL-9.** *(proposed)* An address and a name are claims, as an agent's are (PLUG-64, PLUG-66).
+Within one plugin the first rule in path order keeps a name, and a later one is skipped as PLUG-18
+skips a command, naming both files: `rules/go/style.md` (`go_style`) wins over `rules/go_style.md`.
+Across plugins, the first plugin in a set to serve a rule's address or name keeps it. A later plugin's rule that takes
 either is skipped, with the warning `rule <name> is already served by plugin <owner>` and an entry
 in `skipped`. The plugin is never refused for it. So `grafana/loki` and `grafana/k6`, both shipping
 `rules/yaml.md`, have different addresses, `grafana_yaml` is one name, and the second plugin in the
