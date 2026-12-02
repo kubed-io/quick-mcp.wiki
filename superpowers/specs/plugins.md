@@ -635,3 +635,25 @@ the namespace's folders from `agents://<namespace>/_index.json`.
 The first plugin's check reads the server's own resources and templates, those added on
 `mcp.server` directly included. Resources that a server brings through `add_provider`, or adds on
 `mcp.server` once it has a plugin, are not checked: the first provider to answer an address wins.
+
+## Rules, and one scheme name per kind
+
+**PLUG-77.** *(proposed)* A prompt's resource is `prompt://<namespace>/<path>` and an agent's is
+`agent://<namespace>/<path>`, singular as a skill's `skill://` is and a rule's `rule://` (RUL-8).
+Everything else PLUG-66 to PLUG-72 say holds as it is. This replaces `prompts://` and `agents://`
+wherever the spec names them: PLUG-57, PLUG-66 to PLUG-72, PLUG-76, APP-4, DLV-8, GW-4, GW-5
+and TEL-21's templates. It also reserves `rule://` (RUL-14), so the reason below is true from the
+start. The plural schemes are not served and not reserved: a read of one
+fails as any missing address does. PLUG-72's reason becomes
+`the server has its own resource at <uri>, and prompt://, agent:// and rule:// are the plugins'`.
+
+**PLUG-78.** *(proposed)* A plugin ships a fourth kind, rules, served as [rules](rules.md) says
+(RUL-2 to RUL-18). Where this area names the kinds, rules are one of them: the opening and PLUG-1;
+`Plugin` (PLUG-5, with RUL-12's fields); PLUG-35, which serves no file outside a plugin's skills,
+commands, agents and rules; PLUG-41, where a server has one rules provider and the rules extension
+beside the others; PLUG-44's skips; PLUG-54's view; PLUG-57's `kind` and `uri`; and PLUG-72's
+schemes (RUL-14). PLUG-37's table has the row:
+
+| Kind | In the plugin | Claude Code, locally | MCP name | MCP address |
+|---|---|---|---|---|
+| rule | `rules/<file>.md`, one level only | none: a Claude Code plugin carries no rules | the file's stem, prefixed as a prompt's (RUL-6) | `rule://<namespace>/<file>.md`, `rules/list`, `rules/get` |

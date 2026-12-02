@@ -112,3 +112,10 @@ None. `kubed.mcp.gateway.unprefixed(uri, prefix=None)` is its inverse for one ad
 or when `prefix` is None. It resolves no dot segment and refuses no `%2F`, which are GW-4's other
 steps, and GW-4 takes the request's prefix off with it. A `prefix` GW-3 refuses raises `ValueError`
 in either.
+
+## Rules
+
+**GW-12.** *(proposed)* `rule://` is a scheme the plugins serve. GW-4 takes it in `resources/read`,
+`rules/get` and `resources/directory/read`, GW-5 writes it in served text, and GW-11's helpers treat
+it as they treat `skill://`. A rules entry's `uri` is structured and never prefixed (GW-8). Its
+`frontmatter` is text and is prefixed, the same text the rule's file holds.

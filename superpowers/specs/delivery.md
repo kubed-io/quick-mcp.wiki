@@ -374,3 +374,17 @@ an echo server that answers `server/discover` at 2026-07-28 and declares Skills:
   carry its own MCP settings, such as another `X-MCP-Via`. It is for a later test, not a promise.
 - Claude Code and the MCP protocol move fast, and agentgateway 1.8
   ([#82](https://github.com/kubed-io/quick-mcp/issues/82)) is pending. Either may change this.
+
+## Rules
+
+**DLV-18.** *(proposed)* `X-MCP-Listed` also takes `rules`: one row per rule in `resources/list`,
+its `rule://` file, the row its folder lists it by (RUL-10). No `X-MCP-Via` preset lists rules, so
+every preset in DLV-9 keeps its default. DLV-2's values and DLV-12's `listed` order take it in as
+`skills`, `prompts`, `agents`, `rules`. The cap (DLV-17) never counts or cuts a rule.
+
+**DLV-19.** *(proposed)* `rules/list` lists the plugins' rules in every mode, `local` included. A
+Claude Code plugin carries no rules (BND-13), so a local install brings none and nothing arrives
+twice. DLV-9's table gains the column `rules/list`, which is "the plugins'" in all three rows. The
+table in *Where each kind comes from* gains `rules`: the kb-agents hook, from `rules/list`, in every
+mode. A client whose installed plugins do carry rules, as an Antigravity plugin can (BND-14), and
+that also applies `rules/list`, sees those rules twice. It is the client's to apply one of the two.

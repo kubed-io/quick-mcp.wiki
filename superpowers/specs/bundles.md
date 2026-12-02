@@ -79,3 +79,16 @@ reads, and `argument-hint` is written from them when the file has none.
 
 **BND-12.** *(proposed)* A prompt's `disable-model-invocation` and `user-invocable` are kept as
 written, and so is every other frontmatter key.
+
+## Rules
+
+**BND-13.** *(proposed)* A Claude Code archive holds no rules, since a Claude Code plugin carries
+none. A `local` client on Claude Code takes the rules through `rules/list` (DLV-19).
+
+**BND-14.** *(proposed)* An archive in Antigravity's plugin form writes each rule served as
+`rules/<file>`, the file as served with its frontmatter normalised to Antigravity's keys:
+- `trigger` is the rule's trigger (RUL-4);
+- `globs` is one comma-separated string of its patterns when the trigger is `glob`;
+- `description` is its description when it has one.
+
+Every other key is kept as written, and `AGENTS.md` keeps its name.

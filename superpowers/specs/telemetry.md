@@ -414,6 +414,17 @@ It maps these, in this order, each with `language: python`:
   punctuation, is `source`, `repository`, `sourcecode` or `github`, the labels PEP 753 gives for
   source code. Its URL is `https://github.com/<owner>/<repo>`, which may end in `.git` or `/`.
 
+**TEL-28.** *(proposed)* Rules are read and listed as the other kinds are. TEL-16 records
+`rules/list` beside the other listings, and does not record `rules/get`. TEL-21's templates gain:
+
+| A read of | `mcp.resource.template` |
+|---|---|
+| a rule file | `rule://{library}/{path}` |
+| a rule folder's index | `rule://{library}/{path}/_index.md`, `rule://{library}/{path}/_index.json` |
+
+A rule's plugin labels its read as a prompt's does. With PLUG-77, the prompt and agent templates
+are `prompt://` and `agent://`.
+
 ## Not now
 
 - **The build's commit on traces and metrics.** `vcs.repository.url.full` and
