@@ -133,7 +133,7 @@ telemetry: {...}           # unchanged
   - `OPENAPI_TITLE`, `OPENAPI_DESCRIPTION` and `OPENAPI_SERVERS`.
 
 There is no compatibility layer: quick-mcp's
-downstreams, mcp-kb and selenium-flow, adopt it in their own PRs).
+downstreams, mcp-kb and selenium-flow, are its only users, and each adopts it in its own PR.
 
 ## Downstream
 
