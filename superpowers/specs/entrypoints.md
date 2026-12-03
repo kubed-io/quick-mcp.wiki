@@ -9,7 +9,7 @@ or a config entry's `kind`. The container builds it as it builds anything else. 
 
 - A server's config lists agents of several kinds, each validated as its kind's own model, and a
   distribution installed beside the server adds a kind without the server changing.
-- A store URL's scheme picks the engine, and installing a distribution adds a scheme.
+- A store's engine is picked by name, and installing a distribution adds an engine.
 - A test adds a fake implementation under a name, or replaces an installed one, and removes it
   again when the test ends.
 - An operator who names a kind that isn't installed is told which ones are.
@@ -106,16 +106,13 @@ transient group.
 
 ## Inside kubed-mcp
 
-**ENT-11.** The store's engines are the group `stores.mcp.kubed.io`, and kubed-mcp registers
-`memory`, `redis` and `rediss` in it; an unknown `store.url` scheme lists the installed schemes.
-*(proposed)* ENT-13 overtakes the schemes. The
-server's `Store` and `Bus` get their engine from `Implementations[Engine]`, so an engine takes what
-it needs by annotation (ENT-1). Plugin loaders are the group `loaders.mcp.kubed.io`, beside
-`mcp.add_loader` (PLUG-9), and kubed-mcp registers `file` in it. The group has no `base`, because
-`PluginLoader` is a protocol. A loader is built when an address first needs it, with no event loop,
-so its parameters are values, singletons already built, or sync factories; a parameter that needs
-the loop, such as `Store`, is refused with the group and the distribution named.
-The inbox's engines are not a group yet (QUE-7).
+**ENT-11.** The server's `Store` and `Bus` get their engine from `Implementations[Engine]`, so an
+engine takes what it needs by annotation (ENT-1, ENT-13). Plugin loaders are the group
+`loaders.mcp.kubed.io`, beside `mcp.add_loader` (PLUG-9), and kubed-mcp registers `file` in it. The
+group has no `base`, because `PluginLoader` is a protocol. A loader is built when an address first
+needs it, with no event loop, so its parameters are values, singletons already built, or sync
+factories; a parameter that needs the loop, such as `Store`, is refused with the group and the
+distribution named. The inbox's engines are not a group yet (QUE-7).
 
 ## Not here
 
@@ -124,10 +121,9 @@ server: a server names its components. Telemetry exporters are OpenTelemetry's o
 groups, read by OpenTelemetry. A filesystem picked by URL is fsspec's (`fsspec.specs`), and
 kubed-mcp defines no filesystem interface of its own.
 
-**ENT-13.** *(proposed)* The group `stores.mcp.kubed.io` is picked by name, from `store.engine`
-(STO-16), and kubed-mcp registers `memory` and `redis` in it: `rediss` is no entry, TLS being
-`redis.ssl` (RDS-2), and the group has no `scheme_attr`. The server's `Store`, `Bus` and inbox
-get their engine from `await implementations.load(name)` on `Implementations[Engine]` (ENT-10),
-and the `redis` engine takes the `Redis` resource by annotation (ENT-1), so it builds with the
-event loop. An unknown name lists the installed names (ENT-5). It overtakes ENT-11's three
-entries, the scheme lookup and the use case of a store URL's scheme choosing the engine.
+**ENT-13.** The group `stores.mcp.kubed.io` is picked by name, from `store.engine` (STO-16), and
+kubed-mcp registers `memory` and `redis` in it: TLS is `redis.ssl` (RDS-2), not an entry of its
+own, and the group has no `scheme_attr`. The server's `Store` and `Bus` get their engine from
+`await implementations.load(name)` on `Implementations[Engine]` (ENT-10), and the `redis` engine
+takes the `Redis` resource by annotation (ENT-1), so it builds with the event loop. An unknown name
+lists the installed names (ENT-5).

@@ -389,7 +389,7 @@ string is `env RECORDING_TAGS`.
 anywhere in any string value, sensitive or not, a host or none:
 `redis://***@cache.example.com:6379/2`, and `--proxy-server=http://***@proxy:3128` inside a list.
 A query value named `username` or `token`, or whose name ends in `password` (`ssl_password`),
-in any case, is written `***` too: the store's rule. Each `scheme://` segment runs to the next
+in any case, is written `***` too. Each `scheme://` segment runs to the next
 whitespace or the next `scheme://`, and its userinfo is everything from `://` to its last `@`, so
 `http://u@a,http://v@b` masks both, and a `/`, `?` or `#` in a password ends nothing early. An `@`
 in a path makes the host masked too: a line may be over-masked, and is never leaked. So a server

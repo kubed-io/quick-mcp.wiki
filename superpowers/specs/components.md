@@ -81,8 +81,8 @@ settings](#the-built-ins-settings)):
 - **health** at the key `health`, `HealthSettings`: how `/ready` runs the components' `ready()`.
   It serves the public `/started`, `/health` and `/ready` probes and has no switch
   ([health](health.md), HLT-3 to HLT-7);
-- **store** at the key `store`, `StoreSettings`: the URL and prefix of the server's `Store` and `Bus`
-  ([store](store.md), STO-2).
+- **store** at the key `store`, `StoreSettings`: the engine and prefix of the server's `Store` and
+  `Bus` ([store](store.md), STO-15).
 
 `logging`'s fields are in LOG-2, not in the built-ins' settings below.
 
@@ -103,10 +103,8 @@ hooks={'serving': ...}`. A clash between two of the server's own items has no su
 Every section it reads, it reads through registration (CFG-3).
 
 **CMP-7.** The **store** built-in registers `Store` and `Bus` as container singletons
-([store](store.md), [bus](bus.md)). It starts after the other built-ins, and with a `redis://` URL
-its start builds the `Store` and pings it (STO-10). *(proposed)* It also registers `Inbox`
-([queue](queue.md)). *(proposed)* With the `redis` engine, not a
-`redis://` URL, its start builds the `Store` and pings it (STO-18). The **redis** built-in
+([store](store.md), [bus](bus.md)). It starts after the other built-ins, and with the `redis`
+engine its start builds the `Store` and pings it (STO-18). The **redis** built-in
 registers `Redis` as a container singleton (RDS-5) and starts nothing.
 
 **CMP-8.** A component has an optional member, `commands`, the subcommands it adds to the CLI
@@ -251,11 +249,12 @@ env='HOST', arg='--host') to keep them`.
 |---|---|---|---|---|
 | `ready_timeout` | `float`, `> 0` | `5` | `HEALTH_READY_TIMEOUT` | `--health-ready-timeout` |
 | `ready_ttl` | `float`, `>= 0` | `2` | `HEALTH_READY_TTL` | `--health-ready-ttl` |
+
 **`store`**, `StoreSettings`:
 
 | Field | Type | Default | env | arg |
 |---|---|---|---|---|
-| `url` | `SecretStr` | `memory://` | `STORE_URL` | `--store-url` |
+| `engine` | `str` | `"memory"` | `STORE_ENGINE` | `--store-engine` |
 | `prefix` | `str \| None`, not empty | `None`, the server's name | `STORE_PREFIX` | `--store-prefix` |
 
 ## Writing a component

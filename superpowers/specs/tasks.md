@@ -1,9 +1,9 @@
 # Tasks
 
 MCP tasks (SEP-2663, the `io.modelcontextprotocol/tasks` extension) run through FastMCP's
-`fastmcp-tasks` on Docket. The tasks component wires them into a server: one URL shared with the
-[store](store.md), settings in the config, the server's own work run before Docket drains, and the
-request's values carried into the worker. This area covers `kubed.mcp.tasks.TasksComponent`.
+`fastmcp-tasks` on Docket. The tasks component wires them into a server: a backend that follows the
+[store](store.md)'s engine, settings in the config, the server's own work run before Docket drains,
+and the request's values carried into the worker. This area covers `kubed.mcp.tasks.TasksComponent`.
 
 ## Use cases
 
@@ -18,7 +18,8 @@ request's values carried into the worker. This area covers `kubed.mcp.tasks.Task
 
 **TSK-1.** The protocol, the `tasks/*` methods and the worker are FastMCP's
 `TasksExtension` and `TaskConfig` (FAC-6). quick-mcp re-exports them and wraps no handler. The
-values a worker reads are FAC-9's `request_values()`. The URL is the [store](store.md)'s (STO-2).
+values a worker reads are FAC-9's `request_values()`. The backend follows the [store](store.md)'s
+engine (TSK-14).
 
 ## The component
 
@@ -32,7 +33,7 @@ start, as FastMCP fails it.
 
 | Field | Type | Default | env | arg |
 |---|---|---|---|---|
-| `url` | `SecretStr \| None` | `None`, the store's `url` | `TASKS_URL` | `--tasks-url` |
+| `url` | `SecretStr \| None` | `None`: `redis.url` with the `redis` engine, else `memory://` | `TASKS_URL` | `--tasks-url` |
 | `name` | `str \| None` | `None`, the store's prefix and `-tasks` | `TASKS_NAME` | `--tasks-name` |
 | `concurrency` | `int`, `>= 1` | `10` | `TASKS_CONCURRENCY` | `--tasks-concurrency` |
 | `check_interval` | `float`, seconds, `> 0` | `0.05` | `TASKS_CHECK_INTERVAL` | `--tasks-check-interval` |
@@ -46,10 +47,10 @@ A `name` equal to the store's prefix is refused at load, with a `ValueError` nam
 `encryption_key` encrypts the request snapshot a task keeps, which holds the caller's token and the
 carried values (TSK-6).
 
-`url` takes `memory://` or `redis://` (STO-2). Each value is passed to `TasksExtension` explicitly,
-the URL always, so `FASTMCP_DOCKET_*` variables and `.env` files are never read for them. The
-settings this section doesn't hold, the worker's name and its redelivery and reconnection timings,
-are still FastMCP's own.
+`url` takes `memory://`, `redis://` or `rediss://` (TSK-14). Each value is passed to
+`TasksExtension` explicitly, the URL always, so `FASTMCP_DOCKET_*` variables and `.env` files are
+never read for them. The settings this section doesn't hold, the worker's name and its redelivery
+and reconnection timings, are still FastMCP's own.
 
 **TSK-4.** `check_interval` is both the worker's minimum check interval and its
 scheduling resolution: how soon an idle worker sees a task that came due. It is set through

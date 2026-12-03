@@ -1,9 +1,10 @@
 # Bus
 
 Telling whoever is listening now that something changed. Nothing is kept: a message sent while
-nobody listens is gone. The bus rides the [store](store.md)'s URL, so it is in-process on
-`memory://` and shared by every replica on `redis://`. This area covers `kubed.mcp.bus`. Its first
-caller waits for a task record to change through `Bus.wait_for` and `notify=` (BUS-4, BUS-5).
+nobody listens is gone. The bus rides the [store](store.md)'s engine, so it is in-process on the
+`memory` engine and shared by every replica on the `redis` engine. This area covers `kubed.mcp.bus`.
+Its first caller waits for a task record to change through `Bus.wait_for` and `notify=` (BUS-4,
+BUS-5).
 
 ## Use cases
 
@@ -21,12 +22,12 @@ done once, is the [queue](queue.md)'s. A Docket task's own state and progress ar
 
 ## The interface
 
-**BUS-2.** `Bus` is a class in `kubed.mcp.bus`, a container singleton built from the
-`store` section's URL (STO-2) on first use. On `redis://` it uses a client and pool of its own,
-apart from the store's; on `memory://` both use the process's one engine. Its topics are written
-under the store's prefix (STO-4): the channel is `<prefix>:bus:<topic>`, apart from every key and
-from Docket's channels. *(proposed)* BUS-8 overtakes the URL and the client it is built from. Its
-methods are async:
+**BUS-2.** `Bus` is a class in `kubed.mcp.bus`, a container singleton built on the store's engine
+(STO-15) on first use. On the `redis` engine it uses the `Redis` resource's subscriber client and
+pool ([redis](redis.md), RDS-5), apart from the store's; on the `memory` engine both use the
+process's one engine. Its topics are written under the store's prefix (STO-4): the channel is
+`<prefix>:bus:<topic>`, apart from every key and from Docket's channels. *(proposed)* BUS-8
+overtakes the client it uses. Its methods are async:
 
 | Method | Does |
 |---|---|
@@ -40,13 +41,13 @@ reads back equal, `None` included, is a `TypeError`. `listen` returns once the s
 subscription, so a message published after entering it is heard. `listen` and `wait` take no
 wildcard: `*`, `?` and `[` in a topic are literal.
 
-**BUS-3.** A message is delivered at most once to each listener, in the order it was
-sent, and never to a listener that started after it was sent. A listener that is slow is never
-blocked by another. A listener has a connection of its own on `redis://`. redis-py reconnects and
-resubscribes when it can, and a message published in between is lost; a loss it can't restore
-ends the listener with `StoreUnavailable`, with no replay. A listener ends when its server stops:
-closing the bus closes every listener still open, so an `async for` over one finishes within a
-second and a `wait_for` returns None.
+**BUS-3.** A message is delivered at most once to each listener, in the order it was sent, and never
+to a listener that started after it was sent. A listener that is slow is never blocked by another. A
+listener has a connection of its own on the `redis` engine. redis-py reconnects and resubscribes
+when it can, and a message published in between is lost; a loss it can't restore ends the listener
+with `StoreUnavailable`, with no replay. A listener ends when its server stops: closing the bus
+closes every listener still open, so an `async for` over one finishes within a second and a
+`wait_for` returns None.
 
 **BUS-4.** To wait for a change without missing one that happens just before, a
 caller enters `listen(topic)` first, then reads the current state, and only then waits on the
@@ -67,12 +68,11 @@ write stands. A caller waits for a record to change with
 
 ## Limits
 
-**BUS-6.** On `memory://` the bus reaches only listeners in the same process. On
-`redis://` it reaches every process connected to that Redis and that prefix. On `redis://` each
-open `listen` or `wait_for` holds one connection for its wait. The default pool is 100 per process
+**BUS-6.** On the `memory` engine the bus reaches only listeners in the same process. On the
+`redis` engine it reaches every process connected to that Redis and that prefix, and each open
+`listen` or `wait_for` holds one connection for its wait. The default pool is 100 per process
 (redis-py's default), so the 101st at once fails with `StoreUnavailable` saying the store has no
-free connection; `?max_connections=N` on the URL raises the cap. *(proposed)* BUS-9 overtakes the
-cap.
+free connection. *(proposed)* BUS-9 overtakes the cap.
 
 **BUS-7.** The bus is not FastMCP's resource notifications. A server that wants a
 change on one replica to reach a client listening on another listens on the bus and calls
@@ -86,12 +86,11 @@ the `memory` engine both use the process's one engine, and with the `redis` engi
 async client of the `Redis` resource ([redis](redis.md), RDS-5), the client the store uses, not a
 pool of its own. A listener's connection, a subscription, is still one of its own. Its channels are
 under the store's base prefix (STO-21): `<prefix>:bus:<topic>`, a suffix that is code and no
-setting.
-It overtakes BUS-2's "built from the `store` section's URL" and "a client and pool of its own".
+setting. It overtakes BUS-2's own subscriber client and pool: the bus's commands use the store's
+async client.
 
 **BUS-9.** *(proposed)* On the `redis` engine each open `listen` or `wait_for` holds one connection
 of the `Redis` resource's subscriber client for its wait (RDS-5), never of the client the store's
 commands use, so open waits can't starve the store. Each pool keeps redis-py's default of 100
 connections per process; the 101st wait at once fails with `StoreUnavailable` saying the bus has no
-free connection. There is no setting to raise it. It overtakes BUS-6's `?max_connections=N`, which
-is part of a URL.
+free connection. There is no setting to raise it. It overtakes BUS-6's cap.
