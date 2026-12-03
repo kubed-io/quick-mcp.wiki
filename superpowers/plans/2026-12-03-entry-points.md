@@ -920,3 +920,26 @@ Spec and code disagree, or the spec is silent. Each is a call the plan does not 
 - Review Focus items 6 and 7 are pinned by the tests named there.
 - No task depends on a later one: Task 3 needs 1 and 2, Tasks 4 and 5 need 3 only for
   `Implementations`, which neither uses, so they may run beside it.
+
+## Orchestrator rulings (12-03)
+
+The spec wins wherever it speaks. These settle what it leaves open. Dr K can override 2 and 4.
+
+1. **Inbox:** drop it from #124. ENT-11's inbox sentence moves to QUE-7, which stays *(proposed)*;
+   the inbox's own issue (#113) builds its group.
+2. **Engine interface:** Task 4's `Engine`, `MemoryEngine` and `RedisEngine` are the interface,
+   each with a `schemes` attribute for `scheme_attr`. `Bus` takes its engine the same way.
+3. **Message:** follow ENT-11. The error lists the installed schemes. STO-2's row and the two
+   tests change with it.
+4. **`required=True` for the store group.** Built-ins register the same way as everything else,
+   so a stale editable install fails with ENT's "install the server's distribution" error rather
+   than falling back. CI and every pip install have the entry points.
+5. **A loader group with no `base`** is right while `PluginLoader` is a Protocol.
+6. **Exceptions as the plan has them:** `RuntimeError`, `ValueError` and `ValueError`.
+   `remove()` restores the installed entry.
+7. **Duplicates** are raised on the first read of the group, `names` included.
+8. **Entry name first,** scanning only on a miss.
+9. As the plan says.
+10. Per `Group`.
+11. Confirmed.
+12. No change.
