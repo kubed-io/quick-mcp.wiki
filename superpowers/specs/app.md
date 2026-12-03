@@ -102,6 +102,12 @@ the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s 
 **APP-7.** `run()` reads the `serving` section (CMP-4): `transport`, `host`, `port` and
 `graceful_timeout`, and the `logging` section (LOG-2), as the config loaded them at construction.
 
+SIGTERM, Kubernetes' stop, is a clean stop on both transports: on the main thread, with SIGTERM's
+handler the default, `run()` has it unwind the serving, so every component's stop runs, and `run()`
+returns. The previous handler is put back when it does. uvicorn's graceful stop is unchanged.
+Without this, uvicorn raises SIGTERM again inside FastMCP's lifespan and the process dies with -15
+before any stop runs.
+
 **APP-8.** `mcp.run(**http_options)` takes no serving settings of its own. A `transport`, `host`,
 `port`, `log_level` or `show_banner` in `http_options` is a `TypeError` before anything runs, and
 serving hasn't started. It names the key and where it is set: `run() takes no 'port': set

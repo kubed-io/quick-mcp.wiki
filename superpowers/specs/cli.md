@@ -45,15 +45,17 @@ command is the config's flags (CFG-8): commands take no options of their own.
 | `load` | the config is loaded from its file, env vars and flags | `check`: prints the boot line (CFG-11) and exits 0 |
 | `build` | logging is set up and `build(loaded)` has returned | `serve`: runs the server (APP-7) |
 
+A compose-stage command given any argument exits 2: `<prog>: schema takes no arguments`.
+
 *(proposed)* The generated files are written by their own module, `python -m kubed.mcp.generate`
-(OAS-12), which takes options of its own and a config file, so it is not a CLI command. A
-compose-stage command given any argument exits 2: `<prog>: schema takes no arguments`.
+(OAS-12), which takes options of its own and a config file, so it is not a CLI command.
 
 **CLI-5.** A component contributes commands through a fifth optional member,
 `commands`, a mapping of a name to `Command(fn, stage, help)`. `fn(invocation) -> int | None` gets a
 `kubed.mcp.cli.Invocation` holding the `Cli`, the command's name, its argv and environ, the loaded
 config from the `load` stage on, and from the `build` stage on, whatever `build` returned. None means
-exit 0. So a server whose `run()` needs arguments of its own replaces `serve` with a command that
+exit 0; any other result is an int from 0 to 255, or a `ValueError` naming the command. So a
+server whose `run()` needs arguments of its own replaces `serve` with a command that
 reads them from what its `build` returned. `commands=` on `Cli` adds a
 server's own. The built-ins come first, then each component's in order, then `commands=`, and a
 later one of the same name replaces an earlier one, so a server can replace a built-in. Two
@@ -72,11 +74,11 @@ exit 0. `--version` prints the server's distribution version and exits 0.
 
 | Code | When |
 |---|---|
-| 0 | the command finished, `serve` included when the server stopped cleanly |
+| 0 | the command finished, `serve` included when the server stopped cleanly: on SIGTERM (Kubernetes' stop) too, every component stops first |
 | 1 | the server refused to start (`kubed.mcp.Refused`), or anything unexpected |
 | 2 | a usage or config error: a first argument that isn't a flag and names no command (`unknown command 'x'`), `kubed.mcp.ConfigError` from the config's load (CFG-14) or from `build` |
 | 130 | interrupted (Ctrl-C), with no traceback |
-| 3 and up | the server's own, through `Refused(message, code=)` |
+| 3 to 255 | the server's own, through `Refused(message, code=)` |
 
 A config error prints `<prog>: <message>` to stderr, every line of CFG-14's message, with no
 traceback and no sensitive value (CFG-13). A `Refused` prints its message the same way. Anything else
