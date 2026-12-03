@@ -3,7 +3,7 @@
 The inversion-of-control container beside each `QuickMCP`: recipes keyed by type, three lifetimes,
 teardown, and `Inject[T]`, which hands what it builds to a tool. This area covers
 `kubed/mcp/container.py` and `kubed/mcp/inject.py`, and `QuickMCP`'s `singleton`, `session`,
-`transient`, `override` and `end_session`.
+`transient`, `override`, `end_session` and `resolve`.
 
 ## Use cases
 
@@ -36,6 +36,10 @@ instance (DI-17).
 key, or an `Annotated` whose first argument is one, and passes it by name. String annotations are
 evaluated. Any other parameter must have a default, or the build is refused with a `TypeError`
 naming the factory and the parameter. Constructors run here, never in server code.
+
+**DI-19.** Only a factory's parameter annotations are evaluated, in the globals of the
+module that defines the factory. Its return annotation is never read. So a factory defined inside a
+function, whose return type names a module imported only in that function, builds.
 
 **DI-4.** A factory may be sync or async; an async one is awaited. When what a factory returns is
 an async context manager, the container enters it, injects what it entered, and exits it when its
@@ -96,10 +100,23 @@ direct call of the function with explicit arguments uses them and touches no con
 
 **DI-15.** `lookup(T)` returns one async resolver per key, the same object every time, so FastMCP's
 per-call cache shares it between parameters. The resolver resolves through the `QuickMCP` serving
-the call: its call slot (DI-8), or else the request's `Context`. Outside any call it raises
-`RuntimeError`, and for a key with no recipe it raises `LookupError` naming the key. A middleware
-reaches the container the same way, with `await lookup(T)()`.
+the call: its call slot (DI-8), or else the request's `Context`. Inside a `TasksComponent`'s worker
+it resolves through that server's container, as `mcp.resolve` does (DI-18, TSK-9): a `work`
+function's and a `task=True` tool's parameters alike, a singleton resolving and a transient refused.
+The worker alone has this, never the serving context or a request handler under `run()`. Outside
+any call and any worker it raises `RuntimeError`, and for a key with no recipe it raises `LookupError` naming
+the key. A middleware reaches the container the same way, with `await lookup(T)()`.
 
 **DI-16.** Nothing is injected by its type alone. A parameter is injected only when it is marked,
 with `Inject[T]` or FastMCP's `Depends`; an unmarked parameter of a registered type is an ordinary
 argument.
+
+**DI-18.** `await mcp.resolve(T)` resolves `T` for code that the server runs outside
+an MCP call: a custom route's handler, a component's `start`, a worker's entry point. It is for
+the edge where a framework hands the server control, and a tool, a prompt or a factory takes
+`Inject[T]` or a parameter instead.
+- Inside a call it resolves as `lookup(T)` does, and shares the call's transients (DI-8).
+- Outside a call it resolves a singleton, an instance, an override or a config section.
+- A transient or a session asked for outside a call is refused with a `LookupError` that names
+  the key and its lifetime: nothing would end it before shutdown.
+- A key with no recipe is DI-15's `LookupError`.

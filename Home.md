@@ -20,5 +20,6 @@ The [README](https://github.com/kubed-io/quick-mcp) is the tour. The exact rules
 | Install it | `pip install kubed-mcp`, then `import kubed.mcp` |
 | Know what the package promises | [the spec](https://github.com/kubed-io/quick-mcp/wiki/Specification) |
 | Know what telemetry costs, lower it, and link profiles to their source | [the Telemetry Guide](https://github.com/kubed-io/quick-mcp/wiki/Telemetry-Guide) |
+| Declare a route, and generate, check and release the files that describe a server | [the HTTP Surface Guide](https://github.com/kubed-io/quick-mcp/wiki/HTTP-Surface-Guide) |
 | Work on it | [CONTRIBUTING.md](https://github.com/kubed-io/quick-mcp/blob/main/CONTRIBUTING.md) |
 | See what changed | [CHANGELOG.md](https://github.com/kubed-io/quick-mcp/blob/main/CHANGELOG.md) |

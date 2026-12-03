@@ -15,7 +15,8 @@ CONTRIBUTING.md.
 |---|---|---|
 | [Package](package.md) | PKG | The distribution and its import path, the namespace, the Python range, the dependency on FastMCP, versions, publishing, the release notes |
 | [App](app.md) | APP | `QuickMCP`: the FastMCP server it wraps, what it passes through, its lifespan and call middleware, `mcp.auth` and `run()` |
-| [Container](container.md) | DI | Recipes keyed by type, the singleton, session and transient lifetimes, the order rule, teardown, overrides, `Inject[T]` and `lookup` |
+| [Container](container.md) | DI | Recipes keyed by type, the singleton, session and transient lifetimes, the order rule, teardown, overrides, `Inject[T]`, `lookup` and `resolve` |
+| [Entry points](entrypoints.md) | ENT | Interfaces that installed distributions implement: `Group` and its checks, picking by name, scheme or `kind`, the typed config union, test additions, `Implementations[Base]` in the container, and kubed-mcp's own groups |
 | [Facade](facade.md) | FAC | The FastMCP and MCP SDK names re-exported from `kubed.mcp`, `.protocol` and `.auth`, and `request_values()` |
 | [Plugins](plugins.md) | PLUG | `add_plugin`, `add_loader` and the registry, loaders, the Claude plugin manifest, namespaces, and serving a plugin's skills, its commands as prompts, its agents and its rules |
 | [Skills](skills.md) | SKL | The serving rules the plugin layer applies to every skill: catalogues, strict loading, the entry-only listing, reserved names, hidden paths, folders and their indexes, the Skills extension and its SEP-2640 conformance |
@@ -24,8 +25,17 @@ CONTRIBUTING.md.
 | [Delivery](delivery.md) | DLV | What a client can take and what is listed for it: `X-MCP-Resources` and the resource tools, `X-MCP-Listed`, the `X-MCP-Via` preset, the `X-MCP-Max` skills cap, defaults per config and per client, instructions per request |
 | [Bundles](bundles.md) | BND | A server's plugins as a Claude Code marketplace: the routes, the archive per bundle, and translating served text back into a local plugin's forms |
 | [Config](config.md) | CFG | The one composed config: sections registered by key, items sourced from the file, env vars and arguments with explicit names, provenance, sensitive values, the schema, injection by section |
-| [Components](components.md) | CMP | The component interface, start and stop, the built-ins (serving, telemetry, delivery) and the hook that supplies a built-in's section in code |
+| [Components](components.md) | CMP | The component interface, start and stop, the built-ins (serving, telemetry, delivery, store) and the hook that supplies a built-in's section in code |
 | [Gateway](gateway.md) | GW | Serving through a multiplexing gateway: the resource prefix a route injects, taken off incoming addresses and written into every address in served text |
+| [Store](store.md) | STO | The `store` section and its URL (`memory://`, `redis://`), `Store`: values by key, compare-and-set by `update`, expiry and `touch`, listing by prefix, the connection and the conformance suite |
+| [Bus](bus.md) | BUS | `Bus`: publish, listen and wait for a change on a topic, at most once, on the store's URL |
+| [Queue](queue.md) | QUE | Server work as Docket tasks through `Inject[Docket]`, and `Inbox`: messages for one named reader, kept until acknowledged, with brokers by scheme |
+| [Tasks](tasks.md) | TSK | `TasksComponent`: MCP tasks through FastMCP's `TasksExtension` on the store's URL, its settings, work before the drain, and values carried into the worker |
+| [OpenAPI](openapi.md) | OAS | Routes declared with `mcp.route`, their request and response models, the OpenAPI 3.1 document built from pydantic's schemas, the served `/openapi.yaml`, `/openapi.json` and `/config.schema.json`, and the `generated/` folder |
+| [Health](health.md) | HLT | The components' `health()` and `ready()`, and the `/started`, `/health` and `/ready` probes |
+| [Docs generation](docgen.md) | DOC | The Tools, Configuration and Endpoints wiki pages written from the server, with notes and `--check` |
+| [CLI](cli.md) | CLI | `kubed.mcp.Cli`: the command word, the stages, commands from components, help from the config, and exit codes |
+| [Logging](logging.md) | LOG | The `logging` built-in: one handler and format, the libraries' loggers brought under it, traffic and held loggers, and `Logs` |
 
 An area file avoids the names of the wiki's top-level pages. A GitHub wiki addresses a page by its
 basename, ignoring case and folder, so `specs/home.md` would answer to the same address as

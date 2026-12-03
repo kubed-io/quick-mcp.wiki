@@ -39,7 +39,7 @@ Two things don't work as a substitute:
   | Harness | Where | Keys | Kinds |
   |---|---|---|---|
   | Claude Code | `.claude/rules/**/*.md`, project and user only | `paths` (list or comma string); every other key ignored | none = at launch; `paths` = when a matching file is read or edited |
-  | Antigravity | a plugin's `rules/*.md` (one level), `.agents/rules/` | `trigger` (required), `globs` (comma string), `description` | `always_on`, `glob`, `model_decision`, `manual` |
+  | Antigravity | a plugin's `rules/AGENTS.md` (always on) and `rules/*.md`, one level unless the plugin's `rules.json` lists a nested file; `.agents/rules/` | `trigger` (required, else the rule is discarded), `globs` or `glob` (a comma string only: a YAML list drops the rule), `description` | `always_on`, `glob`, `model_decision`, `manual`; no namespace; 24 KB per file |
   | Windsurf / Devin | `.devin/rules/*.md` | `trigger`, `globs`, `description` | the same four |
   | Cursor | `.cursor/rules/**/*.mdc` | `alwaysApply`, `globs`, `description` | always, by files, by description, manual |
   | Copilot | `.github/instructions/*.instructions.md` | `applyTo` (comma string) | repo-wide, by files |
@@ -142,7 +142,17 @@ Bash commands for `skill://` addresses. Extending it adds no new mod, settings b
 - The mod writes nothing to the workspace.
 
 An Antigravity client can take rules the same way through its hooks, or install them with an
-Antigravity bundle (BND-14). Which one is for the Antigravity bundle round to decide.
+Antigravity bundle (BND-14). Which one is for the Antigravity bundle round to decide. Tested live in
+the `agy` CLI 1.5.22 (2026-12-03):
+- an installed plugin's `always_on` rules and `rules/AGENTS.md` are inlined;
+- its `model_decision` rules are listed by path and description;
+- plugin rules count toward the 20,000-token rules budget;
+- **a `glob` rule never fires,** for a plugin or the workspace, on any read, edit, create or
+  `@file` mention;
+- **a `manual` rule can't be reached.**
+
+So in the CLI, even native rules need a hook-based client for the `glob` and `manual` triggers, as
+Claude Code does.
 
 ## The epic's parts, in order
 

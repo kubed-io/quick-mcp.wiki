@@ -18,24 +18,28 @@ neither directly, and the one reader of a request's query and headers. This area
 ## Neighbours
 
 **FAC-1.** `QuickMCP` is the [app](app.md)'s, `Delivery` is [delivery](delivery.md)'s (DLV-4),
-`TelemetrySettings` is the [telemetry](telemetry.md) area's, `Component`, `ServingSettings` and
-`DeliverySettings` are [components](components.md)' (CMP), `Config`, `Field`, `NoDecode`, `Source`,
-`config` and `config_schema` are [config](config.md)'s (CFG), and `Inject`,
+`TelemetrySettings` is the [telemetry](telemetry.md) area's, `Component`, `ServingSettings`,
+`DeliverySettings` and `StoreSettings` are [components](components.md)' (CMP), `Store`,
+`StoreConflict` and `StoreUnavailable` are the [store](store.md)'s (STO), `Config`, `Field`,
+`NoDecode`, `Source`, `config` and `config_schema` are [config](config.md)'s (CFG), and `Inject`,
 `lookup` and `Depends`'s use are the [container](container.md)'s. The FastMCP range the names are
 checked against is the [package](package.md)'s (PKG-9). What each server reads out of
 `request_values()` belongs to that server.
 
 ## The modules
 
-**FAC-2.** Five modules, each with an explicit `__all__`:
+**FAC-2.** Eight modules, each with an explicit `__all__`:
 
 | Module | `__all__` |
 |---|---|
-| `kubed.mcp` | `QuickMCP`, `Component`, `Config`, `Field`, `NoDecode`, `Source`, `config`, `config_schema`, `ServingSettings`, `DeliverySettings`, `Delivery`, `TelemetrySettings`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
+| `kubed.mcp` | `QuickMCP`, `Component`, `Config`, `Field`, `NoDecode`, `Source`, `config`, `config_schema`, `ServingSettings`, `DeliverySettings`, `StoreSettings`, `Delivery`, `TelemetrySettings`, `OpenAPISettings`, `HealthSettings`, `Readiness`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
 | `kubed.mcp.protocol` | `AdvertiseLegacyExtensions` ([skills](skills.md), SKL-22), `ServerExtension`, `MethodBinding`, `Provider`, `Tool`, `PromptsAsTools`, `VersionSpec`, `MCPError`, `PARSE_ERROR`, `INVALID_REQUEST`, `METHOD_NOT_FOUND`, `INVALID_PARAMS`, `INTERNAL_ERROR`, `RequestParams`, `PaginatedRequestParams`, `client_supports_extension`, `MODERN_PROTOCOL_VERSIONS`, `AppConfig`, `ResourceCSP`, `UI_EXTENSION_ID`, `ToolAnnotations`, `PromptReference`, `ResourceTemplateReference`, `InputRequiredPromptResult`, `TaskConfig`, `TasksExtension`, `types` |
 | `kubed.mcp.auth` | `AuthProvider`, `TokenVerifier`, `JWTVerifier`, `MultiAuth`, `AccessToken`, `get_access_token` |
 | `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
+| `kubed.mcp.openapi` | `OpenAPI`, `Param`, `tool` ([openapi](openapi.md), OAS-4, OAS-8) |
 | `kubed.mcp.skills` | `Skill`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
+| `kubed.mcp.store` | `Store`, `StoreConflict`, `StoreSettings`, `StoreUnavailable` |
+| `kubed.mcp.tasks` | `Docket`, `TasksComponent`, `TasksSettings`, `heartbeat` |
 
 **FAC-3.** A re-export is the same object as FastMCP's or the SDK's, so `isinstance` and pydantic
 keep working. Its repr and a traceback still name the module it came from.
@@ -46,9 +50,12 @@ the table does not name.
 **FAC-5.** No name FastMCP deprecates is re-exported. A test imports every name in every `__all__`
 with `DeprecationWarning` as an error, and checks each re-export is the original object.
 
-**FAC-6.** Every name needs only the base install except `TasksExtension`, which needs the `tasks`
-extra. Without it, importing `TasksExtension` raises an `ImportError` naming the extra, and the
-rest of `kubed.mcp.protocol` imports as usual.
+**FAC-6.** Every name needs only the base install except `TasksExtension`, `Docket` and
+`TasksComponent`, which need the `tasks` extra, and `Store`, which needs the `store` extra when one
+is built. Without the `tasks` extra, importing `TasksExtension` or `Docket` raises an `ImportError`
+naming it, and the rest of `kubed.mcp.protocol` and `kubed.mcp.tasks` imports as usual. Without the
+`store` extra, `kubed.mcp.store` still imports, and building a `Store`
+raises the `ImportError` that names it (STO-12).
 
 **FAC-7.** `kubed.mcp.skills` re-exports one FastMCP name, `Skill`, the snapshot a catalogue holds;
 its other names are this package's own building blocks for the plugin layer
@@ -73,15 +80,31 @@ does not apply to a given request, which has its own headers; it is for FAC-9's 
 ## Importing
 
 **FAC-11.** `kubed.mcp` resolves every name in its `__all__` but `Component`, `Config`,
-`DeliverySettings`, `Field`, `LoadedConfig`, `NoDecode`, `ServingSettings`, `Source`,
+`ConfigError`, `DeliverySettings`, `Field`, `HealthSettings`, `LoadedConfig`, `LoggingSettings`,
+`Logs`, `NoDecode`, `OpenAPISettings`, `Readiness`, `ServingSettings`, `Source`, `StoreSettings`,
 `TelemetrySettings`, `config`, `config_schema` and `load_config` on first use. Importing
-`kubed.mcp`, `kubed.mcp.telemetry` or `kubed.mcp.components`, importing any of those names, writing
-`config_schema(...)` or calling `load_config(...)`, imports no FastMCP or MCP SDK module, so a
-server's config layer can declare its sections and components and write their schema without loading
-FastMCP. The first FastMCP-backed name a caller uses imports it. `__all__` and `dir(kubed.mcp)` name
-every export as before, each the same object (FAC-3), and an unknown name raises `AttributeError` as
-in any module. A submodule such as `kubed.mcp.protocol` is reached by importing it. At module level,
-`kubed.mcp.components` imports only pydantic and the standard library, `kubed.mcp.telemetry` those
-and the config module, and the built-ins' module those, the config module, `kubed.mcp.components`
-and `kubed.mcp.telemetry`. The config module imports only pydantic, PyYAML, the standard library and
-`kubed.mcp.components`.
+`kubed.mcp`, `kubed.mcp.telemetry`, `kubed.mcp.logs` or `kubed.mcp.components`, importing any of
+those names, writing `config_schema(...)` or calling `load_config(...)`, imports no FastMCP or MCP
+SDK module, so a server's config layer can declare its sections and components and write their
+schema without loading FastMCP. The first FastMCP-backed name a caller uses imports it. `__all__`
+and `dir(kubed.mcp)` name every export as before, each the same object (FAC-3), and an unknown name
+raises `AttributeError` as in any module. A submodule such as `kubed.mcp.protocol` is reached by
+importing it. At module level, `kubed.mcp.components` imports only pydantic and the standard
+library, `kubed.mcp.telemetry` and `kubed.mcp.logs` each those and the config module, and the
+built-ins' module those, the config module, `kubed.mcp.components`, `kubed.mcp.telemetry` and
+`kubed.mcp.logs`. The config module imports only pydantic, PyYAML, the standard library and
+`kubed.mcp.components`. `kubed.mcp.store` imports only the standard library and the built-ins'
+module, and no engine until a `Store` is built. `kubed.mcp.bus` imports the standard library and
+`kubed.mcp.store` only.
+
+**FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict` and
+`StoreUnavailable`, and `kubed.mcp` exports `StoreSettings` beside the other built-ins' settings.
+`kubed.mcp.tasks` exports `TasksComponent`, `TasksSettings` and `heartbeat`, and re-exports Docket's
+`Docket` for `Inject[Docket]` (QUE-2). `kubed.mcp.bus` exports `Bus`, and `kubed.mcp.queue` exports
+`Inbox` *(proposed)* until built. Each needs its extra (PKG-23, FAC-6) only when it is used:
+importing the module never fails, and building what needs the extra raises the `ImportError` that
+names it.
+
+**FAC-13.** `kubed.mcp` exports `Cli`, `Command`, `ConfigError`, `Refused` ([cli](cli.md)), `Logs`
+and `LoggingSettings` ([logging](logging.md)). Importing `kubed.mcp.cli` imports no FastMCP until
+a command's stage needs it (CLI-4).
