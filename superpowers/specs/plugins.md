@@ -97,11 +97,15 @@ none, a bare path included, is a `file` address.
 `localhost`, and serves the folder where it is, with no copy and no extra dependency. A URL naming
 another host is refused, and so is a path that is not a folder: `<path> is not a folder`.
 
-**PLUG-9.** `mcp.add_loader(loader)` registers a loader for each of its schemes. `LocalLoader` is
-registered for `file` until the server adds its own (PLUG-61). A loader naming no scheme, or a
-scheme that already has one, is refused with a `ValueError`. An address whose scheme has no loader
-is refused with the reason
-`no loader for <scheme>:// addresses: register one with mcp.add_loader()`.
+**PLUG-9.** A loader is registered in one of two ways. `mcp.add_loader(loader)` registers one for
+each of its schemes. A distribution lists a class in the entry-point group `loaders.mcp.kubed.io`
+([entry points](entrypoints.md), ENT-11), and the server builds it, once, for each scheme the class
+lists in `schemes`, the first time an address needs it. A loader added with `add_loader` wins over
+an installed one. `LocalLoader` is registered for `file` until the server adds its own (PLUG-61),
+and `file` reads no entry-point metadata. A loader naming no scheme, or a scheme that already has
+one, is refused with a `ValueError`. An address whose scheme has no loader is refused with the
+reason `no loader for <scheme>:// addresses: register one with mcp.add_loader() or install a
+distribution that registers one in loaders.mcp.kubed.io`, followed by the installed names.
 
 ## The manifest
 

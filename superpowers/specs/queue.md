@@ -65,7 +65,8 @@ Both engines answer the same (STO-3, STO-14).
 
 **QUE-7.** *(proposed)* The inbox picks its engine by the URL's scheme, as the store does. A
 component adds a scheme with `mcp.add_inbox_backend(scheme, factory)`, where `factory(url)` returns
-an object with `Inbox`'s four methods. So an `amqp://` or `kafka://` inbox is a component, and
+an object with `Inbox`'s four methods, and a distribution adds one as an entry in the group
+`inboxes.mcp.kubed.io`. So an `amqp://` or `kafka://` inbox is a component or a distribution, and
 `STORE_URL` stays the store's. The inbox then reads its own URL from `queue.inbox_url`, which is
 the store's URL when unset.
 
