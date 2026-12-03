@@ -28,7 +28,7 @@ values a worker reads are FAC-9's `request_values()`. The URL is the [store](sto
 them before the components stop. A server with a `task=True` tool and no tasks component fails at
 start, as FastMCP fails it.
 
-**TSK-3.** Its section is `tasks` (`TasksSettings`):
+**TSK-3.** Its section is `tasks` (`TasksSettings`), which TSK-13 to TSK-15 *(proposed)* overtake:
 
 | Field | Type | Default | env | arg |
 |---|---|---|---|---|
@@ -55,6 +55,35 @@ are still FastMCP's own.
 scheduling resolution: how soon an idle worker sees a task that came due. It is set through
 `TasksExtension`'s own arguments where they exist. Where FastMCP has none, it is set in one place
 that names the FastMCP version it was checked against, and a test fails when FastMCP moves it.
+
+## Set in code
+
+**TSK-13.** *(proposed)* There is no `tasks` section and no `TASKS_*` variable. The values TSK-3
+holds are arguments of the component, with these defaults:
+
+| Argument | Type | Default |
+|---|---|---|
+| `concurrency` | `int`, `>= 1` | `10` |
+| `check_interval` | `float`, seconds, `> 0` | `0.05` |
+| `execution_ttl` | `float`, seconds, `> 0` | `900` |
+| `encryption_key` | `SecretStr \| str \| None` | `None`, unencrypted |
+
+`TasksComponent(check_interval=1)` sets one. An argument outside its type or bound is a
+`ValueError` when the component is constructed. `check_interval` is still TSK-4's, and
+`encryption_key` is still TSK-3's, which encrypts the request snapshot a task keeps. It overtakes
+TSK-3's table, whose `url` and `name` are TSK-14's and TSK-15's.
+
+**TSK-14.** *(proposed)* The backend follows the store's engine ([store](store.md), STO-15): the
+`memory` engine runs Docket on `memory://`, and the `redis` engine runs it on `redis.url`
+([redis](redis.md), RDS-3). It is passed to `TasksExtension` explicitly, as TSK-3 says, so
+`FASTMCP_DOCKET_*` variables and `.env` files are never read for it. Docket runs on those two
+only (QUE-8): with any other engine the component's `register` raises a `ValueError` that names
+the engine. So the tasks can't be on another Redis than the store. It overtakes TSK-3's `url`.
+
+**TSK-15.** *(proposed)* Docket's name is the store's base prefix and `-tasks`
+(`<prefix>-tasks`, STO-21), which keeps its keys apart from the store's on a shared Redis, and it
+has no setting. It overtakes TSK-3's `name` and its refusal of a `name` equal to the prefix: the
+two can't be equal.
 
 ## Before the drain
 

@@ -43,6 +43,7 @@ list (ENT-11), so an installed distribution adds one. An engine that fails to im
 URL it isn't named by. Any other scheme fails the config's load, the error naming `store.url` and
 saying `unknown scheme '<scheme>'; use <the installed schemes>`, as `use memory://, redis:// or
 rediss://` with only the built-in three. The URL is never logged with its credentials (STO-13).
+*(proposed)* STO-15 to STO-17 overtake the `url` item and the choice of engine by scheme.
 
 **STO-3.** The `memory://` engine is burner-redis, the engine FastMCP's tasks run on
 for `memory://`. Everything a `Store` does is written once against the operations both engines
@@ -55,7 +56,8 @@ process only: its records are lost when the process ends, and a second replica s
 singleton, from the `store` section, on first use, or at start on a `redis://` URL (STO-10). On
 `memory://` a server that never asks for it builds none (DI-5). Every key is written under
 `<prefix>:`, the section's `prefix` or else the server's name, so two servers sharing a Redis never
-see each other's keys. Its methods are async:
+see each other's keys. *(proposed)* STO-17 overtakes the URL it is built from, and STO-21 the
+prefix. Its methods are async:
 
 | Method | Does |
 |---|---|
@@ -108,6 +110,55 @@ write keeps an earlier expiry by itself: every write states its own.
 `prefix`, in no set order, each once. It reads the keyspace in pages. On `memory://` it reads all of
 it, so it is for admin views and sweeps, not for a request's hot path.
 
+## The engine by name
+
+**STO-15.** *(proposed)* The built-in section `store` (`StoreSettings`) has:
+
+| Field | Type | Default | env | arg |
+|---|---|---|---|---|
+| `engine` | `str` | `"memory"` | `STORE_ENGINE` | `--store-engine` |
+| `prefix` | `str \| None`, not empty | `None`, the server's name | `STORE_PREFIX` | `--store-prefix` |
+
+It overtakes STO-2's table: `url` and `STORE_URL` are removed, and a `store.url` key in the file is
+CFG-6's unknown key. `prefix` is the server's one base prefix (STO-21). Nothing else in the section
+is set: where the engine connects is the `redis` section's (RDS-2).
+
+**STO-16.** *(proposed)* `engine` is a name in the entry-point group `stores.mcp.kubed.io`
+(ENT-13), `memory` or `redis` with only the built-in two, so an installed distribution adds one. A
+name that isn't in the group fails the config's load, the error naming `store.engine` and saying
+`unknown engine '<name>'; use <the installed names>`, as `use memory or redis`. An engine that
+fails to import doesn't fail a name it isn't named by. It overtakes STO-2's scheme error.
+
+**STO-17.** *(proposed)* An engine gets its connection from the container, so it takes what it
+needs by annotation (ENT-1). The `memory` engine is STO-3's burner-redis, one per event loop. The
+`redis` engine uses the `Redis` resource's async client for the running loop ([redis](redis.md),
+RDS-5), so the store, the [bus](bus.md) and the tasks are configured by the one `redis` section.
+It overtakes STO-2's `memory://` and `redis://` schemes and STO-4's URL. A `memory://` name
+(`memory://other`) has no successor: the `memory` engine is one per event loop.
+
+**STO-18.** *(proposed)* With the `redis` engine, the store's built-in builds the `Store` and pings
+it when it starts (CMP-7), so an unreachable server or a refused credential fails the boot with
+`StoreUnavailable`. Its message names the host and port, never the credentials. With the `memory`
+engine nothing is built or pinged until the first use. It overtakes STO-10's URL.
+
+**STO-19.** *(proposed)* The store has no client or pool of its own: it uses the `Redis`
+resource's, which the container closes at shutdown (DI-10). It shares the `redis` section with
+Docket (TSK-14), never Docket's pool. It overtakes STO-11.
+
+**STO-20.** *(proposed)* The store's built-in logs one info line when it starts, as telemetry's
+does (TEL-20): `store: <engine>, prefix <prefix>`. No URL is in it. It overtakes STO-13's line.
+
+## The prefix
+
+**STO-21.** *(proposed)* `store.prefix`, else the server's name, is the base for every key the
+server keeps in Redis or in memory: `mcp.store_prefix`, a read-only string, is it. What keeps keys
+appends its own suffix to the base, and takes no prefix setting of its own: the store writes under
+`<prefix>:` (STO-4), the bus under `<prefix>:bus:` (BUS-2), Docket is named `<prefix>-tasks`
+(TSK-15), and the inbox's boxes go under the base (QUE-4). A server's own component does the same:
+it reads `mcp.store_prefix` and appends a suffix its code chooses, such as `<prefix>:workspace:`.
+That suffix is a name no key the server writes with `Store` starts with, so the two never meet.
+No section has a prefix item of its own, `redis` included (RDS-2).
+
 ## Errors and the connection
 
 **STO-10.** `StoreUnavailable`, a `RuntimeError`, is raised when the engine can't be
@@ -117,9 +168,11 @@ refused credential fails the boot with `StoreUnavailable`. A URL redis-py can't 
 `ValueError` naming the masked URL. A database index out of range is Redis's own error at the first
 command, not the ping. With `memory://`, nothing is built or pinged
 until the first use, so a server that never asks for a `Store`, on the default URL, opens nothing.
+*(proposed)* STO-18 overtakes the URL in this requirement.
 
 **STO-11.** The store owns one client and its pool, opened when the `Store` is built
 and closed at shutdown (DI-10). It shares the URL with Docket (TSK-3), never Docket's pool.
+*(proposed)* STO-19 overtakes it.
 
 **STO-12.** Without the `store` extra (PKG-23), building a `Store` raises an
 `ImportError` that names the extra: `the store needs kubed-mcp[store]`. The section is still in the
@@ -129,7 +182,7 @@ config and the schema.
 `store: <url>, prefix <prefix>`, the URL with its whole userinfo, user and password alike, written
 `***`, as `redis://***@cache.example.com:6379/2`, and a query value named `username` or ending in `password` written
 `***` too, and the rest as given. A token passed as the user is a secret too. The boot line (CFG-11)
-shows the URL whole as `***`, as it shows every secret.
+shows the URL whole as `***`, as it shows every secret. *(proposed)* STO-20 overtakes the line.
 
 ## Conformance
 

@@ -54,7 +54,7 @@ when one is, with `{"status", "components": {<key>: <Readiness>}}`. The status i
 them. Probes that arrive while a run is in progress share it, and an answer is reused for
 `health.ready_ttl` seconds from the run's end. Before the server has started, and after it has
 stopped, it answers `503 {"status": "failed", "components": {}}` without running any `ready()`. It
-is the readiness probe.
+is the readiness probe. *(proposed)* HLT-9 overtakes the two settings it names.
 
 **HLT-6.** The probes need no auth (OAS-9), leave their access lines out of the log, and
 answer the same on every protocol era. A route declared with `mcp.route` on one of the three paths
@@ -65,13 +65,25 @@ naming it, as the built-in owns them.
 
 **HLT-7.** The built-in section `health` (`HealthSettings`) has `ready_timeout`
 (`float`, seconds, default `5`, `HEALTH_READY_TIMEOUT`) and `ready_ttl` (`float`, seconds, default
-`2`, `HEALTH_READY_TTL`).
+`2`, `HEALTH_READY_TTL`). *(proposed)* HLT-9 overtakes it.
+
+**HLT-9.** *(proposed)* There is no `health` section and no `HEALTH_*` variable. The health
+built-in is `kubed.mcp.health.HealthComponent(*, ready_timeout=5, ready_ttl=2)`: `ready_timeout`
+is the seconds HLT-5 gives each `ready()`, a number `> 0`, and `ready_ttl` the seconds an answer is
+reused, a number `>= 0`. A value outside its bound is a `ValueError` when it is constructed. A
+server that wants others passes its own instance in `components=`, which takes the built-in's
+place; two of them are a `ValueError`. The probes are unchanged (HLT-3 to HLT-6). It overtakes
+HLT-7, and HLT-5's `health.ready_timeout` and `health.ready_ttl`.
 
 ## The built-ins' reports
 
 **HLT-8.** *(proposed)* The built-ins report through the same members:
 - **store:** `health()` is `{"scheme": "memory" | "redis", "prefix"}`; with a `redis://` URL,
-  `ready()` pings it.
+  `ready()` pings it. *(proposed)* HLT-10 replaces `scheme` and the URL.
 - **tasks:** `health()` is `{"concurrency", "worker": "running" | "stopped"}`.
 - **telemetry:** `health()` is `{"signals": ["profiles" | "otel", ...]}`, the signals that are on,
   `[]` with none. Serving and delivery report nothing.
+
+**HLT-10.** *(proposed)* The store's report names its engine, not a scheme: `health()` is
+`{"engine": <the engine's name>, "prefix"}`, and with the `redis` engine `ready()` pings
+([redis](redis.md), RDS-5). It overtakes HLT-8's store entry.

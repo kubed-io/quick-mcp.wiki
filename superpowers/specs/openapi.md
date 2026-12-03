@@ -65,7 +65,8 @@ find fails the build, naming the route and the tool.
 `mcp.custom_route`, and not through `mcp.route`, is left out, and the server logs one warning per
 such route at start, on the logger `kubed.mcp.openapi`: `GET /plain is served but not described:
 declare it with mcp.route, or pass include_in_schema=False`. A path is warned once however many
-times serving starts, and with `openapi.enabled` false the server warns nothing.
+times serving starts, and with `openapi.enabled` false the server warns nothing. *(proposed)*
+OAS-16 overtakes `openapi.enabled`.
 
 ## The document
 
@@ -73,7 +74,8 @@ times serving starts, and with `openapi.enabled` false the server warns nothing.
 - `info.title` is the `openapi` section's `title`, else the server's name. `info.description` is its
   `description`, else the distribution's summary. `info.version` is the server's version, and
   `0.0.0` in the written file (OAS-12). `info.license` is the distribution's license expression.
-- `servers` is the section's `servers`, else none.
+- `servers` is the section's `servers`, else none. *(proposed)* OAS-17 overtakes the section's
+  `title`, `description` and `servers`.
 - `paths` has one entry per described route, sorted by path, with Starlette's path converters
   stripped (`{id:int}` is `{id}`). HEAD isn't described.
 - Each operation lists its responses: `response` as `200`, each of `responses` (a `201` is one of
@@ -113,11 +115,33 @@ document's own routes carry `security: []`. A server with no auth has no `securi
 | `description` | `str \| None` | `None`, the distribution's summary | `OPENAPI_DESCRIPTION` | `--openapi-description` |
 | `servers` | `list[dict]` | `[]` | `OPENAPI_SERVERS`, a JSON array | `--openapi-servers` |
 
-With `enabled` false, the document isn't served (OAS-11), and the routes still are.
+With `enabled` false, the document isn't served (OAS-11), and the routes still are. *(proposed)*
+OAS-16 overtakes the section.
+
+## The switch and what the document says
+
+**OAS-16.** *(proposed)* There is no `openapi` section. The one item is `server.openapi`, a `bool`,
+default `True`, env `OPENAPI`, flag `--openapi` (CMP-11). With it false, the three routes OAS-11
+names aren't served and the start warns of no route left out (OAS-5), and the routes a server
+declared are still served. It means nothing on stdio, where nothing is served.
+A server that serves its own document restates it with the default `False` (CMP-11). It overtakes
+the `openapi` section (OAS-10) and `OPENAPI_ENABLED`.
+
+**OAS-17.** *(proposed)* The document's `info.title` is the server's name and its
+`info.description` the distribution's summary (OAS-15), and no setting changes either. `servers` is
+left out, which OpenAPI reads as one server at `/`, relative to where the document is served, so it
+is right behind any host or gateway. `OPENAPI_TITLE`, `OPENAPI_DESCRIPTION` and `OPENAPI_SERVERS`
+don't exist. It overtakes OAS-6's `title`, `description` and `servers` and the rows of OAS-10.
+
+**OAS-18.** *(proposed)* A server mounted under a path gives the document its `servers` in code:
+`mcp.openapi_servers(servers)`, a list of OpenAPI server objects, called before serving starts.
+Called after, it is a `RuntimeError`. It is `QuickMCP`'s own, as `mcp.route` is (APP-12). With it,
+`servers` is the list, else none (OAS-17).
 
 ## Serving and writing
 
-**OAS-11.** With `openapi.enabled`, every server serves, without auth:
+**OAS-11.** With `openapi.enabled` *(proposed: `server.openapi`, OAS-16)*, every server serves,
+without auth:
 - `GET /openapi.yaml`, `application/yaml`;
 - `GET /openapi.json`, `application/json`;
 - `GET /config.schema.json`, the config's JSON Schema (CFG-15) as the server composed it, its

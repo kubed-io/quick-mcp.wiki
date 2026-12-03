@@ -38,13 +38,14 @@ with a `LookupError` naming the reason. Work a server schedules, and work that m
 **QUE-10.** *(proposed)* A task never waits on other work queued to the same Docket. A `task=True`
 tool's execution holds a worker slot while it runs, so when every slot holds a task waiting on work
 behind it, nothing runs and every one of them waits forever. A task does its work inside its own
-execution, or hands it on and returns. `tasks.concurrency` bounds how many run at once (TSK-3); it
-is no fix for a task that waits on another.
+execution, or hands it on and returns. `concurrency`, an argument of `TasksComponent`, bounds how
+many run at once (TSK-13); it is no fix for a task that waits on another.
 
 ## The inbox
 
 **QUE-4.** *(proposed)* `Inbox` is a class in `kubed.mcp.queue`, a container singleton built from
-the `store` section's URL on first use, with its own client. A box is named by a string, written
+the `store` section's URL on first use, with its own client. QUE-11 overtakes the URL and the
+client. A box is named by a string, written
 under the store's prefix. Its methods are async:
 
 | Method | Does |
@@ -63,7 +64,8 @@ Both engines answer the same (STO-3, STO-14).
 
 ## Other brokers
 
-**QUE-7.** *(proposed)* The inbox picks its engine by the URL's scheme, as the store does. A
+**QUE-7.** *(proposed)* QUE-11 overtakes this requirement. The inbox
+picks its engine by the URL's scheme, as the store does. A
 component adds a scheme with `mcp.add_inbox_backend(scheme, factory)`, where `factory(url)` returns
 an object with `Inbox`'s four methods, and a distribution adds one as an entry in the group
 `inboxes.mcp.kubed.io`. So an `amqp://` or `kafka://` inbox is a component or a distribution, and
@@ -71,7 +73,17 @@ an object with `Inbox`'s four methods, and a distribution adds one as an entry i
 the store's URL when unset.
 
 **QUE-8.** *(proposed)* Docket runs only on `memory://` and `redis://`, so MCP tasks and server
-work stay there whatever broker the inbox uses.
+work stay there whatever broker the inbox uses. The two are the `memory` and `redis` engines now
+(TSK-14).
 
 **QUE-9.** *(proposed)* An inbox backend for another broker meets the same conformance suite as
 the built-in ones (STO-14), run against that broker.
+
+## Following the store
+
+**QUE-11.** *(proposed)* The inbox follows the store, as the bus does (BUS-8): it is built on first
+use with the store's engine, and the `redis` engine gives it the `Redis` resource's async client
+([redis](redis.md), RDS-5). It has no URL, no `queue.inbox_url` and no scheme choice of its own. A
+box is written under the store's base prefix with a suffix that is code (STO-21). It overtakes
+QUE-4's URL and client, and QUE-7: another broker's inbox is left until a caller needs one.
+QUE-6's `memory://` and `redis://` are the `memory` and `redis` engines.

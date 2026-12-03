@@ -104,12 +104,15 @@ the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s 
 `mcp.delivery_default(fn)` sets a client's defaults from its `clientInfo` (DLV-14).
 `mcp.instructions(fn)` writes the instructions per request (DLV-11).
 `mcp.route(method, path, ...)` serves a described route (OAS-2) and `mcp.schema(model)` registers a
-model the OpenAPI document describes (OAS-3).
+model the OpenAPI document describes (OAS-3). *(proposed)* `mcp.openapi_servers(servers)` gives the
+document its `servers` (OAS-18). `mcp.store_prefix` is the base prefix of everything the server
+keeps (STO-21).
 
 ## Running
 
 **APP-7.** `run()` reads the `serving` section (CMP-4): `transport`, `host`, `port` and
 `graceful_timeout`, and the `logging` section (LOG-2), as the config loaded them at construction.
+*(proposed)* APP-17 overtakes the `serving` section.
 
 SIGTERM, Kubernetes' stop, is a clean stop on both transports: on the main thread, with SIGTERM's
 handler the default, `run()` has it unwind the serving, so every component's stop runs, and `run()`
@@ -128,7 +131,8 @@ file key) or through hooks={'logging': ...}`. A `uvicorn_config` holding
 uvicorn_config['timeout_graceful_shutdown']: set serving.graceful_timeout in the config
 (GRACEFUL_TIMEOUT, --graceful-timeout, a serving: file key) or through hooks={'serving': ...}`. So
 is one holding `log_config` or `log_level`, which names `logging.level` as above.
-Serving starts when it is called, so `mcp.auth` is fixed from then on (APP-2).
+Serving starts when it is called, so `mcp.auth` is fixed from then on (APP-2). *(proposed)* APP-18
+overtakes the keys the messages name.
 
 **APP-9.** Before serving, `run()` sets logging up as LOG-3's embedded clause says: the root
 logger's level from `logging.level`, a handler only on a root that has none, and the libraries'
@@ -156,3 +160,16 @@ that stops itself in code can set `graceful_timeout` lower.
 
 **APP-16.** `run()` passes uvicorn `log_config=None` (LOG-3), and reads the level from
 `logging.level` (LOG-2), which replaces `serving.log_level`.
+
+**APP-17.** *(proposed)* `run()` reads the top-level item `transport` and logging (LOG-2), and, on
+a transport other than `stdio`, the `server` section's `host`, `port` and `graceful_timeout`
+(CMP-10, CMP-11): on `stdio` it reads nothing of `server`. It serves as APP-10 says with those. It
+overtakes APP-7's reading of `serving`, and APP-10 and APP-15's `graceful_timeout` is
+`server.graceful_timeout`.
+
+**APP-18.** *(proposed)* The `TypeError` of APP-8 names the new key where it names `serving`: for
+`host`, `port` and `graceful_timeout`, `run() takes no 'port': set server.port in the config
+(PORT, --port, a server: file key) or through hooks={'server': ...}`, and likewise for
+`timeout_graceful_shutdown`. For `transport`: `run() takes no 'transport': set transport in the
+config (TRANSPORT, --transport, a transport: file key)`, with no hook, since none reaches it
+(CMP-12).

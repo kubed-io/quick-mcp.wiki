@@ -86,6 +86,9 @@ settings](#the-built-ins-settings)):
 
 `logging`'s fields are in LOG-2, not in the built-ins' settings below.
 
+*(proposed)* CMP-9 overtakes the list and the keys above: `serving` is `server`, and `openapi`
+and `health` are no sections.
+
 A built-in that's switched off is still registered, and its section is still in the config and the
 schema. A server changes a built-in by subclassing its class under the same key (CFG-3). The
 built-ins' keys are taken: a server's own section at `serving`, `telemetry`, `delivery`, `logging`,
@@ -102,10 +105,61 @@ Every section it reads, it reads through registration (CFG-3).
 **CMP-7.** The **store** built-in registers `Store` and `Bus` as container singletons
 ([store](store.md), [bus](bus.md)). It starts after the other built-ins, and with a `redis://` URL
 its start builds the `Store` and pings it (STO-10). *(proposed)* It also registers `Inbox`
-([queue](queue.md)).
+([queue](queue.md)). *(proposed)* With the `redis` engine, not a
+`redis://` URL, its start builds the `Store` and pings it (STO-18). The **redis** built-in
+registers `Redis` as a container singleton (RDS-5) and starts nothing.
 
 **CMP-8.** A component has an optional member, `commands`, the subcommands it adds to the CLI
 ([cli](cli.md), CLI-5).
+
+## The built-ins' form
+
+**CMP-9.** *(proposed)* Every server has six built-in sections, registered and started before any
+component of the server's, and one item at the top level:
+- the item **`transport`** (CMP-10);
+- **server** at the key `server`, `ServerSettings`: what matters over HTTP (CMP-11);
+- **telemetry**, **delivery** and **logging**, as CMP-4 has them;
+- **redis** at the key `redis`, `RedisSettings`: the one Redis ([redis](redis.md), RDS-2);
+- **store** at the key `store`, `StoreSettings`: the engine and prefix of the server's `Store` and
+  `Bus` ([store](store.md), STO-15).
+
+It overtakes CMP-4's list. The `openapi` section is the item `server.openapi` (OAS-16), and the
+`health` section has no successor: its two values are code (HLT-9). The openapi and health
+built-ins are still components, with no section (CMP-2). `tasks` has no section either (TSK-13). A
+key named in a file that is no longer a section, `serving`, `openapi`, `health` or `tasks`, is
+CFG-6's unknown key. A server's root section with a field or attribute named `transport`, or a
+section registered at the key `transport`, is CFG-3's `ValueError`.
+
+**CMP-10.** *(proposed)* The item `transport`, at the top of the config:
+
+| Item | Type | Default | env | arg |
+|---|---|---|---|---|
+| `transport` | `Literal["stdio", "http", "sse", "streamable-http"]` | `"stdio"` | `TRANSPORT` | `--transport` |
+
+The values are the transports FastMCP's `run` takes. A process started with no config is a local
+stdio server, and whether any `server` item means anything depends on it: with `stdio` the whole
+`server` section is unused. An image that serves HTTP sets `ENV TRANSPORT=http`, so overriding its
+command, `docker run image check` or a Kubernetes `args:`, never turns HTTP off. A source sets
+`transport` as CFG-8 says, the file lowest and a flag highest, so a file's `transport:` can't beat
+an image's `TRANSPORT`. It overtakes the `transport` row of `serving` above, which has the same
+type, default, env and flag.
+
+**CMP-11.** *(proposed)* The section `server`, `ServerSettings`, holds what matters over HTTP:
+
+| Field | Type | Default | env | arg |
+|---|---|---|---|---|
+| `host` | `str` | `"127.0.0.1"` | `HOST` | `--host` |
+| `port` | `int` | `8000` | `PORT` | `--port` |
+| `graceful_timeout` | `float`, `>= 0` | `15` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` |
+| `openapi` | `bool` | `True` | `OPENAPI` | `--openapi` |
+
+It overtakes `serving`: the section is renamed, its `transport` is CMP-10's, and its other three
+items keep their types, defaults, env names and flags, so a deployment changes only the file key.
+`openapi` is the document's switch (OAS-16). The graceful timeout is as the `serving` text above
+says (APP-15). A server adds HTTP settings of its own by subclassing the section under the key
+`server`, restating each field it changes with its `env` and `arg` (CFG-3), as `route_prefix` is
+added beside `host`. A server that serves its own OpenAPI document restates `openapi` with the
+default `False`.
 
 ## The escape hatch
 
@@ -133,6 +187,12 @@ that isn't callable, is a `TypeError`.
 
 `config_schema(hooked=["serving"])` composes the same way (CFG-15). Without a hook, the built-in's
 registered section is used.
+
+**CMP-12.** *(proposed)* The keys of `hooks`, and of `config_schema(hooked=...)`, are `server`,
+`telemetry`, `delivery`, `logging`, `redis` and `store`, and a hook is called in that order. It
+overtakes CMP-6's seven keys: `serving` is `server`, and `openapi` and `health` are no longer
+keys, so each is CMP-6's `ValueError`. A hooked `server` supplies the `server` section alone:
+`transport` is not a section, so it is read from the sources as CMP-10 says, whatever is hooked.
 
 ## The built-ins' settings
 

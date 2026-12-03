@@ -25,7 +25,8 @@ done once, is the [queue](queue.md)'s. A Docket task's own state and progress ar
 `store` section's URL (STO-2) on first use. On `redis://` it uses a client and pool of its own,
 apart from the store's; on `memory://` both use the process's one engine. Its topics are written
 under the store's prefix (STO-4): the channel is `<prefix>:bus:<topic>`, apart from every key and
-from Docket's channels. Its methods are async:
+from Docket's channels. *(proposed)* BUS-8 overtakes the URL and the client it is built from. Its
+methods are async:
 
 | Method | Does |
 |---|---|
@@ -70,8 +71,26 @@ write stands. A caller waits for a record to change with
 `redis://` it reaches every process connected to that Redis and that prefix. On `redis://` each
 open `listen` or `wait_for` holds one connection for its wait. The default pool is 100 per process
 (redis-py's default), so the 101st at once fails with `StoreUnavailable` saying the store has no
-free connection; `?max_connections=N` on the URL raises the cap.
+free connection; `?max_connections=N` on the URL raises the cap. *(proposed)* BUS-9 overtakes the
+cap.
 
 **BUS-7.** The bus is not FastMCP's resource notifications. A server that wants a
 change on one replica to reach a client listening on another listens on the bus and calls
 `notify_resource_updated` on its own replica.
+
+## Following the store
+
+**BUS-8.** *(proposed)* The bus follows the store ([store](store.md), STO-15 to STO-17). It is a
+container singleton built on first use with the store's engine, and it has no URL of its own: with
+the `memory` engine both use the process's one engine, and with the `redis` engine the bus takes the
+async client of the `Redis` resource ([redis](redis.md), RDS-5), the client the store uses, not a
+pool of its own. A listener's connection, a subscription, is still one of its own. Its channels are
+under the store's base prefix (STO-21): `<prefix>:bus:<topic>`, a suffix that is code and no
+setting.
+It overtakes BUS-2's "built from the `store` section's URL" and "a client and pool of its own".
+
+**BUS-9.** *(proposed)* On the `redis` engine each open `listen` or `wait_for` holds one connection
+of the `Redis` resource's pool for its wait, the pool the store's commands use, at redis-py's
+default of 100 per process. The 101st connection at once, of any of them, fails with
+`StoreUnavailable` saying the store has no free connection. There is no setting to raise it. It
+overtakes BUS-6's `?max_connections=N`, which is part of a URL.

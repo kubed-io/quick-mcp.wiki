@@ -111,3 +111,13 @@ names it.
 **FAC-13.** `kubed.mcp` exports `Cli`, `Command`, `ConfigError`, `Refused` ([cli](cli.md)), `Logs`
 and `LoggingSettings` ([logging](logging.md)). Importing `kubed.mcp.cli` imports no FastMCP until
 a command's stage needs it (CLI-4).
+
+**FAC-14.** *(proposed)* The names follow the built-ins' form (CMP-9). `kubed.mcp` exports
+`ServerSettings` and `RedisSettings`, and no longer `ServingSettings`, `OpenAPISettings` or
+`HealthSettings`. `kubed.mcp.tasks` exports `Docket`, `TasksComponent` and `heartbeat`, and no
+longer `TasksSettings`. `kubed.mcp.health` exports `HealthComponent` (HLT-9). `kubed.mcp.redis`
+exports `Redis` ([redis](redis.md), RDS-5). It overtakes FAC-2's tables and FAC-12's list.
+
+**FAC-15.** *(proposed)* `ServerSettings` and `RedisSettings` resolve on first use, as FAC-11 says
+of the other built-ins' settings. Importing `kubed.mcp.redis` imports only the standard library,
+pydantic and the config module, and the Redis package when a client is built (RDS-5).

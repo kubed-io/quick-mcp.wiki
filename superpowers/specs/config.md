@@ -22,7 +22,7 @@ another class, and the class may carry computed properties and methods of its ow
 [components](components.md)' (CMP). Injection and lifetimes are the [container](container.md)'s
 (DI). Serving the server is the [app](app.md)'s (APP). Telemetry's own keys are
 [telemetry](telemetry.md)'s (TEL). Delivery's are [delivery](delivery.md)'s (DLV), and the store's
-are [store](store.md)'s (STO).
+are [store](store.md)'s (STO), and *(proposed)* Redis's are [redis](redis.md)'s (RDS).
 
 ## Sections
 
@@ -208,6 +208,7 @@ or `arg`, and their names aren't checked against the others'. A model that a sec
 reaches too keeps its names. A key that isn't a built-in's is a `ValueError`, `hooked= takes a
 built-in's key, one of 'serving', 'telemetry', 'delivery', 'logging', 'openapi', 'health',
 'store'; got 'recording'`, and a bare `str` is a `TypeError`.
+*(proposed)* CMP-12 overtakes that list of keys.
 
 ## Injection and tests
 
@@ -253,6 +254,10 @@ serving:
 recording:
   tags: [qa, nightly]
 ```
+
+*(proposed)* The built-ins' keys are `server`, `telemetry`, `delivery`, `logging`, `redis` and
+`store`, and `transport` is a key of its own at the top (CFG-20): the `serving:` of the example
+below is `server:`.
 
 Name it with `--config-file kb.yaml` or `CONFIG_FILE=kb.yaml`. The flag wins, and a blank flag
 leaves `CONFIG_FILE` to name it. The path is used as given, relative to the working directory, and
@@ -390,3 +395,15 @@ whitespace or the next `scheme://`, and its userinfo is everything from `://` to
 in a path makes the host masked too: a line may be over-masked, and is never leaked. So a server
 needs no filter of its own to keep a URL's credentials out of its first log line. A credential with
 no scheme, such as `user:pass@proxy:3128`, is no URL: its field is marked sensitive.
+
+## The built-ins' keys
+
+**CFG-20.** *(proposed)* The composed config has the built-ins' sections `server`, `telemetry`,
+`delivery`, `logging`, `redis` and `store`, and the top-level item `transport`, which is no
+section and has no hook (CMP-9, CMP-10, CMP-12). It overtakes CFG-3, CFG-15 and the examples
+above where they name `serving`, `openapi` or `health`: those are `server`, the item
+`server.openapi` and no section. `transport` is read as a root item is, from the file, an env var
+or a flag (CFG-8), and the boot line lists it when a source other than its default sets it
+(CFG-12). The restating rule (CFG-3) holds for `server.host`: `server.host: redefines
+ServerSettings.host without its env='HOST' and arg='--host': restate Field(..., env='HOST',
+arg='--host') to keep them`.
