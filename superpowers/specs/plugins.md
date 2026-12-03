@@ -74,14 +74,15 @@ replaces whole and nothing changes in place. A plugin's prompts are not the serv
 a prompt the server adds itself under a plugin prompt's name is the one served, as FastMCP's local
 components come first.
 
-**PLUG-44.** `Plugin.skipped` holds, in the order read, each skill folder, command file and agent
-file the plugin ships and does not serve: a skill FastMCP refuses (PLUG-20), a command or an agent
-file skipped (PLUG-25, PLUG-29, PLUG-39), and a later one at a URI or name the plugin serves already
-(PLUG-18), whose reason is `<what> is already served by <first path>`; then the agents its set
-skips (PLUG-64, PLUG-73). Each is the path from the plugin root, `/`-separated, and the reason its
-warning gives; a plugin that skips nothing has `()`. The warnings are logged as before. What the
-manifest or the layout got wrong is a note (PLUG-14), never a skip, and `read_plugin` reads no file
-of a kind, so its `skipped` is `()`.
+**PLUG-44.** `Plugin.skipped` holds, in the order read, each skill folder, command file, agent
+file and rule file the plugin ships and does not serve: a skill FastMCP refuses (PLUG-20), a
+command, an agent or a rule file skipped (PLUG-25, PLUG-29, PLUG-39, RUL-3), and a later one at a
+URI or name the plugin serves already (PLUG-18), whose reason is
+`<what> is already served by <first path>`; then the agents its set skips (PLUG-64, PLUG-73) and
+the rules it skips (RUL-9). Each is the path from the plugin root, `/`-separated, and the reason
+its warning gives; a plugin that skips nothing has `()`. The warnings are logged as before. What
+the manifest or the layout got wrong is a note (PLUG-14), never a skip, and `read_plugin` reads no
+file of a kind, so its `skipped` is `()`.
 
 ## Loaders
 
@@ -384,7 +385,7 @@ not a list of strings counts as none, and the value is `{}` when none resolve. A
 ## What is not served
 
 **PLUG-35.** A plugin's hooks, its `.mcp.json` and `mcpServers`, its output styles, a marketplace
-beside it, and any file outside its skills, commands and agents are not served.
+beside it, and any file outside its skills, commands, agents and rules are not served.
 
 ## Plugin sets
 
@@ -651,9 +652,8 @@ fails as any missing address does. PLUG-72's reason becomes
 
 **PLUG-78.** *(proposed)* A plugin ships a fourth kind, rules, served as [rules](rules.md) says
 (RUL-2 to RUL-18). Where this area names the kinds, rules are one of them: the opening and PLUG-1;
-`Plugin` (PLUG-5, with RUL-12's fields); PLUG-35, which serves no file outside a plugin's skills,
-commands, agents and rules; PLUG-41, where a server has one rules provider and the rules extension
-beside the others; PLUG-44's skips; PLUG-54's view; PLUG-57's `kind` and `uri`; and PLUG-72's
+`Plugin` (PLUG-5, with RUL-12's fields); PLUG-41, where a server has one rules provider and the
+rules extension beside the others; PLUG-54's view; PLUG-57's `kind` and `uri`; and PLUG-72's
 schemes (RUL-14). PLUG-37's table has the row:
 
 | Kind | In the plugin | Claude Code, locally | MCP name | MCP address |

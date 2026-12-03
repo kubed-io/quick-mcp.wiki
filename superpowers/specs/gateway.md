@@ -72,7 +72,7 @@ entry or children, whose URIs are structured (GW-8).
 where the scheme follows a letter, digit, `+`, `-` or `.`, so `kb+skill://` and `myskill://`
 stay as they are. It is the last rewriter of every build (PLUG-56), so it runs after the
 server's own and sees their addresses, and no rewriter of the server's sees its output. It runs
-over skill files, command and agent files and folder indexes alike: a folder's `_index.md` and
+over skill files, command, agent and rule files and folder indexes alike: a folder's `_index.md` and
 `_index.json` are rendered from the request's build and written as text, the URIs in
 `_index.json` included. With no prefix nothing is written, and a build is what it is without a
 gateway.
