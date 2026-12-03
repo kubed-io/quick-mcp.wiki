@@ -85,3 +85,33 @@ several replicas, another replica's worker drops it (QUE-2).
 
 **TSK-8.** *(proposed)* Without the `tasks` extra, constructing `TasksComponent` raises an
 `ImportError` that names the extra, as importing `TasksExtension` does (FAC-6).
+
+## Heartbeats
+
+**TSK-10.** *(proposed)* `kubed.mcp.tasks.heartbeat(ctx, *, every=15.0, message, total=None,
+progress=None)` is an async context manager that reports progress while its block runs. It uses
+core FastMCP only, so it needs no extra.
+- **Timing.** It reports once on entry, then every `every` seconds, through `ctx.report_progress`
+  and nothing else.
+- **What it reports.** `message` is a string or a function returning one, read at each report.
+  `progress` is the seconds since entry, or the value of the function `progress` when one is given,
+  and is kept strictly rising. `total` is passed as given.
+- **Reporting at once.** The block's `beat.now(message=None)` reports immediately, as on a step
+  change, and the next timed report counts from it.
+- **Stopping.** The loop ends before the block's result is returned, so no notification follows it.
+- **Failures.** A report that fails is logged once at warning and never fails the block. The
+  block's own exception propagates as itself, never as an `ExceptionGroup`.
+- **No context.** With `ctx=None` it reports nothing and the block runs as written.
+- **Bad arguments.** An `every` of 0 or less is a `ValueError`.
+
+**TSK-11.** *(proposed)* Where a heartbeat goes is FastMCP's routing, and the heartbeat adds none:
+
+| The call | Each report | Its effect |
+|---|---|---|
+| a request with a `progressToken` | `notifications/progress` | resets Claude Code's idle timeout (5 minutes over HTTP), but not its hard limit |
+| a request without one | nothing: FastMCP drops it | the tool's own cap must answer in time (TSK-7) |
+| inside a task (`task=True`, a client that takes tasks) | the task's progress message, which `tasks/get` serves as `statusMessage` | shown to a client that polls; no notification is sent, as SEP-2663 requires |
+
+**TSK-12.** *(proposed)* The default of 15 seconds is well inside the shortest idle window a client
+is known to keep, and it matches the transport's own keep-alive ping. A server whose callers show
+the message, such as an elapsed time, sets a shorter `every`.

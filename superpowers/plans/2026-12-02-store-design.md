@@ -2,7 +2,7 @@
 
 > **History.** Designed for Epic 8. What it asks for lives in the living spec as *(proposed)* rows:
 > [store](../specs/store.md) (STO-1 to STO-14), [bus](../specs/bus.md) (BUS-1 to BUS-7),
-> [queue](../specs/queue.md) (QUE-1 to QUE-9), [tasks](../specs/tasks.md) (TSK-1 to TSK-9),
+> [queue](../specs/queue.md) (QUE-1 to QUE-9), [tasks](../specs/tasks.md) (TSK-1 to TSK-12),
 > [components](../specs/components.md) (CMP-7), [package](../specs/package.md) (PKG-23) and
 > [facade](../specs/facade.md) (FAC-12). The plan is [2026-12-02-store.md](2026-12-02-store.md).
 
@@ -131,12 +131,13 @@ My calls, for Dr K to check:
 |---|---|---|---|
 | 1 | quick-mcp | The store: the section, the backends, the interface, compare-and-set, sliding expiry, the conformance suite, the extra | STO-1 to STO-14, CMP-7, PKG-23, FAC-12 |
 | 2 | quick-mcp | The tasks component: `TasksExtension` on the store's URL, the env pin, a hook before the drain, the carried headers, work registered up front | TSK-1 to TSK-9, QUE-2, QUE-3 |
-| 3 | quick-mcp | The bus, with `notify=` on the store's writes | BUS-1 to BUS-7 |
-| 4 | quick-mcp | The inbox: built with hotline's peers | QUE-4 to QUE-9 |
+| 3 | quick-mcp | Heartbeats: progress every N seconds through `ctx.report_progress` | TSK-10 to TSK-12 |
+| 4 | quick-mcp | The bus, with `notify=` on the store's writes | BUS-1 to BUS-7 |
+| 5 | quick-mcp | The inbox: built with hotline's peers | QUE-4 to QUE-9 |
 
-- Parts 1 to 3 run in the agent flow. The epic cuts an rc after part 3, and selenium-flow's
+- Parts 1 to 4 run in the agent flow. The epic cuts an rc after part 4, and selenium-flow's
   "Upgrade `kubed-mcp`" issue moves its store and its `waiting.Tasks` onto them.
 - hotline is the bus's first caller: its task records wait for a change with `Bus.wait_for` and
   `update(notify=True)`. So the bus is built in this epic, and its plan is written for part 3 when
   part 2 is merged, from hotline's spec.
-- Part 4, the inbox, waits for hotline's peers.
+- Part 5, the inbox, waits for hotline's peers.
