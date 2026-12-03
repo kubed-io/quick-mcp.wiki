@@ -91,7 +91,8 @@ importing it. At module level, `kubed.mcp.components` imports only pydantic and 
 library, `kubed.mcp.telemetry` those and the config module, and the built-ins' module those, the
 config module, `kubed.mcp.components` and `kubed.mcp.telemetry`. The config module imports only
 pydantic, PyYAML, the standard library and `kubed.mcp.components`. `kubed.mcp.store` imports only
-the standard library and the built-ins' module, and no engine until a `Store` is built. `kubed.mcp.bus` imports the standard library and `kubed.mcp.store` only.
+the standard library and the built-ins' module, and no engine until a `Store` is built.
+`kubed.mcp.bus` imports the standard library and `kubed.mcp.store` only.
 
 **FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict` and
 `StoreUnavailable`, and `kubed.mcp` exports `StoreSettings` beside the other built-ins' settings.

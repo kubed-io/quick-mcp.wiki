@@ -20,8 +20,8 @@ URL FastMCP's tasks take. This area covers `kubed.mcp.store`, the built-in `stor
 
 **STO-1.** The section is a built-in [component](components.md)'s (CMP-7), and the
 `Store` is a container singleton ([container](container.md), DI-5). Publishing that a record changed
-is the [bus](bus.md)'s; `notify=` on a write does it (BUS-5). Work queued for a worker is the [queue](queue.md)'s, and MCP tasks are
-[tasks](tasks.md)'.
+is the [bus](bus.md)'s; `notify=` on a write does it (BUS-5). Work queued for a worker is the
+[queue](queue.md)'s, and MCP tasks are [tasks](tasks.md)'.
 
 ## The URL
 

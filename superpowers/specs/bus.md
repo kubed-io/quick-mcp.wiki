@@ -22,9 +22,10 @@ done once, is the [queue](queue.md)'s. A Docket task's own state and progress ar
 ## The interface
 
 **BUS-2.** `Bus` is a class in `kubed.mcp.bus`, a container singleton built from the
-`store` section's URL (STO-2) on first use. It uses its own client, apart from the store's. Its
-topics are written under the store's prefix (STO-4): the channel is `<prefix>:bus:<topic>`, apart from
-every key and from Docket's channels. Its methods are async:
+`store` section's URL (STO-2) on first use. On `redis://` it uses a client and pool of its own,
+apart from the store's; on `memory://` both use the process's one engine. Its topics are written
+under the store's prefix (STO-4): the channel is `<prefix>:bus:<topic>`, apart from every key and
+from Docket's channels. Its methods are async:
 
 | Method | Does |
 |---|---|
@@ -40,16 +41,19 @@ wildcard: `*`, `?` and `[` in a topic are literal.
 
 **BUS-3.** A message is delivered at most once to each listener, in the order it was
 sent, and never to a listener that started after it was sent. A listener that is slow is never
-blocked by another. A listener has a connection of its own on `redis://`; a lost connection ends it
-with `StoreUnavailable`, with no replay.
+blocked by another. A listener has a connection of its own on `redis://`. redis-py reconnects and
+resubscribes when it can, and a message published in between is lost; a loss it can't restore
+ends the listener with `StoreUnavailable`, with no replay. A listener ends when its server stops:
+closing the bus closes every listener still open, so an `async for` over one finishes within a
+second and a `wait_for` returns None.
 
 **BUS-4.** To wait for a change without missing one that happens just before, a
 caller enters `listen(topic)` first, then reads the current state, and only then waits on the
 listener. `Bus.wait_for(topic, check, *, timeout)` does exactly that: it listens, calls `check()`,
 returns its value when that value is not None, and otherwise calls `check()` again after each
-message, until a value or the timeout. It returns None after the timeout. `check` is a function or a coroutine function. `timeout` is a
-finite number of seconds `>= 0`, else a `ValueError`; `timeout=0` checks once; there is no check at
-the deadline.
+message, until a value or the timeout. It returns None after the timeout. `check` is a function or
+a coroutine function. `timeout` is a finite number of seconds `>= 0`, else a `ValueError`;
+`timeout=0` checks once; there is no check at the deadline.
 
 ## With the store
 
@@ -63,7 +67,10 @@ write stands. A caller waits for a record to change with
 ## Limits
 
 **BUS-6.** On `memory://` the bus reaches only listeners in the same process. On
-`redis://` it reaches every process connected to that Redis and that prefix.
+`redis://` it reaches every process connected to that Redis and that prefix. On `redis://` each
+open `listen` or `wait_for` holds one connection for its wait. The default pool is 100 per process
+(redis-py's default), so the 101st at once fails with `StoreUnavailable` saying the store has no
+free connection; `?max_connections=N` on the URL raises the cap.
 
 **BUS-7.** The bus is not FastMCP's resource notifications. A server that wants a
 change on one replica to reach a client listening on another listens on the bus and calls
