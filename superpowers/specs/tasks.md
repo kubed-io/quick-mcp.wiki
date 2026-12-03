@@ -99,7 +99,7 @@ a parameter annotated `Inject[T]` resolves as `mcp.resolve(T)` does (DI-18).
 
 ## Heartbeats
 
-**TSK-10.** *(proposed)* `kubed.mcp.tasks.heartbeat(ctx, *, every=15.0, message, total=None,
+**TSK-10.** `kubed.mcp.tasks.heartbeat(ctx, *, every=15.0, message, total=None,
 progress=None)` is an async context manager that reports progress while its block runs. It uses
 core FastMCP only, so it needs no extra.
 - **Timing.** It reports once on entry, then every `every` seconds, through `ctx.report_progress`
@@ -115,7 +115,7 @@ core FastMCP only, so it needs no extra.
 - **No context.** With `ctx=None` it reports nothing and the block runs as written.
 - **Bad arguments.** An `every` of 0 or less is a `ValueError`.
 
-**TSK-11.** *(proposed)* Where a heartbeat goes is FastMCP's routing, and the heartbeat adds none:
+**TSK-11.** Where a heartbeat goes is FastMCP's routing, and the heartbeat adds none:
 
 | The call | Each report | Its effect |
 |---|---|---|
@@ -123,6 +123,6 @@ core FastMCP only, so it needs no extra.
 | a request without one | nothing: FastMCP drops it | the tool's own cap must answer in time (TSK-7) |
 | inside a task (`task=True`, a client that takes tasks) | the task's progress message, which `tasks/get` serves as `statusMessage` | shown to a client that polls; no notification is sent, as SEP-2663 requires |
 
-**TSK-12.** *(proposed)* The default of 15 seconds is well inside the shortest idle window a client
+**TSK-12.** The default of 15 seconds is well inside the shortest idle window a client
 is known to keep, and it matches the transport's own keep-alive ping. A server whose callers show
 the message, such as an elapsed time, sets a shorter `every`.

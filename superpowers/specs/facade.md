@@ -38,7 +38,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 | `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
 | `kubed.mcp.skills` | `Skill`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
 | `kubed.mcp.store` | `Store`, `StoreConflict`, `StoreSettings`, `StoreUnavailable` |
-| `kubed.mcp.tasks` | `Docket`, `TasksComponent`, `TasksSettings` |
+| `kubed.mcp.tasks` | `Docket`, `TasksComponent`, `TasksSettings`, `heartbeat` |
 
 **FAC-3.** A re-export is the same object as FastMCP's or the SDK's, so `isinstance` and pydantic
 keep working. Its repr and a traceback still name the module it came from.
@@ -95,7 +95,7 @@ the standard library and the built-ins' module, and no engine until a `Store` is
 
 **FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict` and
 `StoreUnavailable`, and `kubed.mcp` exports `StoreSettings` beside the other built-ins' settings.
-`kubed.mcp.tasks` exports `TasksComponent` and `TasksSettings`, and re-exports Docket's `Docket` for
+`kubed.mcp.tasks` exports `TasksComponent`, `TasksSettings` and `heartbeat`, and re-exports Docket's `Docket` for
 `Inject[Docket]` (QUE-2). `kubed.mcp.bus` exports `Bus`, and `kubed.mcp.queue` exports `Inbox`, both
 *(proposed)* until built. Each needs its extra (PKG-23, FAC-6) only when it is used: importing the
 module never fails, and building what needs the extra raises the `ImportError` that names it.
