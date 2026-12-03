@@ -16,19 +16,19 @@ request's values carried into the worker. This area covers `kubed.mcp.tasks.Task
 
 ## Neighbours
 
-**TSK-1.** *(proposed)* The protocol, the `tasks/*` methods and the worker are FastMCP's
+**TSK-1.** The protocol, the `tasks/*` methods and the worker are FastMCP's
 `TasksExtension` and `TaskConfig` (FAC-6). quick-mcp re-exports them and wraps no handler. The
 values a worker reads are FAC-9's `request_values()`. The URL is the [store](store.md)'s (STO-2).
 
 ## The component
 
-**TSK-2.** *(proposed)* `TasksComponent`, in the `tasks` extra, is passed in `components=`. Its
+**TSK-2.** `TasksComponent`, in the `tasks` extra, is passed in `components=`. Its
 `register` adds FastMCP's `TasksExtension` to the server with the arguments its section gives
 (TSK-3). FastMCP starts the extension's Docket and worker after the components start, and stops
 them before the components stop. A server with a `task=True` tool and no tasks component fails at
 start, as FastMCP fails it.
 
-**TSK-3.** *(proposed)* Its section is `tasks` (`TasksSettings`):
+**TSK-3.** Its section is `tasks` (`TasksSettings`):
 
 | Field | Type | Default | env | arg |
 |---|---|---|---|---|
@@ -49,14 +49,14 @@ the URL always, so `FASTMCP_DOCKET_*` variables and `.env` files are never read 
 settings this section doesn't hold, the worker's name and its redelivery and reconnection timings,
 are still FastMCP's own.
 
-**TSK-4.** *(proposed)* `check_interval` is both the worker's minimum check interval and its
+**TSK-4.** `check_interval` is both the worker's minimum check interval and its
 scheduling resolution: how soon an idle worker sees a task that came due. It is set through
 `TasksExtension`'s own arguments where they exist. Where FastMCP has none, it is set in one place
 that names the FastMCP version it was checked against, and a test fails when FastMCP moves it.
 
 ## Before the drain
 
-**TSK-5.** *(proposed)* `TasksComponent(before_drain=[fn, ...])` runs each `fn()`, a coroutine
+**TSK-5.** `TasksComponent(before_drain=[fn, ...])` runs each `fn()`, a coroutine
 function, in order, when the server stops, before Docket's worker drains its running tasks. Each
 `fn` is called as a factory is (DI-3): a parameter annotated `Inject[T]` is resolved, so `async def
 stop_hub(hub: Inject[Hub])` stops a container singleton that no code holds when the component is
@@ -66,21 +66,24 @@ runs.
 
 ## Carried values
 
-**TSK-6.** *(proposed)* `TasksComponent(carry=fn)` sets, for each HTTP request that calls a tool,
-the headers `fn(request)` returns, a mapping of names to values, on the request before FAC-9 takes
-its snapshot. Each name it returns replaces any header of that name the client sent, and a value of
-None removes it, so a client can't supply a carried value itself. Off HTTP there is no snapshot, and
-`fn` isn't called. So a worker's `request_values()` sees the values the request resolved, such as a
-workspace or a caller, even when the client sent them another way. An `fn` that raises fails that
-request with `-32603`, logged at error.
+**TSK-6.** `TasksComponent(carry=fn)` sets, for each HTTP request that calls a tool, the headers
+`fn(request)` returns, a mapping of names to `str` or None, on the request before FAC-9's snapshot.
+Names are lowercased. Every header of a returned name the client sent is dropped, and each value
+that is a `str` is added, so a client can't supply a carried value itself; a value of None drops
+the name and adds nothing. Off HTTP there is no snapshot, and `fn` isn't called. So a worker's
+`request_values()` sees the values the request resolved, such as a workspace or a caller, even when
+the client sent them another way. An `fn` that raises, or returns a name or value that isn't a
+`str` or isn't latin-1, fails that call with `-32603` and the message `the request's carried
+values failed`, and logs at error on `kubed.mcp.tasks` the error's type and the tool's name, never
+its text.
 
 ## Clients without tasks
 
-**TSK-7.** *(proposed)* A client that doesn't declare the extension gets a `task=True` tool's
+**TSK-7.** A client that doesn't declare the extension gets a `task=True` tool's
 result the way FastMCP gives it, by waiting. quick-mcp adds no cap and no fallback tool. A server
 that needs a capped wait, as one that waits on a person does, writes it in the tool.
 
-**TSK-9.** *(proposed)* `TasksComponent(work=[fn, ...])` registers each function with the server's
+**TSK-9.** `TasksComponent(work=[fn, ...])` registers each function with the server's
 Docket before its worker starts. A function registered that way runs on every replica's worker, and
 one that takes Docket's `Perpetual(automatic=True)` or `Cron` is scheduled from the start. A
 function added only at request time with `docket.add` is known to that process alone: on `redis://`
@@ -88,7 +91,7 @@ with several replicas, another replica's worker drops it (QUE-2). A `work` funct
 MCP request, so the component makes the server's container the one `lookup(T)` finds in its worker:
 a parameter annotated `Inject[T]` resolves as `mcp.resolve(T)` does (DI-18).
 
-**TSK-8.** *(proposed)* Without the `tasks` extra, constructing `TasksComponent` raises an
+**TSK-8.** Without the `tasks` extra, constructing `TasksComponent` raises an
 `ImportError` that names the extra, as importing `TasksExtension` does (FAC-6).
 
 ## Heartbeats

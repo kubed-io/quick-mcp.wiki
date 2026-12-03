@@ -28,7 +28,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 
 ## The modules
 
-**FAC-2.** Six modules, each with an explicit `__all__`:
+**FAC-2.** Seven modules, each with an explicit `__all__`:
 
 | Module | `__all__` |
 |---|---|
@@ -38,6 +38,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 | `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
 | `kubed.mcp.skills` | `Skill`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
 | `kubed.mcp.store` | `Store`, `StoreConflict`, `StoreSettings`, `StoreUnavailable` |
+| `kubed.mcp.tasks` | `Docket`, `TasksComponent`, `TasksSettings` |
 
 **FAC-3.** A re-export is the same object as FastMCP's or the SDK's, so `isinstance` and pydantic
 keep working. Its repr and a traceback still name the module it came from.
@@ -48,10 +49,11 @@ the table does not name.
 **FAC-5.** No name FastMCP deprecates is re-exported. A test imports every name in every `__all__`
 with `DeprecationWarning` as an error, and checks each re-export is the original object.
 
-**FAC-6.** Every name needs only the base install except `TasksExtension`, which needs the `tasks`
-extra, and `Store`, which needs the `store` extra when one is built. Without the `tasks` extra,
-importing `TasksExtension` raises an `ImportError` naming it, and the rest of `kubed.mcp.protocol`
-imports as usual. Without the `store` extra, `kubed.mcp.store` still imports, and building a `Store`
+**FAC-6.** Every name needs only the base install except `TasksExtension`, `Docket` and
+`TasksComponent`, which need the `tasks` extra, and `Store`, which needs the `store` extra when one
+is built. Without the `tasks` extra, importing `TasksExtension` or `Docket` raises an `ImportError`
+naming it, and the rest of `kubed.mcp.protocol` and `kubed.mcp.tasks` imports as usual. Without the
+`store` extra, `kubed.mcp.store` still imports, and building a `Store`
 raises the `ImportError` that names it (STO-12).
 
 **FAC-7.** `kubed.mcp.skills` re-exports one FastMCP name, `Skill`, the snapshot a catalogue holds;
@@ -91,12 +93,12 @@ config module, `kubed.mcp.components` and `kubed.mcp.telemetry`. The config modu
 pydantic, PyYAML, the standard library and `kubed.mcp.components`. `kubed.mcp.store` imports only
 the standard library and the built-ins' module, and no engine until a `Store` is built.
 
-**FAC-12.** *(proposed)* `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict` and
-`StoreUnavailable`, and `kubed.mcp` exports `StoreSettings` beside the other built-ins' settings. `kubed.mcp.bus` exports `Bus`, and `kubed.mcp.queue` exports `Inbox`, both
-*(proposed)* until built. `kubed.mcp.tasks` exports `TasksComponent` and `TasksSettings`, and
-re-exports Docket's `Docket` for `Inject[Docket]` (QUE-2). Each needs its extra (PKG-23, FAC-6) only
-when it is used: importing the module never fails, and building what needs the extra raises the
-`ImportError` that names it.
+**FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict` and
+`StoreUnavailable`, and `kubed.mcp` exports `StoreSettings` beside the other built-ins' settings.
+`kubed.mcp.tasks` exports `TasksComponent` and `TasksSettings`, and re-exports Docket's `Docket` for
+`Inject[Docket]` (QUE-2). `kubed.mcp.bus` exports `Bus`, and `kubed.mcp.queue` exports `Inbox`, both
+*(proposed)* until built. Each needs its extra (PKG-23, FAC-6) only when it is used: importing the
+module never fails, and building what needs the extra raises the `ImportError` that names it.
 
 **FAC-13.** *(proposed)* `kubed.mcp` exports `Cli`, `Command`, `ConfigError`, `Refused` ([cli](cli.md)),
 `Logs` and `LoggingSettings` ([logging](logging.md)), `OpenAPISettings` ([openapi](openapi.md)),

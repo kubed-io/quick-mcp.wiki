@@ -115,7 +115,7 @@ refused credential fails the boot with `StoreUnavailable`. A URL redis-py can't 
 command, not the ping. With `memory://`, nothing is built or pinged
 until the first use, so a server that never asks for a `Store`, on the default URL, opens nothing.
 
-**STO-11.** *(proposed)* The store owns one client and its pool, opened when the `Store` is built
+**STO-11.** The store owns one client and its pool, opened when the `Store` is built
 and closed at shutdown (DI-10). It shares the URL with Docket (TSK-3), never Docket's pool.
 
 **STO-12.** Without the `store` extra (PKG-23), building a `Store` raises an

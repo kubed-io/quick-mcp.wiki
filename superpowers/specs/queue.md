@@ -22,13 +22,13 @@ is specified ahead of its first caller, and its details settle when that caller 
 
 ## Work
 
-**QUE-2.** *(proposed)* A server's background work is Docket tasks. With the tasks component
+**QUE-2.** A server's background work is Docket tasks. With the tasks component
 registered, `Docket` resolves in the container to the server's Docket, so a tool takes
 `docket: Inject[Docket]` and calls `docket.add(fn, key=...)(...)`. A task uses Docket's own
 dependencies (`Retry`, `Timeout`, `Perpetual`, `Cron`, `ConcurrencyLimit`, `Progress`) as written.
 quick-mcp adds no wrapper, no retry and no scheduling of its own.
 
-**QUE-3.** *(proposed)* `Docket` resolves only while the server serves, from the first request on:
+**QUE-3.** `Docket` resolves only while the server serves, from the first request on:
 FastMCP starts it after the components (TSK-2). A component's `start` can't take it. FastMCP starts a
 Docket only when the server has a `task=True` tool or the tasks component has `work` (TSK-9).
 Otherwise, and without the tasks component, resolving `Docket` fails with a `LookupError` naming the

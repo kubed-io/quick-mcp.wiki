@@ -100,9 +100,10 @@ direct call of the function with explicit arguments uses them and touches no con
 
 **DI-15.** `lookup(T)` returns one async resolver per key, the same object every time, so FastMCP's
 per-call cache shares it between parameters. The resolver resolves through the `QuickMCP` serving
-the call: its call slot (DI-8), or else the request's `Context`. Outside any call it raises
-`RuntimeError`, and for a key with no recipe it raises `LookupError` naming the key. A middleware
-reaches the container the same way, with `await lookup(T)()`.
+the call: its call slot (DI-8), or else the request's `Context`. Inside a `TasksComponent`'s worker
+it resolves through that server's container, as `mcp.resolve` does (DI-18, TSK-9). Outside any call
+and any worker it raises `RuntimeError`, and for a key with no recipe it raises `LookupError` naming
+the key. A middleware reaches the container the same way, with `await lookup(T)()`.
 
 **DI-16.** Nothing is injected by its type alone. A parameter is injected only when it is marked,
 with `Inject[T]` or FastMCP's `Depends`; an unmarked parameter of a registered type is an ordinary
