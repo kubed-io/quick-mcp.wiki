@@ -90,7 +90,8 @@ setting.
 It overtakes BUS-2's "built from the `store` section's URL" and "a client and pool of its own".
 
 **BUS-9.** *(proposed)* On the `redis` engine each open `listen` or `wait_for` holds one connection
-of the `Redis` resource's pool for its wait, the pool the store's commands use, at redis-py's
-default of 100 per process. The 101st connection at once, of any of them, fails with
-`StoreUnavailable` saying the store has no free connection. There is no setting to raise it. It
-overtakes BUS-6's `?max_connections=N`, which is part of a URL.
+of the `Redis` resource's subscriber client for its wait (RDS-5), never of the client the store's
+commands use, so open waits can't starve the store. Each pool keeps redis-py's default of 100
+connections per process; the 101st wait at once fails with `StoreUnavailable` saying the bus has no
+free connection. There is no setting to raise it. It overtakes BUS-6's `?max_connections=N`, which
+is part of a URL.

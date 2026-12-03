@@ -59,6 +59,7 @@ the `redis` section on first use. Its members are:
 | Member | Does |
 |---|---|
 | `await client()` | the `redis.asyncio` client of the running event loop, built the first time that loop asks and kept |
+| `await subscriber()` | a second `redis.asyncio` client of the running event loop, with its own pool, for connections held open: the bus's and the inbox's waits (BUS-9) |
 | `sync_client()` | the sync `redis.Redis` client, one per process, safe to use from threads |
 
 Each client is built from the section's parts. A client of an event loop that has closed is

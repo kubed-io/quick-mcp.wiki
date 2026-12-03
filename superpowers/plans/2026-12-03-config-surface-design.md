@@ -89,7 +89,15 @@ server can pass in code. The `health` section is removed. The probes themselves 
 (HLT-3 to HLT-6).
 
 **D9. The bus follows the store.** It uses the store's engine and the `Redis` resource, with no URL
-of its own.
+of its own. Its waits hold connections for minutes, so the resource gives them a subscriber client
+with its own pool, apart from the store's commands, and open waits can never starve the store. Still
+no setting (BUS-9, RDS-5).
+
+**D10. `store.prefix` is the app's one base prefix.** It defaults to the server's name, so a server
+never needs to set it. Everything that keeps keys appends its own suffix in code, never a setting:
+the store under `<prefix>:`, the bus under `<prefix>:bus:`, Docket as `<prefix>-tasks`, and a
+server's own component as it chooses, such as selenium-flow's `<prefix>:workspace:`. The `redis`
+section has no prefix (STO-21, RDS-7).
 
 ## The config, whole
 
@@ -122,8 +130,10 @@ telemetry: {...}           # unchanged
 ## Breaking changes, for the release notes
 
 - **Renamed:** `serving:` is now `server:`.
-- **Moved:** `serving.transport` is now the top-level `transport`, and its default changed from `http`
-  to `stdio`. Images must set `TRANSPORT=http`.
+- **Moved:** `serving.transport` is now the top-level `transport`. Its default stays `stdio`; a
+  server that restated it as `http` (mcp-kb, selenium-flow) drops that, and its image sets
+  `TRANSPORT=http`.
+- **Narrowed:** the tasks and the store always share a backend; `tasks.url` could point elsewhere.
 - **Replaced:**
   - `store.url` / `STORE_URL` is now `store.engine` with `redis.*`;
   - the `openapi` section and `OPENAPI_*` are now `server.openapi` / `OPENAPI`.
