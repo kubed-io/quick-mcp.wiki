@@ -43,7 +43,8 @@ in one process never share routes.
 - `mcp_tool` and `mcp_resource` name the route's MCP twin, written as `x-mcp-tool` and
   `x-mcp-resource` on the operation.
 - Path parameters come from the path. `parameters` adds query and header parameters, each
-  `Param(name, in_="query" | "header", schema, required=False, description=None)`. `media_type`
+  `kubed.mcp.openapi.Param(name, in_="query" | "header", schema=str, required=False,
+  description=None)`. `media_type`
   is the body's, such as `multipart/form-data`.
 - A function serving several methods has the `operationId` `<name>_<method>`. A method and path
   declared twice is a `ValueError`, and so is an `operationId` used twice.

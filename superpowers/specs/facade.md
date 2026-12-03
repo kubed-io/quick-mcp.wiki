@@ -35,7 +35,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 | `kubed.mcp.protocol` | `AdvertiseLegacyExtensions` ([skills](skills.md), SKL-22), `ServerExtension`, `MethodBinding`, `Provider`, `Tool`, `PromptsAsTools`, `VersionSpec`, `MCPError`, `PARSE_ERROR`, `INVALID_REQUEST`, `METHOD_NOT_FOUND`, `INVALID_PARAMS`, `INTERNAL_ERROR`, `RequestParams`, `PaginatedRequestParams`, `client_supports_extension`, `MODERN_PROTOCOL_VERSIONS`, `AppConfig`, `ResourceCSP`, `UI_EXTENSION_ID`, `ToolAnnotations`, `PromptReference`, `ResourceTemplateReference`, `InputRequiredPromptResult`, `TaskConfig`, `TasksExtension`, `types` |
 | `kubed.mcp.auth` | `AuthProvider`, `TokenVerifier`, `JWTVerifier`, `MultiAuth`, `AccessToken`, `get_access_token` |
 | `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
-| `kubed.mcp.openapi` | `OpenAPI`, `tool` ([openapi](openapi.md), OAS-4, OAS-8) |
+| `kubed.mcp.openapi` | `OpenAPI`, `Param`, `tool` ([openapi](openapi.md), OAS-4, OAS-8) |
 | `kubed.mcp.skills` | `Skill`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
 
 **FAC-3.** A re-export is the same object as FastMCP's or the SDK's, so `isinstance` and pydantic
@@ -95,6 +95,6 @@ when it is used: importing the module never fails, and building what needs the e
 `ImportError` that names it.
 
 **FAC-13.** *(proposed)* `kubed.mcp` exports `Cli`, `Command`, `ConfigError`, `Refused` ([cli](cli.md)),
-`Logs` and `LoggingSettings` ([logging](logging.md)), `OpenAPISettings` ([openapi](openapi.md)),
-`HealthSettings` and `Readiness` ([health](health.md)). `kubed.mcp.openapi` exports `tool` and
-`OpenAPI`. Importing `kubed.mcp.cli` imports no FastMCP until a command's stage needs it (CLI-4).
+`Logs` and `LoggingSettings` ([logging](logging.md)), `HealthSettings` and `Readiness`
+([health](health.md)). Importing `kubed.mcp.cli` imports no FastMCP until a command's stage needs it
+(CLI-4).
