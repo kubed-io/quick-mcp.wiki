@@ -89,7 +89,8 @@ left `tasks.py` as on `main`. Beyond the notes:
 6. **Spec text Task 2 makes false outside `store.md`:** BUS-2's "built from the `store` section's
    URL (STO-2)", BUS-6's `?max_connections=N`, TSK-1's and TSK-3's "the store's url" and their STO-2
    links, and components.md's `store` bullet and table. Task 2 corrects only those clauses (see
-   Task 2 below). No tag moves in `bus.md` or `tasks.md`.
+   Task 2 below). No tag moves in `bus.md` or `tasks.md`. Dr K settled this: the parent's "no spec
+   change for the bridge" meant no new requirement for it, not leaving clauses false.
 
 ## Global Constraints
 
@@ -116,10 +117,12 @@ left `tasks.py` as on `main`. Beyond the notes:
 - **Tests** carry `pytestmark = pytest.mark.unit`, go through `QuickMCP(...)`, `Client`,
   `mcp.resolve` and the public classes, and set sources with `environ=`, `argv=`, `config=` and
   `environ={"CONFIG_FILE": path}`.
-- **The spec goes in the same PR.** Commit in the wiki (`docs/`) on `issue-147`, push with
-  `git push git@github.com:kubed-io/quick-mcp.wiki.git HEAD:refs/heads/issue-147`, then commit the
-  `docs` pointer here. Never push the wiki's `master`. Spec text is present tense, with no issue
-  numbers and no names but Dr K.
+- **The spec goes in the same PR.** Commit in the wiki (`docs/`) on this sub-issue's wiki branch,
+  `issue-149` (this plan is already there), push with
+  `git push git@github.com:kubed-io/quick-mcp.wiki.git HEAD:refs/heads/issue-149`, then commit the
+  `docs` pointer here. Never push the wiki's `issue-147` or `master`: `issue-147` takes these
+  commits when this PR merges. Spec text is present tense, with no issue numbers and no names but
+  Dr K.
 
 ## Review Focus
 
@@ -541,9 +544,9 @@ CI, `Test results` runs the redis legs.
   `redis.md` (RDS-3's `rediss://` URL), `config.md` (CFG-21's `STORE_URL`), `queue.md` (QUE-4 to
   QUE-7 and QUE-11, which Task 3 and later own) and `tasks.md` (TSK-3's `url`, which takes
   `memory://`, and TSK-14). Then run the suite and `ruff check .` again (no code changed).
-- [ ] **Step 8: Commit.** In `docs/`: `git add` the seven spec files by path,
-  `git commit -m "spec: the store's engine by name"`, and
-  `git push git@github.com:kubed-io/quick-mcp.wiki.git HEAD:refs/heads/issue-147`. Then, here,
+- [ ] **Step 8: Commit.** In `docs/`, on the wiki branch `issue-149`: `git add` the seven spec
+  files by path, `git commit -m "spec: the store's engine by name"`, and
+  `git push git@github.com:kubed-io/quick-mcp.wiki.git HEAD:refs/heads/issue-149`. Then, here,
   `git add docs CHANGELOG.md` and
   `git commit -m "docs: the store by engine name in the spec and changelog"`.
 
