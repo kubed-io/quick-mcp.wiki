@@ -48,10 +48,11 @@ process only: its records are lost when the process ends, and a second replica s
 
 ## The interface
 
-**STO-4.** `Store` is a class in `kubed.mcp.store`. The container builds one per
-server, a singleton, from the `store` section, on first use; a server that never asks for it builds
-none (DI-5). Every key is written under `<prefix>:`, the section's `prefix` or else the server's
-name, so two servers sharing a Redis never see each other's keys. Its methods are async:
+**STO-4.** `Store` is a class in `kubed.mcp.store`. The container builds one per server, a
+singleton, from the `store` section, on first use, or at start on a `redis://` URL (STO-10). On
+`memory://` a server that never asks for it builds none (DI-5). Every key is written under
+`<prefix>:`, the section's `prefix` or else the server's name, so two servers sharing a Redis never
+see each other's keys. Its methods are async:
 
 | Method | Does |
 |---|---|
@@ -119,10 +120,11 @@ and closed at shutdown (DI-10). It shares the URL with Docket (TSK-3), never Doc
 `ImportError` that names the extra: `the store needs kubed-mcp[store]`. The section is still in the
 config and the schema.
 
-**STO-13.** The store's built-in logs one info line when it starts, as telemetry's does
-(TEL-20): `store: <url>, prefix <prefix>`, the URL with its whole userinfo, user and password
-alike, written `***`, as `redis://***@cache:6379/2`, and the rest as given. A token passed as the
-user is a secret too. The boot line (CFG-11) shows the URL whole as `***`, as it shows every secret.
+**STO-13.** The store's built-in logs one info line when it starts, as telemetry's does (TEL-20):
+`store: <url>, prefix <prefix>`, the URL with its whole userinfo, user and password alike, written
+`***`, as `redis://***@cache.example.com:6379/2`, and a `password` or `username` query value written
+`***` too, and the rest as given. A token passed as the user is a secret too. The boot line (CFG-11)
+shows the URL whole as `***`, as it shows every secret.
 
 ## Conformance
 
