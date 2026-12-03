@@ -3,7 +3,7 @@
 Work that must be done and messages that must be read, kept until someone takes them. A server's
 work is **Docket**'s, the queue FastMCP's tasks already run on, and quick-mcp writes no queue of
 its own for it. An inbox, messages for one named reader, is a thin layer on the
-[store](store.md)'s URL. This area covers injecting Docket and `kubed.mcp.queue.Inbox`. The inbox
+[store](store.md)'s engine. This area covers injecting Docket and `kubed.mcp.queue.Inbox`. The inbox
 is specified ahead of its first caller, and its details settle when that caller is built.
 
 ## Use cases
@@ -43,10 +43,9 @@ many run at once (TSK-13); it is no fix for a task that waits on another.
 
 ## The inbox
 
-**QUE-4.** *(proposed)* `Inbox` is a class in `kubed.mcp.queue`, a container singleton built from
-the `store` section's URL on first use, with its own client. QUE-11 overtakes the URL and the
-client. A box is named by a string, written
-under the store's prefix. Its methods are async:
+**QUE-4.** *(proposed)* `Inbox` is a class in `kubed.mcp.queue`, a container singleton built on
+first use (QUE-11). A box is named by a string, written under the store's prefix. Its methods are
+async:
 
 | Method | Does |
 |---|---|
@@ -87,6 +86,6 @@ use with the store's engine, which it gets from `Implementations[Engine]`
 singleton beside `Store` and `Bus` ([components](components.md), CMP-7). The `redis` engine gives it
 the `Redis` resource's async client, and its subscriber for the inbox's waits ([redis](redis.md),
 RDS-5). It has no URL, no `queue.inbox_url` and no scheme choice of its own. A box is written under
-the store's base prefix with a suffix that is code (STO-21). It overtakes
-QUE-4's URL and client, and QUE-7: another broker's inbox is left until a caller needs one.
+the store's base prefix with a suffix that is code (STO-21). It overtakes QUE-7: another
+broker's inbox is left until a caller needs one.
 QUE-6's `memory://` and `redis://` are the `memory` and `redis` engines.
