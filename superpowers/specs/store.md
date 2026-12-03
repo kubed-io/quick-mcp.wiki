@@ -20,7 +20,7 @@ URL FastMCP's tasks take. This area covers `kubed.mcp.store`, the built-in `stor
 
 **STO-1.** The section is a built-in [component](components.md)'s (CMP-7), and the
 `Store` is a container singleton ([container](container.md), DI-5). Publishing that a record changed
-is the [bus](bus.md)'s. Work queued for a worker is the [queue](queue.md)'s, and MCP tasks are
+is the [bus](bus.md)'s; `notify=` on a write does it (BUS-5). Work queued for a worker is the [queue](queue.md)'s, and MCP tasks are
 [tasks](tasks.md)'.
 
 ## The URL
@@ -58,9 +58,9 @@ see each other's keys. Its methods are async:
 |---|---|
 | `get(key)` | the value, or None |
 | `get_many(keys)` | a list of values in the same order, None for each missing one |
-| `put(key, value, *, ttl=None)` | writes the value, expiring after `ttl` seconds, or never when `ttl` is None |
-| `update(key, fn, *, ttl=None, create=False)` | a compare-and-set (STO-6) |
-| `delete(key)` | removes it; True when there was one |
+| `put(key, value, *, ttl=None, notify=False)` | writes the value, expiring after `ttl` seconds, or never when `ttl` is None |
+| `update(key, fn, *, ttl=None, create=False, notify=False)` | a compare-and-set (STO-6) |
+| `delete(key, *, notify=False)` | removes it; True when there was one |
 | `touch(key, ttl)` | resets its expiry to `ttl` seconds, or to none with `ttl=None`, keeping the value (STO-8) |
 | `keys(prefix="")` | an async iterator of the keys under `prefix`, without the store's own prefix |
 
@@ -73,7 +73,7 @@ longer parses reads as missing, and is logged once at error with its key.
 
 ## Compare-and-set
 
-**STO-6.** `update(key, fn, *, ttl, create)` reads the value, calls `fn(value)` and
+**STO-6.** `update(key, fn, *, ttl, create, notify)` reads the value, calls `fn(value)` and
 writes what it returns, only if the value is still what was read:
 - `fn` takes the value, or None when there is none, and returns the new value. It may be a
   coroutine function. It returns `Store.DELETE` to delete the key, or `Store.KEEP` to leave it as it

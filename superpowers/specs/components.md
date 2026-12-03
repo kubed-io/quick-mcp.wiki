@@ -69,7 +69,7 @@ settings](#the-built-ins-settings)):
 - **telemetry** at the key `telemetry`, `TelemetrySettings`: TEL's settings and signals (TEL-2);
 - **delivery** at the key `delivery`, `DeliverySettings`: the config's defaults that DLV's resolver
   reads (DLV-4);
-- **store** at the key `store`, `StoreSettings`: the URL and prefix of the server's `Store`
+- **store** at the key `store`, `StoreSettings`: the URL and prefix of the server's `Store` and `Bus`
   ([store](store.md), STO-2).
 
 A built-in that's switched off is still registered, and its section is still in the config and the

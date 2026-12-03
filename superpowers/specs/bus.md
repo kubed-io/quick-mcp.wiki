@@ -11,18 +11,20 @@ caller waits for a task record to change through `Bus.wait_for` and `notify=` (B
   request changes it.
 - An admin page follows a workspace's changes as they happen.
 - Two replicas behind one Redis each hear a change made on the other.
+- A waiter on a record that expires ends at its timeout: an expiry publishes nothing.
 
 ## Neighbours
 
-**BUS-1.** *(proposed)* State that is kept is the [store](store.md)'s. Work that must be done, and
+**BUS-1.** State that is kept is the [store](store.md)'s. Work that must be done, and
 done once, is the [queue](queue.md)'s. A Docket task's own state and progress are Docket's
 `Execution.subscribe()`, which the bus doesn't repeat.
 
 ## The interface
 
-**BUS-2.** *(proposed)* `Bus` is a class in `kubed.mcp.bus`, a container singleton built from the
+**BUS-2.** `Bus` is a class in `kubed.mcp.bus`, a container singleton built from the
 `store` section's URL (STO-2) on first use. It uses its own client, apart from the store's. Its
-topics are written under the store's prefix (STO-4). Its methods are async:
+topics are written under the store's prefix (STO-4): the channel is `<prefix>:bus:<topic>`, apart from
+every key and from Docket's channels. Its methods are async:
 
 | Method | Does |
 |---|---|
@@ -30,28 +32,39 @@ topics are written under the store's prefix (STO-4). Its methods are async:
 | `listen(topic)` | an async context manager whose value is an async iterator of the messages sent on `topic` after it was entered |
 | `wait(topic, *, timeout)` | the next message on `topic`, or None after `timeout` seconds |
 
-**BUS-3.** *(proposed)* A message is delivered at most once to each listener, in the order it was
-sent, and never to a listener that started after it was sent. A listener that is slow is never
-blocked by another.
+A topic follows the key's rules (STO-4): an empty one, or one with whitespace or a control
+character, is a `ValueError`, and a non-`str` a `TypeError`. A message that is not a JSON value that
+reads back equal, `None` included, is a `TypeError`. `listen` returns once the server holds the
+subscription, so a message published after entering it is heard. `listen` and `wait` take no
+wildcard: `*`, `?` and `[` in a topic are literal.
 
-**BUS-4.** *(proposed)* To wait for a change without missing one that happens just before, a
+**BUS-3.** A message is delivered at most once to each listener, in the order it was
+sent, and never to a listener that started after it was sent. A listener that is slow is never
+blocked by another. A listener has a connection of its own on `redis://`; a lost connection ends it
+with `StoreUnavailable`, with no replay.
+
+**BUS-4.** To wait for a change without missing one that happens just before, a
 caller enters `listen(topic)` first, then reads the current state, and only then waits on the
 listener. `Bus.wait_for(topic, check, *, timeout)` does exactly that: it listens, calls `check()`,
 returns its value when that value is not None, and otherwise calls `check()` again after each
-message, until a value or the timeout. It returns None after the timeout.
+message, until a value or the timeout. It returns None after the timeout. `check` is a function or a coroutine function. `timeout` is a
+finite number of seconds `>= 0`, else a `ValueError`; `timeout=0` checks once; there is no check at
+the deadline.
 
 ## With the store
 
-**BUS-5.** *(proposed)* `Store.update` and `Store.put` take `notify=False`. With `notify=True`
-they publish `{"key": key}` on the topic `changed:<key>` after the write, and `Store.delete` does
-the same. A caller waits for a record to change with
+**BUS-5.** `Store.put`, `Store.update` and `Store.delete` take a keyword-only `notify=False`. With
+`notify=True` they publish `{"key": key}` on the topic `changed:<key>` after the write. `update`
+publishes only when it wrote or deleted, and `delete` only when a key was removed; `touch` and an
+expiry never publish. A notify that fails is logged at warning by its type, never raised, and the
+write stands. A caller waits for a record to change with
 `bus.wait_for(f"changed:{key}", check, timeout=...)`.
 
 ## Limits
 
-**BUS-6.** *(proposed)* On `memory://` the bus reaches only listeners in the same process. On
+**BUS-6.** On `memory://` the bus reaches only listeners in the same process. On
 `redis://` it reaches every process connected to that Redis and that prefix.
 
-**BUS-7.** *(proposed)* The bus is not FastMCP's resource notifications. A server that wants a
+**BUS-7.** The bus is not FastMCP's resource notifications. A server that wants a
 change on one replica to reach a client listening on another listens on the bus and calls
 `notify_resource_updated` on its own replica.

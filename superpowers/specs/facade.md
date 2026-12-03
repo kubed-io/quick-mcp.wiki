@@ -91,13 +91,13 @@ importing it. At module level, `kubed.mcp.components` imports only pydantic and 
 library, `kubed.mcp.telemetry` those and the config module, and the built-ins' module those, the
 config module, `kubed.mcp.components` and `kubed.mcp.telemetry`. The config module imports only
 pydantic, PyYAML, the standard library and `kubed.mcp.components`. `kubed.mcp.store` imports only
-the standard library and the built-ins' module, and no engine until a `Store` is built.
+the standard library and the built-ins' module, and no engine until a `Store` is built. `kubed.mcp.bus` imports the standard library and `kubed.mcp.store` only.
 
 **FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict` and
 `StoreUnavailable`, and `kubed.mcp` exports `StoreSettings` beside the other built-ins' settings.
 `kubed.mcp.tasks` exports `TasksComponent`, `TasksSettings` and `heartbeat`, and re-exports Docket's
 `Docket` for `Inject[Docket]` (QUE-2). `kubed.mcp.bus` exports `Bus`, and `kubed.mcp.queue` exports
-`Inbox`, both *(proposed)* until built. Each needs its extra (PKG-23, FAC-6) only when it is used:
+`Inbox` *(proposed)* until built. Each needs its extra (PKG-23, FAC-6) only when it is used:
 importing the module never fails, and building what needs the extra raises the `ImportError` that
 names it.
 
