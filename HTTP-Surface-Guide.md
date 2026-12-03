@@ -81,17 +81,18 @@ the only key it ignores.
 
 ## Keep the wiki's reference pages current
 
-The Tools, Configuration and Endpoints pages are written from the server, so the wiki workflow
-checks them like the generated files:
+The Tools, Configuration and Endpoints pages are written from the server. Check them in the
+server's test workflow, like the generated files, with the checkout using `submodules: true`.
+`--wiki` is the folder of the server's own wiki submodule, `wiki` or `docs`:
 
 ```yaml
 - name: Reference pages are current
   run: python -m kubed.mcp.docs app:mcp --check --wiki wiki
 ```
 
-Write them with `--write` in place of `--check`. Hand-written text goes in
-`notes/Tools.notes.md` (or `Configuration`, `Endpoints`), and follows the page after a `---` line.
-`--check` lists each stale page and exits 1; other pages in the wiki are left alone. A server's
+Write them with `--write` in the wiki workflow, before its push, so `main` publishes them.
+Hand-written text goes in `notes/Tools.notes.md` (or `Configuration`, `Endpoints`), and follows the
+page after a `---` line. `--check` lists each stale page and exits 1; other pages in the wiki are left alone. A server's
 own page, such as one page per action, comes from a function `(server, document) -> {file: text}`
 named with `--pages module:attribute`; the document is the OpenAPI document. A page named twice
 exits 2.

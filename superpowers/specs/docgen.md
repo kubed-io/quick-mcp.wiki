@@ -14,15 +14,15 @@ area covers `python -m kubed.mcp.docs`.
 
 ## Neighbours
 
-**DOC-1.** The tools are FastMCP's, read as registered (APP-14). The config's schema
-is CFG-15's. The routes are the OpenAPI document's ([openapi](openapi.md), OAS-6).
+**DOC-1.** The tools are FastMCP's, read with `get_tool` as registered (APP-14). The config's
+schema is CFG-15's. The routes are the OpenAPI document's ([openapi](openapi.md), OAS-6).
 
 ## The pages
 
 **DOC-2.** `python -m kubed.mcp.docs APP --write --wiki <dir>` writes:
 - `Tools.md`: every tool the server registered, named by FastMCP's provider listing and read with
-  `get_tool`, never listed with `list_tools`, which is shaped per caller: its name, description and each argument's type, default and
-  description;
+  `get_tool`, or as listed when it is disabled; never listed with `list_tools`, which is shaped per
+  caller: its name, description and each argument's type, default and description;
 - `Configuration.md`: every config item at any depth: its path, env var, flag, type, default,
   whether it is sensitive, and its description;
 - `Endpoints.md`: every described route: its method and path, summary, a curl line, its responses,
@@ -30,13 +30,13 @@ is CFG-15's. The routes are the OpenAPI document's ([openapi](openapi.md), OAS-6
 
 `APP` and `--config` are OAS-12's.
 
-**DOC-3.** Each page opens with a line naming its source and the command that wrote
-it. After its generated part, the page appends `<wiki>/notes/<Page>.notes.md` when that file
-exists, after a `---` line. The `.notes.md` suffix keeps a GitHub wiki from serving the notes file
-as the page.
+**DOC-3.** Each page, a `--pages` writer's too, opens with a line naming its source and the
+command that wrote it. After its generated part, the page appends `<wiki>/notes/<Page>.notes.md`
+when that file exists, after a `---` line. The `.notes.md` suffix keeps a GitHub wiki from serving
+the notes file as the page.
 
-**DOC-4.** `--check` writes nothing and exits 1, listing each stale page, when a page
-differs from what `--write` would write, and 0 otherwise.
+**DOC-4.** `--check` writes nothing and exits 1, listing each stale page, when a page differs from
+what `--write` would write, and 0 otherwise.
 
 **DOC-5.** `--pages module:attribute`, repeatable, names extra page writers, each a function
 `(server, document) -> {filename: text}`, given the server and its OpenAPI document. Their pages
