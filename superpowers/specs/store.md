@@ -18,14 +18,14 @@ URL FastMCP's tasks take. This area covers `kubed.mcp.store`, the built-in `stor
 
 ## Neighbours
 
-**STO-1.** *(proposed)* The section is a built-in [component](components.md)'s (CMP-7), and the
+**STO-1.** The section is a built-in [component](components.md)'s (CMP-7), and the
 `Store` is a container singleton ([container](container.md), DI-5). Publishing that a record changed
 is the [bus](bus.md)'s. Work queued for a worker is the [queue](queue.md)'s, and MCP tasks are
 [tasks](tasks.md)'.
 
 ## The URL
 
-**STO-2.** *(proposed)* The built-in section `store` (`StoreSettings`) has:
+**STO-2.** The built-in section `store` (`StoreSettings`) has:
 
 | Field | Type | Default | env | arg |
 |---|---|---|---|---|
@@ -38,17 +38,17 @@ The URL is secret because a Redis URL can hold a password. Its scheme picks the 
 - `redis://` and `rediss://` connect to a Redis server, with the database, credentials and TLS the
   URL names, as `redis.asyncio.Redis.from_url` reads them.
 
-Any other scheme fails the config's load: `store.url: unknown scheme '<scheme>'; use memory:// or
-redis://`. The URL is never logged with its credentials (STO-13).
+Any other scheme fails the config's load, the error naming `store.url` and saying `unknown scheme
+'<scheme>'; use memory:// or redis://`. The URL is never logged with its credentials (STO-13).
 
-**STO-3.** *(proposed)* The `memory://` engine is burner-redis, the engine FastMCP's tasks run on
+**STO-3.** The `memory://` engine is burner-redis, the engine FastMCP's tasks run on
 for `memory://`. Everything a `Store` does is written once against the operations both engines
 answer the same way, so a test passes on both or fails on both (STO-14). `memory://` lives in the
 process only: its records are lost when the process ends, and a second replica sees none of them.
 
 ## The interface
 
-**STO-4.** *(proposed)* `Store` is a class in `kubed.mcp.store`. The container builds one per
+**STO-4.** `Store` is a class in `kubed.mcp.store`. The container builds one per
 server, a singleton, from the `store` section, on first use; a server that never asks for it builds
 none (DI-5). Every key is written under `<prefix>:`, the section's `prefix` or else the server's
 name, so two servers sharing a Redis never see each other's keys. Its methods are async:
@@ -65,14 +65,14 @@ name, so two servers sharing a Redis never see each other's keys. Its methods ar
 
 A key is a non-empty string. One with whitespace or a control character is a `ValueError`.
 
-**STO-5.** *(proposed)* A value is anything `json.dumps` writes and `json.loads` reads back as
+**STO-5.** A value is anything `json.dumps` writes and `json.loads` reads back as
 equal: a dict, a list, a string, a number, a boolean, or None inside a container. `put` refuses any
 other value with a `TypeError` naming the key, before anything is written. A stored value that no
 longer parses reads as missing, and is logged once at error with its key.
 
 ## Compare-and-set
 
-**STO-6.** *(proposed)* `update(key, fn, *, ttl, create)` reads the value, calls `fn(value)` and
+**STO-6.** `update(key, fn, *, ttl, create)` reads the value, calls `fn(value)` and
 writes what it returns, only if the value is still what was read:
 - `fn` takes the value, or None when there is none, and returns the new value. It may be a
   coroutine function. It returns `Store.DELETE` to delete the key, or `Store.KEEP` to leave it as it
@@ -84,7 +84,7 @@ writes what it returns, only if the value is still what was read:
   key.
 - It returns the value written, the value kept, or None after a delete.
 
-**STO-7.** *(proposed)* The write is atomic on both engines. A script runs on the engine itself,
+**STO-7.** The write is atomic on both engines. A script runs on the engine itself,
 compares the bytes stored with the bytes read, and writes only when they match. No transaction or
 WATCH is used. So of two callers that both read an empty key with `create=True`, exactly one writes
 first, and the other's `fn` is called again with that one's value. That is how a claim on a new name
@@ -92,7 +92,7 @@ leaves one holder.
 
 ## Expiry
 
-**STO-8.** *(proposed)* A value's expiry is what its last write set: `put` and `update` set it from
+**STO-8.** A value's expiry is what its last write set: `put` and `update` set it from
 `ttl`, and `ttl=None` writes a value that never expires. `touch` resets the expiry of a value that is
 there and changes nothing else. `touch(key, None)` makes it never expire, by writing it again with
 no expiry, since the `memory://` engine has no PERSIST. A sliding expiry is a `touch` on each use. No
@@ -100,13 +100,13 @@ write keeps an earlier expiry by itself: every write states its own.
 
 ## Listing
 
-**STO-9.** *(proposed)* `keys(prefix)` yields every key under the store's prefix that starts with
+**STO-9.** `keys(prefix)` yields every key under the store's prefix that starts with
 `prefix`, in no set order, each once. It reads the keyspace in pages. On `memory://` it reads all of
 it, so it is for admin views and sweeps, not for a request's hot path.
 
 ## Errors and the connection
 
-**STO-10.** *(proposed)* `StoreUnavailable`, a `RuntimeError`, is raised when the engine can't be
+**STO-10.** `StoreUnavailable`, a `RuntimeError`, is raised when the engine can't be
 reached. Its message names the URL without its credentials. With a `redis://` URL, the store's
 built-in builds the `Store` and pings it when it starts (CMP-7), so a wrong URL or a refused
 credential fails the boot with `StoreUnavailable`. With `memory://`, nothing is built or pinged
@@ -115,18 +115,18 @@ until the first use, so a server that never asks for a `Store`, on the default U
 **STO-11.** *(proposed)* The store owns one client and its pool, opened when the `Store` is built
 and closed at shutdown (DI-10). It shares the URL with Docket (TSK-3), never Docket's pool.
 
-**STO-12.** *(proposed)* Without the `store` extra (PKG-23), building a `Store` raises an
+**STO-12.** Without the `store` extra (PKG-23), building a `Store` raises an
 `ImportError` that names the extra: `the store needs kubed-mcp[store]`. The section is still in the
 config and the schema.
 
-**STO-13.** *(proposed)* The store's built-in logs one info line when it starts, as telemetry's does
+**STO-13.** The store's built-in logs one info line when it starts, as telemetry's does
 (TEL-20): `store: <url>, prefix <prefix>`, the URL with its whole userinfo, user and password
 alike, written `***`, as `redis://***@cache:6379/2`, and the rest as given. A token passed as the
 user is a secret too. The boot line (CFG-11) shows the URL whole as `***`, as it shows every secret.
 
 ## Conformance
 
-**STO-14.** *(proposed)* The store's tests run against both engines: every test that exercises a
+**STO-14.** The store's tests run against both engines: every test that exercises a
 `Store` runs once on `memory://` and once on a real Redis named by `STORE_TEST_REDIS_URL`. CI
 always provides one as a service, so in CI both legs run. Without the variable, as on a machine with
 no Redis, the Redis leg is skipped with that reason and the `memory://` leg still runs. A test that

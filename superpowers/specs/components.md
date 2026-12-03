@@ -2,14 +2,14 @@
 
 The parts of a server that join its lifecycle. A component contributes a config section, registers
 its objects in the container, and starts and stops with the server. quick-mcp's own features (serving,
-telemetry, delivery) are components, and a server adds its own the same way. The container provides
-everything common, and a server adds itself by implementing the interface that gets injected. The
-design is [2026-11-25-config-design](../plans/2026-11-25-config-design.md).
+telemetry, delivery, store) are components, and a server adds its own the same way. The container
+provides everything common, and a server adds itself by implementing the interface that gets
+injected. The design is [2026-11-25-config-design](../plans/2026-11-25-config-design.md).
 
 ## Use cases
 
-- A server gets serving, telemetry and delivery without wiring them. Each is in its config whether
-  the server uses it or not, and switching one off is a config value.
+- A server gets serving, telemetry, delivery and a store without wiring them. Each is in its config
+  whether the server uses it or not, and switching one off is a config value.
 - A server adds a component of its own, such as a backend client. The component gets its own
   section and its own place in startup and shutdown.
 - A server that already holds its own run settings hands them to a built-in in code, so the
@@ -61,24 +61,26 @@ share.
 
 ## Built-ins
 
-**CMP-4.** Every server has three built-ins, registered and started before any component of the
+**CMP-4.** Every server has four built-ins, registered and started before any component of the
 server's, each with its section in the config and the schema (their fields are in [The built-ins'
 settings](#the-built-ins-settings)):
 - **serving** at the key `serving`, `ServingSettings`: transport, host, port, log level and the
   graceful timeout, which `run()` reads (APP-7);
 - **telemetry** at the key `telemetry`, `TelemetrySettings`: TEL's settings and signals (TEL-2);
 - **delivery** at the key `delivery`, `DeliverySettings`: the config's defaults that DLV's resolver
-  reads (DLV-4).
+  reads (DLV-4);
+- **store** at the key `store`, `StoreSettings`: the URL and prefix of the server's `Store`
+  ([store](store.md), STO-2).
 
 A built-in that's switched off is still registered, and its section is still in the config and the
 schema. A server changes a built-in by subclassing its class under the same key (CFG-3). The
-built-ins' keys are taken: a server's own section at `serving`, `telemetry` or `delivery` that
-doesn't subclass the built-in's class is CFG-3's `ValueError`, `the section 'serving' is claimed by
-both ServingSettings and Mine; one must subclass the other`. Their env names and flags are taken
-too: a server's own item that declares one, such as `PORT`, is CFG-7's `ValueError` naming both
-items, unless that built-in is hooked (CMP-6). The error says so: `The env var 'PORT' is declared
-by both port and serving.port; to keep your own, hook the built-in: hooks={'serving': ...}`. A
-clash between two of the server's own items has no such hint.
+built-ins' keys are taken: a server's own section at `serving`, `telemetry`, `delivery` or `store`
+that doesn't subclass the built-in's class is CFG-3's `ValueError`, `the section 'serving' is
+claimed by both ServingSettings and Mine; one must subclass the other`. Their env names and flags
+are taken too: a server's own item that declares one, such as `PORT`, is CFG-7's `ValueError` naming
+both items, unless that built-in is hooked (CMP-6). The error says so: `The env var 'PORT' is
+declared by both port and serving.port; to keep your own, hook the built-in: hooks={'serving':
+...}`. A clash between two of the server's own items has no such hint.
 
 **CMP-5.** `QuickMCP` never finds a section by attribute name on a server's object.
 Every section it reads, it reads through registration (CFG-3).
@@ -98,15 +100,16 @@ three optional members: `health(section)` and `ready(section)` ([health](health.
 ## The escape hatch
 
 **CMP-6.** A server supplies a built-in's section from its own config with
-`QuickMCP(hooks={"serving": fn})`. The keys of `hooks` are built-ins' keys, `serving`, `telemetry`
-or `delivery`: any other is a `ValueError`, and a `hooks` that isn't a mapping, or a value that
-isn't callable, is a `TypeError`.
+`QuickMCP(hooks={"serving": fn})`. The keys of `hooks` are built-ins' keys, `serving`, `telemetry`,
+`delivery` or `store`: any other is a `ValueError`, and a `hooks` that isn't a mapping, or a value
+that isn't callable, is a `TypeError`.
 - A hooked section's file entries, env vars, flags and `config=` values aren't read. Its env vars
   are ignored, its flags are unknown flags (CFG-14), and its entries in the file and in `config=`
   are dropped. So it loads at its defaults, and a hooked section's every field needs a default.
 - Once the config validates, each hook is called with it, in the order serving, telemetry,
-  delivery. It returns an instance of the class holding the key, the server's subclass when one
-  replaces the built-in, and anything else is a `TypeError`. A hook that raises propagates as it is.
+  delivery, store. It returns an instance of the class holding the key, the server's subclass when
+  one replaces the built-in, and anything else is a `TypeError`. A hook that raises propagates as it
+  is.
 - The instance is validated as its class. A field it doesn't hold, or a value its class refuses, is
   a load error naming `(hook)`, `  serving.port (hook): Field required`, reported with the others
   in one `ValueError` (CFG-14). The whole config is then validated again with each hooked section
@@ -162,6 +165,13 @@ arg='--host': restate Field(..., env='HOST', arg='--host') to keep them`.
 | `listed` | `str \| None`, a comma string | `None` | `DELIVERY_LISTED` | `--delivery-listed` |
 | `via` | `str \| None` | `None` | `DELIVERY_VIA` | `--delivery-via` |
 | `max` | `str \| int \| None`, a whole number or `all` | `None` | `DELIVERY_MAX` | `--delivery-max` |
+
+**`store`**, `StoreSettings`:
+
+| Field | Type | Default | env | arg |
+|---|---|---|---|---|
+| `url` | `SecretStr` | `memory://` | `STORE_URL` | `--store-url` |
+| `prefix` | `str \| None`, not empty | `None`, the server's name | `STORE_PREFIX` | `--store-prefix` |
 
 ## Writing a component
 

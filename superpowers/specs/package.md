@@ -56,8 +56,8 @@ three together.
 **PKG-9.** The runtime dependencies are `fastmcp>=4.2,<5` and `pyyaml>=6,<7`, which the plugin
 layer reads frontmatter with. kubed-mcp owns the FastMCP pin: its servers take FastMCP through it and
 the [facade](facade.md). The `tasks` extra adds
-`fastmcp[tasks]` in the same range. The `build` and `test` extras are for the repository's own
-pipeline and are never needed at runtime.
+`fastmcp[tasks]` in the same range, and holds the `store` extra (PKG-23). The `build` and `test`
+extras are for the repository's own pipeline and are never needed at runtime.
 
 **PKG-22.** The `telemetry` extra holds every package the [telemetry](telemetry.md) area starts:
 `pyroscope-io`, `pyroscope-otel`, `opentelemetry-distro`, `opentelemetry-sdk`,
@@ -66,7 +66,7 @@ pipeline and are never needed at runtime.
 `kubed-mcp` install carries none. A server's image that wants telemetry installs
 `kubed-mcp[telemetry]`.
 
-**PKG-23.** *(proposed)* The `store` extra holds `redis>=6.2,!=8.1.0,<9` and
+**PKG-23.** The `store` extra holds `redis>=6.2,!=8.1.0,<9` and
 `burner-redis>=0.1.7,<0.2`, the ranges FastMCP's tasks extra takes through pydocket. The [store](store.md), the [bus](bus.md) and
 the inbox ([queue](queue.md)) need it, and a plain `kubed-mcp` install carries neither. The `tasks`
 extra holds the `store` extra's packages too, so a server with tasks has a store.

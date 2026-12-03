@@ -21,7 +21,8 @@ another class, and the class may carry computed properties and methods of its ow
 **CFG-1.** The components that register sections and receive them at start are
 [components](components.md)' (CMP). Injection and lifetimes are the [container](container.md)'s
 (DI). Serving the server is the [app](app.md)'s (APP). Telemetry's own keys are
-[telemetry](telemetry.md)'s (TEL). Delivery's are [delivery](delivery.md)'s (DLV).
+[telemetry](telemetry.md)'s (TEL). Delivery's are [delivery](delivery.md)'s (DLV), and the store's
+are [store](store.md)'s (STO).
 
 ## Sections
 
@@ -203,8 +204,8 @@ serves can write it.
 server does: those sections stay in the schema, but their properties, at any depth, have no `env`
 or `arg`, and their names aren't checked against the others'. A model that a section not hooked
 reaches too keeps its names. A key that isn't a built-in's is a `ValueError`, `hooked= takes a
-built-in's key, one of 'serving', 'telemetry', 'delivery'; got 'recording'`, and a bare `str` is a
-`TypeError`.
+built-in's key, one of 'serving', 'telemetry', 'delivery', 'store'; got 'recording'`, and a bare
+`str` is a `TypeError`.
 
 ## Injection and tests
 
@@ -240,8 +241,8 @@ sections= to load_config(), not with loaded=`. A `loaded` that isn't a `LoadedCo
 For an operator. This states no rule the rows above don't.
 
 **The file.** One YAML file holds the whole config, keyed as the config is: the root section's
-items at the top, and each section's under its key, the built-ins' `serving`, `telemetry` and
-`delivery` included.
+items at the top, and each section's under its key, the built-ins' `serving`, `telemetry`,
+`delivery` and `store` included.
 
 ```yaml
 grid_url: https://grid.example.com
@@ -258,7 +259,7 @@ a file that is named but can't be used fails the load.
 **Env vars and flags.** An item has an env var or a flag only when the server declares one, and the
 name is used exactly as declared. The server's config schema, `config_schema()`, lists them as each
 property's `env` and `arg`, and every server has the built-ins' (`TRANSPORT`, `HOST`, `PORT`,
-`LOG_LEVEL`, `GRACEFUL_TIMEOUT`, `TELEMETRY_*` and `DELIVERY_*`, in
+`LOG_LEVEL`, `GRACEFUL_TIMEOUT`, `TELEMETRY_*`, `DELIVERY_*` and `STORE_*`, in
 [components](components.md#the-built-ins-settings)). A flag's value follows it, `--port 9000`, or
 follows `=`, `--port=9000`. A value that starts with `-` is written with `=`, `--port=-1` or
 `--token=-s3cret`: written apart, `--token -s3cret` reads as two flags, and the first has no value.

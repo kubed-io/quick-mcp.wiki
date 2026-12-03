@@ -25,7 +25,7 @@ CONTRIBUTING.md.
 | [Delivery](delivery.md) | DLV | What a client can take and what is listed for it: `X-MCP-Resources` and the resource tools, `X-MCP-Listed`, the `X-MCP-Via` preset, the `X-MCP-Max` skills cap, defaults per config and per client, instructions per request |
 | [Bundles](bundles.md) | BND | A server's plugins as a Claude Code marketplace: the routes, the archive per bundle, and translating served text back into a local plugin's forms |
 | [Config](config.md) | CFG | The one composed config: sections registered by key, items sourced from the file, env vars and arguments with explicit names, provenance, sensitive values, the schema, injection by section |
-| [Components](components.md) | CMP | The component interface, start and stop, the built-ins (serving, telemetry, delivery) and the hook that supplies a built-in's section in code |
+| [Components](components.md) | CMP | The component interface, start and stop, the built-ins (serving, telemetry, delivery, store) and the hook that supplies a built-in's section in code |
 | [Gateway](gateway.md) | GW | Serving through a multiplexing gateway: the resource prefix a route injects, taken off incoming addresses and written into every address in served text |
 | [Store](store.md) | STO | The `store` section and its URL (`memory://`, `redis://`), `Store`: values by key, compare-and-set by `update`, expiry and `touch`, listing by prefix, the connection and the conformance suite |
 | [Bus](bus.md) | BUS | `Bus`: publish, listen and wait for a change on a topic, at most once, on the store's URL |
