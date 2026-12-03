@@ -14,9 +14,9 @@ area covers the `health()` and `ready()` members of a component, the three probe
 
 ## Neighbours
 
-**HLT-1.** A component is the [components](components.md) area's (CMP-2), and gains
-two optional members here. The probes are described in the OpenAPI document as any route is
-([openapi](openapi.md)).
+**HLT-1.** A component is the [components](components.md) area's (CMP-2), and gains its
+`health`, `ready`, `health_model` and `name` members here (HLT-2). The probes are described in the
+OpenAPI document as any route is ([openapi](openapi.md)).
 
 ## The members
 
@@ -25,6 +25,11 @@ two optional members here. The probes are described in the OpenAPI document as a
 - `async ready(section) -> Readiness | None`: whether it can serve now. It may do I/O.
 - `health_model`, a class attribute: the model `health()` returns, so the OpenAPI document has a
   typed field per component.
+
+`ready()` returns a `Readiness` or a mapping of its shape; anything else makes that component
+`failed` as a raise does. What a component reports is served without auth: it carries no secret,
+no URL with credentials and no exception text in `detail`. `ready_timeout` cancels; it can't
+interrupt blocking sync work in `ready()`.
 
 `Readiness` is `{"status": "ok" | "degraded" | "failed", "detail": str | None}`. A component is
 keyed by its `name` when it sets one, else by its section's key, else by its class name; a later
@@ -35,11 +40,12 @@ returns None leaves the component out of that probe.
 ## The probes
 
 **HLT-3.** `GET /started` answers `503 {"status": "starting"}` until every component's
-`start` has returned (CMP-3), then `200 {"status": "started"}`. It is the startup probe.
+`start` has returned (CMP-3), then `200 {"status": "started"}`, and goes back to 503 once the server stops. It is the startup probe.
 
 **HLT-4.** `GET /health` answers 200 for as long as the server serves:
 `{"status": "ok", "name", "version", "components": {<key>: <health()>}}`. It never calls `ready()`,
-so a backend outage never fails it. It is the liveness probe.
+so a backend outage never fails it. It is the liveness probe. A component's `health()` may be
+called before its `start` and after its `stop`, so it must not assume a started state.
 
 **HLT-5.** `GET /ready` runs every component's `ready()` at once, each within
 `health.ready_timeout` seconds; a timeout is `failed`. It answers 200 when none is `failed`, and 503
@@ -50,8 +56,9 @@ stopped, it answers `503 {"status": "failed", "components": {}}` without running
 is the readiness probe.
 
 **HLT-6.** The probes need no auth (OAS-9), leave their access lines out of the log, and
-answer the same on every protocol era. A route that another part serves on one of the three paths
-fails the start with a `ValueError` naming it, as the built-in owns them.
+answer the same on every protocol era. A route declared with `mcp.route` on one of the three paths
+fails at declaration, and one that another part serves there fails the start, with a `ValueError`
+naming it, as the built-in owns them.
 
 ## The section
 

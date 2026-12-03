@@ -98,9 +98,9 @@ kept until the server's routes change. It is a container singleton, `Inject[Open
 **OAS-9.** `components.securitySchemes` is derived from `mcp.auth`: a bearer scheme for a token
 verifier, `openIdConnect` at `<issuer>/.well-known/openid-configuration` for OIDC, the union of its
 parts, as alternatives, for a `MultiAuth`, and a bearer scheme for any other provider. A route with
-`public=False` carries the server's scheme in `security`. A public route, the probes, and the
-document's own routes carry `security: []`. A server with no auth has `security: []` at the top
-level. The document describes the server's auth and enforces nothing.
+`public=False` carries the server's schemes in `security`, and a public route, the probes and the
+document's own routes carry `security: []`. A server with no auth has no `securitySchemes`,
+`security: []` at the top level and no `security` on any operation. The document describes the server's auth and enforces nothing.
 
 ## The section
 

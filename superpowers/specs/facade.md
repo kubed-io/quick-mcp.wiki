@@ -95,6 +95,5 @@ when it is used: importing the module never fails, and building what needs the e
 `ImportError` that names it.
 
 **FAC-13.** *(proposed)* `kubed.mcp` exports `Cli`, `Command`, `ConfigError`, `Refused` ([cli](cli.md)),
-`Logs` and `LoggingSettings` ([logging](logging.md)), `HealthSettings` and `Readiness`
-([health](health.md)). Importing `kubed.mcp.cli` imports no FastMCP until a command's stage needs it
-(CLI-4).
+and `Logs` and `LoggingSettings` ([logging](logging.md)). Importing `kubed.mcp.cli` imports no
+FastMCP until a command's stage needs it (CLI-4).

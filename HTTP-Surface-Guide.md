@@ -101,6 +101,7 @@ readinessProbe:
   httpGet:
     path: /ready
     port: 8000
+  timeoutSeconds: 6  # above health.ready_timeout, 5 by default
 ```
 
 `/health` never calls a component's `ready()`, so a backend outage takes a pod out of rotation and

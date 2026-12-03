@@ -25,14 +25,17 @@ start and stop in is the [app](app.md)'s (APP-5).
 
 ## The interface
 
-**CMP-2.** A component is an instance of `kubed.mcp.Component`, which has four members, each
-optional and doing nothing until overridden:
+**CMP-2.** A component is an instance of `kubed.mcp.Component`, whose members are each optional
+and do nothing until overridden:
 - `section`, a class attribute: a section class carrying its own `@config(key)` (CFG-2), or None
   for no section;
 - `register(mcp, section)`, which may add tools, middleware, routes, container recipes or
   `mcp.auth` (APP-2);
 - `async start(section)`;
-- `async stop()`.
+- `async stop()`;
+- `health(section)` and `async ready(section)`, what it reports on `/health` and `/ready`, with
+  the class attributes `health_model`, the model `health()` returns, and `name`, the key it is
+  reported under, both None by default ([health](health.md), HLT-2).
 
 A server passes its components as `QuickMCP(components=[...])`, or as
 `load_config(components=[...])` for `QuickMCP(loaded=...)` (CFG-18). A component's section is
@@ -63,7 +66,7 @@ share.
 
 ## Built-ins
 
-**CMP-4.** Every server has four built-ins, registered and started before any component of the
+**CMP-4.** Every server has five built-ins, registered and started before any component of the
 server's, each with its section in the config and the schema (their fields are in [The built-ins'
 settings](#the-built-ins-settings)):
 - **serving** at the key `serving`, `ServingSettings`: transport, host, port, log level and the
@@ -72,13 +75,15 @@ settings](#the-built-ins-settings)):
 - **delivery** at the key `delivery`, `DeliverySettings`: the config's defaults that DLV's resolver
   reads (DLV-4);
 - **openapi** at the key `openapi`, `OpenAPISettings`: whether the server serves its OpenAPI
-  document and config schema, and what the document says of it (OAS-10).
+  document and config schema, and what the document says of it (OAS-10);
+- **health** at the key `health`, `HealthSettings`: how `/ready` runs the components' `ready()`.
+  It serves the public `/started`, `/health` and `/ready` probes and has no switch
+  ([health](health.md), HLT-3 to HLT-7).
 
 A built-in that's switched off is still registered, and its section is still in the config and the
 schema. A server changes a built-in by subclassing its class under the same key (CFG-3). The
-built-ins' keys are taken: a server's own section at `serving`, `telemetry`, `delivery` or
-`openapi` that
-doesn't subclass the built-in's class is CFG-3's `ValueError`, `the section 'serving' is claimed by
+built-ins' keys are taken: a server's own section at `serving`, `telemetry`, `delivery`,
+`openapi` or `health` that doesn't subclass the built-in's class is CFG-3's `ValueError`, `the section 'serving' is claimed by
 both ServingSettings and Mine; one must subclass the other`. Their env names and flags are taken
 too: a server's own item that declares one, such as `PORT`, is CFG-7's `ValueError` naming both
 items, unless that built-in is hooked (CMP-6). The error says so: `The env var 'PORT' is declared
@@ -94,23 +99,22 @@ singletons ([store](store.md), [bus](bus.md), [queue](queue.md)). It starts afte
 built-ins, and with a `redis://` URL its start builds the `Store` and pings it (STO-10). Its key,
 env names and flags are taken as CMP-4 says, and `hooks` accepts `store` (CMP-6) after `delivery`.
 
-**CMP-8.** *(proposed)* Every server has two more built-ins: **health** (`HealthSettings`, HLT-7)
-and **logging** (`LoggingSettings`, LOG-2). Their keys, env names and flags are taken as CMP-4
-says, and `hooks` accepts each of them. A component gains
-three optional members: `health(section)` and `ready(section)` ([health](health.md), HLT-2), and
-`commands`, the subcommands it adds to the CLI ([cli](cli.md), CLI-5).
+**CMP-8.** *(proposed)* Every server has a further built-in, **logging** (`LoggingSettings`,
+LOG-2). Its key, env names and flags are taken as CMP-4 says, and `hooks` accepts it. A
+component gains an optional member, `commands`, the subcommands it adds to the CLI
+([cli](cli.md), CLI-5).
 
 ## The escape hatch
 
 **CMP-6.** A server supplies a built-in's section from its own config with
 `QuickMCP(hooks={"serving": fn})`. The keys of `hooks` are built-ins' keys, `serving`, `telemetry`,
-`delivery` or `openapi`: any other is a `ValueError`, and a `hooks` that isn't a mapping, or a value
+`delivery`, `openapi` or `health`: any other is a `ValueError`, and a `hooks` that isn't a mapping, or a value
 that isn't callable, is a `TypeError`.
 - A hooked section's file entries, env vars, flags and `config=` values aren't read. Its env vars
   are ignored, its flags are unknown flags (CFG-14), and its entries in the file and in `config=`
   are dropped. So it loads at its defaults, and a hooked section's every field needs a default.
 - Once the config validates, each hook is called with it, in the order serving, telemetry,
-  delivery, openapi. It returns an instance of the class holding the key, the server's subclass
+  delivery, openapi, health. It returns an instance of the class holding the key, the server's subclass
   when one
   replaces the built-in, and anything else is a `TypeError`. A hook that raises propagates as it is.
 - The instance is validated as its class. A field it doesn't hold, or a value its class refuses, is
@@ -177,6 +181,13 @@ arg='--host': restate Field(..., env='HOST', arg='--host') to keep them`.
 | `title` | `str \| None` | `None`, the server's name | `OPENAPI_TITLE` | `--openapi-title` |
 | `description` | `str \| None` | `None`, the distribution's summary | `OPENAPI_DESCRIPTION` | `--openapi-description` |
 | `servers` | `list[dict]` | `[]` | `OPENAPI_SERVERS`, a JSON array | `--openapi-servers` |
+
+**`health`**, `HealthSettings`:
+
+| Field | Type | Default | env | arg |
+|---|---|---|---|---|
+| `ready_timeout` | `float`, `> 0` | `5` | `HEALTH_READY_TIMEOUT` | `--health-ready-timeout` |
+| `ready_ttl` | `float`, `>= 0` | `2` | `HEALTH_READY_TTL` | `--health-ready-ttl` |
 
 ## Writing a component
 
