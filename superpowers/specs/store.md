@@ -30,7 +30,7 @@ is the [bus](bus.md)'s. Work queued for a worker is the [queue](queue.md)'s, and
 | Field | Type | Default | env | arg |
 |---|---|---|---|---|
 | `url` | `SecretStr` | `memory://` | `STORE_URL` | `--store-url` |
-| `prefix` | `str \| None` | `None`, the server's name | `STORE_PREFIX` | `--store-prefix` |
+| `prefix` | `str \| None`, not empty | `None`, the server's name | `STORE_PREFIX` | `--store-prefix` |
 
 The URL is secret because a Redis URL can hold a password. Its scheme picks the backend:
 - `memory://`, optionally with a name (`memory://other`), is an in-process engine, one per URL and
@@ -109,8 +109,10 @@ it, so it is for admin views and sweeps, not for a request's hot path.
 
 **STO-10.** `StoreUnavailable`, a `RuntimeError`, is raised when the engine can't be
 reached. Its message names the URL without its credentials. With a `redis://` URL, the store's
-built-in builds the `Store` and pings it when it starts (CMP-7), so a wrong URL or a refused
-credential fails the boot with `StoreUnavailable`. With `memory://`, nothing is built or pinged
+built-in builds the `Store` and pings it when it starts (CMP-7), so an unreachable server or a
+refused credential fails the boot with `StoreUnavailable`. A URL redis-py can't read is a
+`ValueError` naming the masked URL. A database index out of range is Redis's own error at the first
+command, not the ping. With `memory://`, nothing is built or pinged
 until the first use, so a server that never asks for a `Store`, on the default URL, opens nothing.
 
 **STO-11.** *(proposed)* The store owns one client and its pool, opened when the `Store` is built
@@ -122,7 +124,7 @@ config and the schema.
 
 **STO-13.** The store's built-in logs one info line when it starts, as telemetry's does (TEL-20):
 `store: <url>, prefix <prefix>`, the URL with its whole userinfo, user and password alike, written
-`***`, as `redis://***@cache.example.com:6379/2`, and a `password` or `username` query value written
+`***`, as `redis://***@cache.example.com:6379/2`, and a query value named `username` or ending in `password` written
 `***` too, and the rest as given. A token passed as the user is a secret too. The boot line (CFG-11)
 shows the URL whole as `***`, as it shows every secret.
 
