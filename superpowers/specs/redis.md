@@ -27,7 +27,7 @@ is a container singleton ([container](container.md), DI-5). Its items come from 
 
 ## The section
 
-**RDS-2.** *(proposed)* The built-in section `redis` (`RedisSettings`) has:
+**RDS-2.** The built-in section `redis` (`RedisSettings`) has:
 
 | Field | Type | Default | env | arg |
 |---|---|---|---|---|
@@ -41,31 +41,32 @@ is a container singleton ([container](container.md), DI-5). Its items come from 
 The section has no item for a key prefix, and no component has one: the prefix is the store's
 (STO-15, STO-21).
 
-**RDS-3.** *(proposed)* The section has a read-only computed `url`, a `SecretStr`: `redis://`, or
+**RDS-3.** The section has a read-only computed `url`, a `SecretStr`: `redis://`, or
 `rediss://` with `ssl`, then the userinfo, the host, the port and `/<db>`. The userinfo is
 `<username>:<password>@`, with only the parts that are set, and a username or password is
 percent-encoded. It is a property of the class (CFG-5), not an item: it has no file key, env var or
 flag, it isn't in the schema, and it isn't in the boot line (CFG-12). A `url` key in the file is
 CFG-6's unknown key. Nobody sets the URL, and what needs one reads it (RDS-6).
 
-**RDS-4.** *(proposed)* The section describes one standalone server. It takes no whole URL, no
+**RDS-4.** The section describes one standalone server. It takes no whole URL, no
 Sentinel and no cluster.
 
 ## The resource
 
-**RDS-5.** *(proposed)* `Redis` is a class in `kubed.mcp.redis`, a container singleton built from
+**RDS-5.** `Redis` is a class in `kubed.mcp.redis`, a container singleton built from
 the `redis` section on first use. Its members are:
 
 | Member | Does |
 |---|---|
 | `await client()` | the `redis.asyncio` client of the running event loop, built the first time that loop asks and kept |
-| `await subscriber()` | a second `redis.asyncio` client of the running event loop, with its own pool, for connections held open: the bus's and the inbox's waits (BUS-9) |
+| `await subscriber()` | a second `redis.asyncio` client of the running event loop, with its own pool, for connections held open: the bus's waits (BUS-9) |
 | `sync_client()` | the sync `redis.Redis` client, one per process, safe to use from threads |
 
 Each client is built from the section's parts. A client of an event loop that has closed is
-dropped. Closing the resource at shutdown (DI-10) closes every client it built, and the next first
-use builds them again. Nothing is built, entered or imported until something asks: a server that
-never takes `Redis`, and whose store, bus and tasks run on the `memory` engine, opens no connection.
+dropped. Closing the resource at shutdown (DI-10) closes the clients of the running loop and the
+sync client, and drops every other it holds, since a client of another open loop can't be awaited
+from there; the next first use builds them again. Nothing is built, entered or imported until
+something asks: a server that never takes `Redis`, and whose store, bus and tasks run on the `memory` engine, opens no connection.
 Building a client without the `store` extra (PKG-23) raises an `ImportError` that names it.
 
 **RDS-6.** *(proposed)* Docket is handed `redis.url` (TSK-14) and keeps its own connections, apart

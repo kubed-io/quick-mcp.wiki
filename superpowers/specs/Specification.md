@@ -27,7 +27,7 @@ CONTRIBUTING.md.
 | [Config](config.md) | CFG | The one composed config: sections registered by key, items sourced from the file, env vars and arguments with explicit names, provenance, sensitive values, the schema, injection by section |
 | [Components](components.md) | CMP | The component interface, start and stop, the built-ins (serving, telemetry, delivery, store) and the hook that supplies a built-in's section in code; *(proposed)* the top-level `transport` and the `server` section |
 | [Gateway](gateway.md) | GW | Serving through a multiplexing gateway: the resource prefix a route injects, taken off incoming addresses and written into every address in served text |
-| [Redis](redis.md) | RDS | *(proposed)* The `redis` section's parts and its computed secret `url`, the `Redis` resource that gives the store, the bus and a server's own code their clients, and the one base prefix |
+| [Redis](redis.md) | RDS | The `redis` section's parts and its computed secret `url`, the `Redis` resource that gives the store, the bus and a server's own code their clients, and the one base prefix |
 | [Store](store.md) | STO | The `store` section and its URL (`memory://`, `redis://`), *(proposed)* replaced by its engine by name, `Store`: values by key, compare-and-set by `update`, expiry and `touch`, listing by prefix, the connection and the conformance suite |
 | [Bus](bus.md) | BUS | `Bus`: publish, listen and wait for a change on a topic, at most once, on the store's URL, *(proposed)* on the store's engine |
 | [Queue](queue.md) | QUE | Server work as Docket tasks through `Inject[Docket]`, and `Inbox`: messages for one named reader, kept until acknowledged, with brokers by scheme |

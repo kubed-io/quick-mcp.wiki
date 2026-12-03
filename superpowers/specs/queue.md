@@ -82,8 +82,8 @@ the built-in ones (STO-14), run against that broker.
 ## Following the store
 
 **QUE-11.** *(proposed)* The inbox follows the store, as the bus does (BUS-8): it is built on first
-use with the store's engine, and the `redis` engine gives it the `Redis` resource's async client
-([redis](redis.md), RDS-5). It has no URL, no `queue.inbox_url` and no scheme choice of its own. A
+use with the store's engine, and the `redis` engine gives it the `Redis` resource's async client, and its
+subscriber for the inbox's waits ([redis](redis.md), RDS-5). It has no URL, no `queue.inbox_url` and no scheme choice of its own. A
 box is written under the store's base prefix with a suffix that is code (STO-21). It overtakes
 QUE-4's URL and client, and QUE-7: another broker's inbox is left until a caller needs one.
 QUE-6's `memory://` and `redis://` are the `memory` and `redis` engines.
