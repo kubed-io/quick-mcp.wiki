@@ -37,7 +37,7 @@ key, or an `Annotated` whose first argument is one, and passes it by name. Strin
 evaluated. Any other parameter must have a default, or the build is refused with a `TypeError`
 naming the factory and the parameter. Constructors run here, never in server code.
 
-**DI-19.** *(proposed)* Only a factory's parameter annotations are evaluated, in the globals of the
+**DI-19.** Only a factory's parameter annotations are evaluated, in the globals of the
 module that defines the factory. Its return annotation is never read. So a factory defined inside a
 function, whose return type names a module imported only in that function, builds.
 
