@@ -25,10 +25,12 @@ two optional members here. The probes are described in the OpenAPI document as a
 - `async ready(section) -> Readiness | None`: whether it can serve now. It may do I/O.
 - `health_model`, a class attribute: the model `health()` returns, so the OpenAPI document has a
   typed field per component.
+- `name`, a class attribute: the key the component reports under (below).
 
 `Readiness` is `{"status": "ok" | "degraded" | "failed", "detail": str | None}`. A component is
-keyed by its section's key, or by its class name when it has no section. A member that raises makes
-that component `failed`, and logs its class and the error's type at error, never its text.
+keyed by its `name` when it sets one, else by its section's key, else by its class name (a root
+section has no key). A member that raises makes that component `failed`, and logs its class and the
+error's type at error, never its text.
 
 ## The probes
 
