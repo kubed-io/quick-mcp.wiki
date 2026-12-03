@@ -377,6 +377,9 @@ reaches the same validator as a list, so it handles both.
 `mcp.config_sources["recording.tags"]` is `Source(kind="env", name="RECORDING_TAGS")`, and its
 string is `env RECORDING_TAGS`.
 
-**CFG-19.** *(proposed)* The boot line (CFG-11) writes a URL's userinfo as `***` in every item,
-sensitive or not: `redis://***@cache:6379/2`. A value is a URL when it parses with a scheme and a
-host. So a server never needs a filter of its own to keep credentials out of its first log line.
+**CFG-19.** *(proposed)* The boot line (CFG-11) writes the userinfo of every `scheme://user@` it
+finds as `***`, anywhere in any string value, sensitive or not, a host or none:
+`redis://***@cache:6379/2`, and `--proxy-server=http://***@proxy:3128` inside a list. A `password`
+or `token` query value is written `***` too. So a server needs no filter of its own to keep a URL's
+credentials out of its first log line. A credential with no scheme, such as `user:pass@proxy:3128`,
+is no URL: its field is marked sensitive.

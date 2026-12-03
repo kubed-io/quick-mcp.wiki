@@ -28,7 +28,8 @@ not this area's: a route's `security` describes it (OAS-9).
 ## Declaring a route
 
 **OAS-2.** *(proposed)* `mcp.route(method, path, *, body=None, response=None, responses=None,
-errors=None, tags=(), public=False, include_in_schema=True, mcp_tool=None, mcp_resource=None)` is a
+errors=None, parameters=(), media_type="application/json", tags=(), public=False,
+include_in_schema=True, mcp_tool=None, mcp_resource=None)` is a
 decorator over `mcp.custom_route`. It serves the function as FastMCP serves a custom route, and
 records the route in the server's own registry. Each `QuickMCP` has its own registry, so two servers
 in one process never share routes.
@@ -41,16 +42,22 @@ in one process never share routes.
   Its `operationId` is the function's name.
 - `mcp_tool` and `mcp_resource` name the route's MCP twin, written as `x-mcp-tool` and
   `x-mcp-resource` on the operation.
+- Path parameters come from the path. `parameters` adds query and header parameters, each
+  `Param(name, in_="query" | "header", schema, required=False, description=None)`. `media_type`
+  is the body's, such as `multipart/form-data`.
+- A function serving several methods has the `operationId` `<name>_<method>`. A method and path
+  declared twice is a `ValueError`, and so is an `operationId` used twice.
 - `include_in_schema=False` serves a route that the document leaves out: an admin page, a signed
-  download, a WebSocket.
+  download, an alias of a described route. A WebSocket is APP-13's and is never described.
 
 **OAS-3.** *(proposed)* `mcp.schema(model)` registers a model the document describes even when no
 route names it, such as one a raw JSON Schema dict refers to by `$ref`. It may be used as a class
 decorator, and returns the class.
 
-**OAS-4.** *(proposed)* `kubed.mcp.openapi.tool(name)` is a body or response that is the named
-tool's input schema, read with `get_tool` (APP-14), never with `list_tools`. Its `$defs` become
-components (OAS-7).
+**OAS-4.** *(proposed)* `kubed.mcp.openapi.tool(name)` is, as a `body`, the named tool's input
+schema, and as a `response`, its output schema, each read with `get_tool` (APP-14), never with
+`list_tools`, and written inline. Its `$defs` become components (OAS-7). A tool `get_tool` doesn't
+find fails the build, naming the route and the tool.
 
 **OAS-5.** *(proposed)* Every route is described or explicitly left out. A route served with
 `mcp.custom_route`, and not through `mcp.route`, is left out, and the server logs one warning per
@@ -70,17 +77,21 @@ such route at start, naming its path. `include_in_schema=False` is the quiet way
 - `Error` is a built-in model: `{"error": str, "detail": str | None}`.
 
 **OAS-7.** *(proposed)* `components.schemas` comes from pydantic in one call,
-`pydantic.json_schema.models_json_schema`, with `ref_template="#/components/schemas/{model}"`, over
-every model the routes and `mcp.schema` name. A request body is described in validation mode and a
+`TypeAdapter.json_schemas`, with `ref_template="#/components/schemas/{model}"`, over every type the
+routes and `mcp.schema` name, `list[Model]` included. `mcp.schema`'s models are in serialization
+mode. A request body is described in validation mode and a
 response in serialization mode, so a model whose two modes differ appears as `<Name>-Input` and
 `<Name>-Output`, as pydantic names them. A raw dict's and a tool's `$defs` are added under their
-own names. Two different schemas under one name fail the build: `schema <name> is defined twice`.
+own names, their `#/$defs/` references repointed. Two schemas under one name that differ other than
+in `title` fail the build: `schema <name> is defined twice`. A `$ref` to no schema fails it too:
+`schema <name> is referenced but not defined`.
 
 **OAS-8.** *(proposed)* The document is built once, on its first request or its first write, and
 kept until the server's routes change. It is a container singleton, `Inject[OpenAPI]`.
 
 **OAS-9.** *(proposed)* `components.securitySchemes` is derived from `mcp.auth`: a bearer scheme
-for a token verifier, and `openIdConnect` with the issuer's discovery URL for OIDC. A route with
+for a token verifier, `openIdConnect` at `<issuer>/.well-known/openid-configuration` for OIDC, the
+union of its parts, as alternatives, for a `MultiAuth`, and a bearer scheme for any other provider. A route with
 `public=False` carries the server's scheme in `security`. A public route, the probes, and the
 document's own routes carry `security: []`. A server with no auth has `security: []` at the top
 level. The document describes the server's auth and enforces nothing.
@@ -120,12 +131,21 @@ read is exit 2. Everything in `generated/` is written by this command and never 
 
 **OAS-13.** *(proposed)* A config file names its schema with `$schema`, the raw GitHub URL of
 `generated/config.schema.json` on the default branch, or a release's asset for a pinned version
-(OAS-14). The config loader ignores a top-level `$schema` key: CFG-6's unknown-key rule doesn't
-apply to it.
+(OAS-14). The config loader ignores a top-level `$schema` key, and the config's JSON Schema
+(CFG-15) declares `$schema` as a string property of its root, so a file that names its schema
+validates against it.
 
 **OAS-14.** *(proposed)* A server's release attaches every file in `generated/` to its GitHub
 release as a download. The server's own publish workflow does it, after the version is tagged and
 after `--check` passes on the tagged commit.
+
+## The distribution
+
+**OAS-15.** *(proposed)* `QuickMCP(..., distribution=None)` names the server's Python distribution.
+Its version is the server's version (FastMCP's `version=` when given), its summary is
+`info.description`'s default, its license is `info.license`, and its `Repository` URL gives
+`config.schema.json` its `$id`. With none, the version is `0.0.0` and the others are left out. The
+CLI's `--version` reads it too (CLI-6).
 
 ## Not now
 

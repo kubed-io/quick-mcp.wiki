@@ -64,6 +64,6 @@ My calls, for Dr K to check:
 | # | Part | Requirements |
 |---|---|---|
 | 1 | Logging: the section, the one-time setup, traffic and held loggers, `Logs`, uvicorn's `log_config=None`, and the boot line's userinfo | LOG-1 to LOG-7, APP-16, CFG-19 |
-| 2 | The CLI: `Cli`, the stages, `schema`, `check`, `serve` and `generate`, commands from components, help, version and exit codes | CLI-1 to CLI-8, CMP-8's `commands` |
+| 2 | The CLI: `Cli`, the stages, `schema`, `check` and `serve`, commands from components with `Invocation`, help, version and exit codes | CLI-1 to CLI-8, CMP-8's `commands` |
 
 Logging comes first, because the CLI sets it up before the build.

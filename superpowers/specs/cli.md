@@ -10,7 +10,7 @@ factory, and points its console script at it. This area covers `kubed.mcp.Cli`.
 - `mcp-kb --port 9000` serves on 9000, `mcp-kb schema` prints the config's JSON Schema, and
   `mcp-kb --help` lists every config item with its env var and flag.
 - A config error prints one line and exits 2, so a Kubernetes pod's log says exactly what is wrong.
-- A component adds a subcommand, as the generated files' `generate` (OAS-12).
+- A component adds a subcommand of its own, and a server replaces a built-in one.
 - Every server has the same commands, help and exit codes, with no `main.py` logic of its own.
 
 ## Neighbours
@@ -41,10 +41,18 @@ command is the config's flags (CFG-8): commands take no options of their own.
 |---|---|---|
 | `compose` | the config's sections are composed; nothing is loaded and FastMCP isn't imported | `schema`: prints the config's JSON Schema |
 | `load` | the config is loaded from its file, env vars and flags | `check`: prints the boot line (CFG-11) and exits 0 |
-| `build` | logging is set up and `build(loaded)` has returned | `serve`: runs the server (APP-7); `generate`: OAS-12's command |
+| `build` | logging is set up and `build(loaded)` has returned | `serve`: runs the server (APP-7) |
+
+The generated files are written by their own module, `python -m kubed.mcp.generate` (OAS-12), which
+takes options of its own and a config file, so it is not a CLI command. A compose-stage command
+given any argument exits 2: `<prog>: schema takes no arguments`.
 
 **CLI-5.** *(proposed)* A component contributes commands through a fifth optional member,
-`commands`, a mapping of a name to `Command(fn, stage, help)`. `commands=` on `Cli` adds a
+`commands`, a mapping of a name to `Command(fn, stage, help)`. `fn(invocation) -> int | None` gets a
+`kubed.mcp.cli.Invocation` holding the `Cli`, the command's name, its argv and environ, the loaded
+config from the `load` stage on, and from the `build` stage on, whatever `build` returned. None means
+exit 0. So a server whose `run()` needs arguments of its own replaces `serve` with a command that
+reads them from what its `build` returned. `commands=` on `Cli` adds a
 server's own. A later one of the same name replaces an earlier one, so a server can replace a
 built-in. Two components contributing one name is a `ValueError` when `Cli` is built.
 
@@ -63,11 +71,15 @@ exit 0. `--version` prints the server's distribution version and exits 0.
 |---|---|
 | 0 | the command finished, `serve` included when the server stopped cleanly |
 | 1 | the server refused to start (`kubed.mcp.Refused`), or anything unexpected |
-| 2 | a usage or config error: an unknown command, the config's load error (CFG-14), or `kubed.mcp.ConfigError` raised by `build` |
+| 2 | a usage or config error: a first argument that isn't a flag and names no command (`unknown command 'x'`), `kubed.mcp.ConfigError` from the config's load (CFG-14) or from `build` |
+| 130 | interrupted (Ctrl-C), with no traceback |
 | 3 and up | the server's own, through `Refused(message, code=)` |
 
-A config error prints one line, `<prog>: <message>`, to stderr, with no traceback and no sensitive
-value (CFG-13). A `Refused` prints its message the same way. Anything else keeps its traceback.
+A config error prints `<prog>: <message>` to stderr, every line of CFG-14's message, with no
+traceback and no sensitive value (CFG-13). A `Refused` prints its message the same way. Anything else
+keeps its traceback. A component's `start` that fails on HTTP fails `serve` with its own code, even
+though uvicorn catches it: the failure is kept and raised again when `run()` returns, and an error
+inside an exception group is found by its type.
 
 ## The order
 
