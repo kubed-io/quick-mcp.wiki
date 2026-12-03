@@ -157,7 +157,7 @@ so warnings reach only the collector, and Python's `lastResort` no longer prints
 (TEL-21) and listings, first in the server's middleware, ahead of everything that can answer a
 request, with `user_id="omit"`. It then records `tools/call`, `prompts/get`, `resources/read`
 (TEL-21), and the listings `tools/list`, `resources/list`, `resources/templates/list`,
-`prompts/list`, `server/discover`, `skills/list` and `agents/list` on
+`prompts/list`, `server/discover`, `skills/list`, `agents/list` and `rules/list` on
 `mcp.server.operation.duration`, named and labelled by the OpenTelemetry MCP conventions. A listing
 carries `mcp.method.name` and no component name, cursor or URI, so its series are bounded by its
 method. A listing a tool makes through the server's middleware is recorded too. `skills/get`,
@@ -416,7 +416,7 @@ It maps these, in this order, each with `language: python`:
   punctuation, is `source`, `repository`, `sourcecode` or `github`, the labels PEP 753 gives for
   source code. Its URL is `https://github.com/<owner>/<repo>`, which may end in `.git` or `/`.
 
-**TEL-28.** *(proposed)* Rules are read and listed as the other kinds are. TEL-16 records
+**TEL-28.** Rules are read and listed as the other kinds are. TEL-16 records
 `rules/list` beside the other listings, and does not record `rules/get`. TEL-21 holds the
 rules' templates.
 

@@ -3,7 +3,8 @@
 How a server serves material: it registers a plugin, and this layer reads it and serves it. A
 loader turns an address into a local folder; the folder is read as a Claude plugin, its manifest
 first; and each kind it ships is served by one set of rules: skills as `skill://` resources, commands
-as MCP prompts, agents through the agents extension. This area covers `kubed/mcp/plugins.py`,
+as MCP prompts, agents through the agents extension, rules as `rule://` resources and through the
+rules extension. This area covers `kubed/mcp/plugins.py`,
 `prompts.py` and `agents.py`, and `QuickMCP.add_plugin`, `add_loader` and `plugins`.
 
 ## Use cases
@@ -28,7 +29,8 @@ as MCP prompts, agents through the agents extension. This area covers `kubed/mcp
 **PLUG-1.** How a skill is loaded, listed, read and offered through the Skills extension is the
 [skills](skills.md) area's (SKL-2 to SKL-23), and `AdvertiseLegacyExtensions` is SKL-22. `QuickMCP`
 itself is the [app](app.md)'s. A loader for a scheme other than `file`, and which plugins a server
-adds under which namespace, belong to that server.
+adds under which namespace, belong to that server. Rules, the fourth kind, are the
+[rules](rules.md) area's (RUL-2 to RUL-18), with PLUG-78.
 
 ## The API
 
@@ -66,9 +68,10 @@ they were added to it (PLUG-52).
 `read_plugin(root, manifest=None)` returns the first five fields from a folder, with no namespace and
 nothing served.
 
-**PLUG-41.** A server has one skills provider, one prompts provider and one agents extension,
-whatever its plugins: an `EntryOnlySkillProvider` (SKL-3) whose `load_skills()` is every plugin's
-skills, a FastMCP provider of every plugin's commands, and the agents extension (PLUG-27). Each reads
+**PLUG-41.** A server has one skills provider, one prompts provider, one agents extension and one
+rules extension, whatever its plugins: an `EntryOnlySkillProvider` (SKL-3) whose `load_skills()` is
+every plugin's skills, a FastMCP provider of every plugin's commands, the agents extension (PLUG-27)
+and the rules extension (RUL-15), the same shape as the agents one. Each reads
 the plugins served once per call, in the order they were added, from one set that adding a plugin
 replaces whole and nothing changes in place. A plugin's prompts are not the server's local prompts:
 a prompt the server adds itself under a plugin prompt's name is the one served, as FastMCP's local
@@ -283,7 +286,7 @@ is the namespace: no prefix under the server's own, `<first segment>_` under ano
 | skill | `skills/<name>/SKILL.md`, one level only | `<plugin>:<name>` | the skill's `name` | `skill://<namespace>/<name>/SKILL.md` |
 | command | `commands/<a>/…/<stem>.md`, any depth | `/<plugin>:<a>:…:<stem>` | `<a>_…_<stem>` | a prompt |
 | agent | `agents/<a>/…/<file>.md`, any depth | `<plugin>:<a>:…:<name>` | `<a>_…_<name>`, `<name>` the frontmatter's, else the stem | `agents/list`, `agents/get` |
-| rule | `rules/<a>/…/<file>.md`, any depth | none: Claude Code loads no rules from a plugin, so a plugin's `rules/` loads only through a hook or an installer | `<a>_…_<stem>`, prefixed as a prompt's (RUL-6) | `rule://<namespace>/<a>/…/<file>.md`; `rules/list`, `rules/get` *(proposed)* |
+| rule | `rules/<a>/…/<file>.md`, any depth | none: Claude Code loads no rules from a plugin, so a plugin's `rules/` loads only through a hook or an installer | `<a>_…_<stem>`, prefixed as a prompt's (RUL-6) | `rule://<namespace>/<a>/…/<file>.md`; `rules/list`, `rules/get` |
 
 So `commands/db/migrate.md` is the prompt `db_migrate`, `kb_db_migrate` under `kb`, and
 `agents/review/security.md` named `security` is the agent `review_security`. One name follows
@@ -423,10 +426,10 @@ serves (PLUG-51) is the one the request reads: the set is read after `fn()` retu
 view, after its result is awaited. A request made inside a request, a tool's `ctx.read_resource`,
 shares its pin.
 
-**PLUG-54.** For one request every skill, folder, index, manifest, entry, prompt and agent comes
-from the plugins the view admits. A plugin the view does not admit is absent for that request: not
-listed, and a read, `skills/get`, `prompts/get` or `agents/get` of its address or name fails as an
-absent one does, with the same code and message.
+**PLUG-54.** For one request every skill, folder, index, manifest, entry, prompt, agent and rule
+comes from the plugins the view admits. A plugin the view does not admit is absent for that
+request: not listed, and a read, `skills/get`, `prompts/get`, `agents/get` or `rules/get` of its
+address or name fails as an absent one does, with the same code and message.
 
 **PLUG-55.** What a request is served is built once per (generation, view key) and reused: at most
 64 such builds are kept, the least recently used dropped first. Behind a gateway the key also holds
@@ -650,12 +653,8 @@ start. The plural schemes are not served and not reserved: a read of one
 fails as any missing address does. PLUG-72's reason becomes
 `the server has its own resource at <uri>, and prompt://, agent:// and rule:// are the plugins'`.
 
-**PLUG-78.** *(proposed)* A plugin ships a fourth kind, rules, served as [rules](rules.md) says
+**PLUG-78.** A plugin ships a fourth kind, rules, served as [rules](rules.md) says
 (RUL-2 to RUL-18). Where this area names the kinds, rules are one of them: the opening and PLUG-1;
-`Plugin` (PLUG-5, with RUL-12's fields); PLUG-41, where a server has one rules provider and the
-rules extension beside the others; PLUG-54's view; PLUG-57's `kind` and `uri`; and PLUG-72's
-schemes (RUL-14). PLUG-37's table has the row:
-
-| Kind | In the plugin | Claude Code, locally | MCP name | MCP address |
-|---|---|---|---|---|
-| rule | `rules/<a>/…/<file>.md`, any depth | none: Claude Code loads no rules from a plugin, so a plugin's `rules/` loads only through a hook or an installer | `<a>_…_<stem>`, prefixed as a prompt's (RUL-6) | `rule://<namespace>/<a>/…/<file>.md`, `rules/list`, `rules/get` |
+`Plugin` (PLUG-5, with RUL-12's fields); PLUG-41, where a server has a rules extension beside the
+others; PLUG-54's view; PLUG-57's `kind` and `uri`; and PLUG-72's schemes (RUL-14). PLUG-37's
+table has the row for it.

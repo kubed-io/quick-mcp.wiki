@@ -26,7 +26,7 @@ it is read, its address, the extension's two methods, and what a client does wit
 
 ## Neighbours
 
-**RUL-1.** *(proposed)* The rules are `kubed.mcp.rules`: a rule's model, its reading and its
+**RUL-1.** The rules are `kubed.mcp.rules`: a rule's model, its reading and its
 entry. Loading a plugin, its namespace, the view, the build and the rewriters are
 the [plugin layer](plugins.md)'s (PLUG-2 to PLUG-76). Rules follow them as the other kinds do, and
 this area says only what is particular to a rule. What `resources/list` shows, and what each
@@ -44,7 +44,10 @@ field, and one it sets is ignored (PLUG-11). A `rules/` folder that cannot be li
 PLUG-36 says, and the rest of the plugin serves.
 
 **RUL-3.** A rule file is Markdown with an optional YAML frontmatter header, opened
-and closed as a command's is (PLUG-23). A file with no header, or an empty one, is a rule with no keys. A key whose value is null, as in
+and closed as a command's is (PLUG-23). A file with no header, or an empty one, is a rule with no
+keys. A file that starts with a byte-order mark has no header either, as with a command or an
+agent: its first line is not `---`, so the whole file is the body and the rule is always on. A key
+whose value is null, as in
 `description:` with nothing after it, counts as absent. A header that is not valid YAML, such as an
 unquoted `globs: **/*.ts`, does not parse. A file is
 skipped, with the warning `rule <path> is skipped: <reason>` and an entry in `Plugin.skipped`
@@ -141,13 +144,13 @@ cannot serve its first plugin.
 
 ## The rules extension
 
-**RUL-15.** *(proposed)* Once a server has a plugin, whatever its plugins hold, it declares
+**RUL-15.** Once a server has a plugin, whatever its plugins hold, it declares
 `io.kubed/rules` with `{}` and binds `rules/list` and `rules/get`. FastMCP declares it on
 `server/discover`, and `AdvertiseLegacyExtensions` (SKL-22) adds it to a legacy `initialize`. The
 methods answer any caller. A server with no plugin binds neither, and both fail with
 `Method not found`. No `notifications/rules/list_changed` is sent.
 
-**RUL-16.** *(proposed)* A rule's entry is:
+**RUL-16.** A rule's entry is:
 
 | Field | Value |
 |---|---|
@@ -162,12 +165,12 @@ methods answer any caller. A server with no plugin binds neither, and both fail 
 
 The trigger, the globs and the description are read from the file as served, after the rewriters.
 
-**RUL-17.** *(proposed)* `rules/list` returns `{"resultType": "complete", "ttlMs": 0,
+**RUL-17.** `rules/list` returns `{"resultType": "complete", "ttlMs": 0,
 "cacheScope": "private", "rules": [...]}`, an entry for each rule the request's view admits, sorted
 by `uri`. It has one page: any `cursor` fails with `-32602` and `Invalid rules cursor`. Which rules
 it lists in each mode is DLV-19's.
 
-**RUL-18.** *(proposed)* `rules/get` takes a required, non-empty `uri` and returns the same
+**RUL-18.** `rules/get` takes a required, non-empty `uri` and returns the same
 envelope with `rule`, the entry. It answers for every rule the view admits, listed or not. A `uri`
 that is no rule's, as GW-4 leaves it, a folder's or an index's included, fails with `-32602`,
 `Unknown rule URI: <uri>`, and `data: {"uri": <uri>}`. Each result is a deep copy.

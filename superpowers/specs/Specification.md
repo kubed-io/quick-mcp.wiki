@@ -17,7 +17,7 @@ CONTRIBUTING.md.
 | [App](app.md) | APP | `QuickMCP`: the FastMCP server it wraps, what it passes through, its lifespan and call middleware, `mcp.auth` and `run()` |
 | [Container](container.md) | DI | Recipes keyed by type, the singleton, session and transient lifetimes, the order rule, teardown, overrides, `Inject[T]` and `lookup` |
 | [Facade](facade.md) | FAC | The FastMCP and MCP SDK names re-exported from `kubed.mcp`, `.protocol` and `.auth`, and `request_values()` |
-| [Plugins](plugins.md) | PLUG | `add_plugin`, `add_loader` and the registry, loaders, the Claude plugin manifest, namespaces, and serving a plugin's skills, its commands as prompts and its agents |
+| [Plugins](plugins.md) | PLUG | `add_plugin`, `add_loader` and the registry, loaders, the Claude plugin manifest, namespaces, and serving a plugin's skills, its commands as prompts, its agents and its rules |
 | [Skills](skills.md) | SKL | The serving rules the plugin layer applies to every skill: catalogues, strict loading, the entry-only listing, reserved names, hidden paths, folders and their indexes, the Skills extension and its SEP-2640 conformance |
 | [Telemetry](telemetry.md) | TEL | The `telemetry` section, the signals' lifetime, the start line, profiles to Pyroscope and their source links, OpenTelemetry from the standard `OTEL_*` variables, the link from spans to profiles, trace ids on log records, and FastMCP's call metrics |
 | [Rules](rules.md) | RUL | A plugin's rules: how they are found, the trigger and globs each is listed with, `rule://` resources and their folders, the `io.kubed/rules` extension (`rules/list`, `rules/get`), and what a client does with an entry |

@@ -47,8 +47,9 @@ invalid header falls to the query parameter, then to no prefix.
 ## Incoming addresses
 
 **GW-4.** An address of a scheme the plugins serve (`skill://`, `prompt://`,
-`agent://`, `rule://`) in `resources/read`, `skills/get` and `resources/directory/read` is taken
-before any provider is asked, in this order, so every provider sees the plain address:
+`agent://`, `rule://`) in `resources/read`, `skills/get`, `rules/get` and
+`resources/directory/read` is taken before any provider is asked, in this order, so every
+provider sees the plain address:
 
 1. An address holding an escaped `/`, `%2F` or `%2f`, resolves to nothing, with or without a
    prefix. No escape is decoded here, and a provider that decoded one would find another address.
@@ -116,7 +117,7 @@ in either.
 
 ## Rules
 
-**GW-12.** *(proposed)* `rule://` is a scheme the plugins serve. GW-4 takes it in `resources/read`,
+**GW-12.** `rule://` is a scheme the plugins serve. GW-4 takes it in `resources/read`,
 `rules/get` and `resources/directory/read`, GW-5 writes it in served text, and GW-11's helpers treat
 it as they treat `skill://`. A rules entry's `uri` is structured and never prefixed (GW-8). Its
 `frontmatter` is text and is prefixed, the same text the rule's file holds.
