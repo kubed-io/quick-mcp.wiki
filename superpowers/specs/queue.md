@@ -31,8 +31,8 @@ quick-mcp adds no wrapper, no retry and no scheduling of its own.
 **QUE-3.** `Docket` resolves only while the server serves, from the first request on:
 FastMCP starts it after the components (TSK-2). A component's `start` can't take it. FastMCP starts a
 Docket only when the server has a `task=True` tool or the tasks component has `work` (TSK-9).
-Otherwise, and without the tasks component, resolving `Docket` fails with a `LookupError` naming the
-reason. Work a server schedules, and work that must run on any replica, is registered with `work`
+Otherwise, and without the tasks component, resolving `Docket`, by `mcp.resolve` as well, fails
+with a `LookupError` naming the reason. Work a server schedules, and work that must run on any replica, is registered with `work`
 (TSK-9); a function added only at request time runs in that process alone.
 
 **QUE-10.** *(proposed)* A task never waits on other work queued to the same Docket. A `task=True`

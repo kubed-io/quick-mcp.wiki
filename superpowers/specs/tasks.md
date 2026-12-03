@@ -41,6 +41,8 @@ start, as FastMCP fails it.
 
 The default `name` keeps Docket's keys apart from the store's on a shared Redis: Docket writes
 `<name>:stream`, `<name>:queue` and `<name>:runs:*`, which `<prefix>:` would otherwise hold.
+A `name` equal to the store's prefix is refused at load, with a `ValueError` naming `TASKS_NAME` and
+`STORE_PREFIX`, never their values.
 `encryption_key` encrypts the request snapshot a task keeps, which holds the caller's token and the
 carried values (TSK-6).
 
@@ -70,9 +72,10 @@ runs.
 `fn(request)` returns, a mapping of names to `str` or None, on the request before FAC-9's snapshot.
 Names are lowercased. Every header of a returned name the client sent is dropped, and each value
 that is a `str` is added, so a client can't supply a carried value itself; a value of None drops
-the name and adds nothing. Off HTTP there is no snapshot, and `fn` isn't called. So a worker's
-`request_values()` sees the values the request resolved, such as a workspace or a caller, even when
-the client sent them another way. An `fn` that raises, or returns a name or value that isn't a
+the name and adds nothing. Off HTTP there is no snapshot, and `fn` isn't called. So a `task=True`
+tool's worker, through `request_values()`, sees the values the request resolved, such as a
+workspace or a caller, even when the client sent them another way. A `work` function has no
+snapshot: it takes them as arguments. An `fn` that raises, or returns a name or value that isn't a
 `str` or isn't latin-1, fails that call with `-32603` and the message `the request's carried
 values failed`, and logs at error on `kubed.mcp.tasks` the error's type and the tool's name, never
 its text.
