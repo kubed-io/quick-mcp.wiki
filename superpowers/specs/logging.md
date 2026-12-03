@@ -15,14 +15,14 @@ library's loggers and never configures them. This area covers the `logging` buil
 
 ## Neighbours
 
-**LOG-1.** *(proposed)* Writing a log line is the standard library's (`logging.getLogger(__name__)`).
+**LOG-1.** Writing a log line is the standard library's (`logging.getLogger(__name__)`).
 Sending a log message to a client is FastMCP's `ctx.log`, filtered by the client's
 `logging/setLevel`. Telemetry's record factory and trace ids are TEL-15's and TEL-18's, and they
 compose with this setup unchanged.
 
 ## The section
 
-**LOG-2.** *(proposed)* The built-in section `logging` (`LoggingSettings`) has:
+**LOG-2.** The built-in section `logging` (`LoggingSettings`) has:
 
 | Field | Type | Default | env | arg |
 |---|---|---|---|---|
@@ -49,21 +49,22 @@ compose with this setup unchanged.
   it first and then takes its Rich handler off. Nothing calls it again.
 
 Without `Cli`, as in a test or when embedded, root's handlers are left as they are, and a handler
-is added only to a bare root, as `run()` does today (APP-9). Everything else here applies.
+is added only to a bare root, as `run()` does (APP-9). Everything else here applies.
 
-**LOG-4.** *(proposed)* Traffic loggers (`uvicorn.access`, `httpx`, `httpx2`) are at the higher of
-`WARNING` and `level`, unless `level` is `DEBUG`, when they follow it. `levels` sets any logger's level by name, and wins over every default here.
+**LOG-4.** Traffic loggers (`uvicorn.access`, `httpx`, `httpx2`) are at the higher of `WARNING` and
+`level`, unless `level` is `DEBUG`, when they follow it. `levels` sets any logger's level by name,
+and wins over every default here.
 
-**LOG-5.** *(proposed)* A held logger never goes below `INFO`, whatever `level` and `levels` say,
-because at `DEBUG` it would write secrets. A hold covers the logger's children too, so `levels`
-can't open one below it. quick-mcp holds `fastmcp.server.mixins.mcp_operations`, which logs a tool's
-arguments, `mcp.server.sse`, which logs each JSON-RPC body on the sse transport, and
+**LOG-5.** A held logger never goes below `INFO`, whatever `level` and `levels` say, because at
+`DEBUG` it would write secrets. A hold covers the logger's children too, so `levels` can't open one
+below it. quick-mcp holds `fastmcp.server.mixins.mcp_operations`, which logs a tool's arguments,
+`mcp.server.sse`, which logs each JSON-RPC body on the sse transport, and
 `fastmcp.server.context.to_client`, which copies every `ctx.log` message into the server's log. A
 server holds its own through `Logs.hold(name)`.
 
 ## Logs
 
-**LOG-6.** *(proposed)* `Logs` is one object per process, since logging is the process's, provided
+**LOG-6.** `Logs` is one object per process, since logging is the process's, provided
 to every server's container and as `mcp.logs`, with:
 - `hold(name, at="INFO")`: holds a logger (LOG-5);
 - `traffic(name)`: makes a logger a traffic logger (LOG-4);
@@ -73,5 +74,5 @@ to every server's container and as `mcp.logs`, with:
 Each call takes effect at once, before or after the setup, so a component may call it in its
 `register`.
 
-**LOG-7.** *(proposed)* A server's records never reach an MCP client. Only `ctx.log` sends to
+**LOG-7.** A server's records never reach an MCP client. Only `ctx.log` sends to
 clients, because a server record can carry another session's data.

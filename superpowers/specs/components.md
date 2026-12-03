@@ -61,51 +61,53 @@ share.
 
 ## Built-ins
 
-**CMP-4.** Every server has three built-ins, registered and started before any component of the
+**CMP-4.** Every server has four built-ins, registered and started before any component of the
 server's, each with its section in the config and the schema (their fields are in [The built-ins'
 settings](#the-built-ins-settings)):
-- **serving** at the key `serving`, `ServingSettings`: transport, host, port, log level and the
-  graceful timeout, which `run()` reads (APP-7);
+- **serving** at the key `serving`, `ServingSettings`: transport, host, port and the graceful
+  timeout, which `run()` reads (APP-7);
 - **telemetry** at the key `telemetry`, `TelemetrySettings`: TEL's settings and signals (TEL-2);
 - **delivery** at the key `delivery`, `DeliverySettings`: the config's defaults that DLV's resolver
-  reads (DLV-4).
+  reads (DLV-4);
+- **logging** at the key `logging`, `LoggingSettings`: the level, format and levels of every log
+  line, which `run()` reads (LOG-2).
 
 A built-in that's switched off is still registered, and its section is still in the config and the
 schema. A server changes a built-in by subclassing its class under the same key (CFG-3). The
-built-ins' keys are taken: a server's own section at `serving`, `telemetry` or `delivery` that
-doesn't subclass the built-in's class is CFG-3's `ValueError`, `the section 'serving' is claimed by
-both ServingSettings and Mine; one must subclass the other`. Their env names and flags are taken
-too: a server's own item that declares one, such as `PORT`, is CFG-7's `ValueError` naming both
-items, unless that built-in is hooked (CMP-6). The error says so: `The env var 'PORT' is declared
-by both port and serving.port; to keep your own, hook the built-in: hooks={'serving': ...}`. A
-clash between two of the server's own items has no such hint.
+built-ins' keys are taken: a server's own section at `serving`, `telemetry`, `delivery` or `logging`
+that doesn't subclass the built-in's class is CFG-3's `ValueError`, `the section 'serving' is
+claimed by both ServingSettings and Mine; one must subclass the other`. Their env names and flags
+are taken too: a server's own item that declares one, such as `PORT`, is CFG-7's `ValueError` naming
+both items, unless that built-in is hooked (CMP-6). The error says so: `The env var 'PORT' is
+declared by both port and serving.port; to keep your own, hook the built-in: hooks={'serving':
+...}`. A clash between two of the server's own items has no such hint.
 
 **CMP-5.** `QuickMCP` never finds a section by attribute name on a server's object.
 Every section it reads, it reads through registration (CFG-3).
 
-**CMP-7.** *(proposed)* Every server has a fourth built-in, **store**, at the key `store`,
+**CMP-7.** *(proposed)* Every server has a fifth built-in, **store**, at the key `store`,
 `StoreSettings` ([store](store.md), STO-2). It registers `Store`, `Bus` and `Inbox` as container
 singletons ([store](store.md), [bus](bus.md), [queue](queue.md)). It starts after the other
 built-ins, and with a `redis://` URL its start builds the `Store` and pings it (STO-10). Its key,
 env names and flags are taken as CMP-4 says, and `hooks` accepts `store` (CMP-6) after `delivery`.
 
-**CMP-8.** *(proposed)* Every server has three more built-ins: **openapi** (`OpenAPISettings`,
-OAS-10), **health** (`HealthSettings`, HLT-7) and **logging** (`LoggingSettings`, LOG-2). Their keys,
-env names and flags are taken as CMP-4 says, and `hooks` accepts each of them. A component gains
-three optional members: `health(section)` and `ready(section)` ([health](health.md), HLT-2), and
-`commands`, the subcommands it adds to the CLI ([cli](cli.md), CLI-5).
+**CMP-8.** *(proposed)* Every server has two more built-ins: **openapi** (`OpenAPISettings`, OAS-10)
+and **health** (`HealthSettings`, HLT-7). Their keys, env names and flags are taken as CMP-4 says,
+and `hooks` accepts each of them. A component gains three optional members: `health(section)` and
+`ready(section)` ([health](health.md), HLT-2), and `commands`, the subcommands it adds to the CLI
+([cli](cli.md), CLI-5).
 
 ## The escape hatch
 
 **CMP-6.** A server supplies a built-in's section from its own config with
-`QuickMCP(hooks={"serving": fn})`. The keys of `hooks` are built-ins' keys, `serving`, `telemetry`
-or `delivery`: any other is a `ValueError`, and a `hooks` that isn't a mapping, or a value that
-isn't callable, is a `TypeError`.
+`QuickMCP(hooks={"serving": fn})`. The keys of `hooks` are built-ins' keys, `serving`, `telemetry`,
+`delivery` or `logging`: any other is a `ValueError`, and a `hooks` that isn't a mapping, or a value
+that isn't callable, is a `TypeError`.
 - A hooked section's file entries, env vars, flags and `config=` values aren't read. Its env vars
   are ignored, its flags are unknown flags (CFG-14), and its entries in the file and in `config=`
   are dropped. So it loads at its defaults, and a hooked section's every field needs a default.
-- Once the config validates, each hook is called with it, in the order serving, telemetry,
-  delivery. It returns an instance of the class holding the key, the server's subclass when one
+- Once the config validates, each hook is called with it, in the order serving, telemetry, delivery,
+  logging. It returns an instance of the class holding the key, the server's subclass when one
   replaces the built-in, and anything else is a `TypeError`. A hook that raises propagates as it is.
 - The instance is validated as its class. A field it doesn't hold, or a value its class refuses, is
   a load error naming `(hook)`, `  serving.port (hook): Field required`, reported with the others
@@ -131,18 +133,17 @@ Each field's env var and flag are used exactly as written (CFG-7).
 | `transport` | `Literal["stdio", "http", "sse", "streamable-http"]` | `"stdio"` | `TRANSPORT` | `--transport` |
 | `host` | `str` | `"127.0.0.1"` | `HOST` | `--host` |
 | `port` | `int` | `8000` | `PORT` | `--port` |
-| `log_level` | `Literal["CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG"]` | `"INFO"` | `LOG_LEVEL` | `--log-level` |
 | `graceful_timeout` | `float`, `>= 0` | `15` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` |
 
-The transports are the ones FastMCP's `run` takes. The level is read case-insensitively, a
-subclass's restated `log_level` included, so `LOG_LEVEL=info` loads as `INFO`. The graceful timeout
-is the seconds in-flight HTTP requests get to finish when the server stops (APP-15): a stop by
-signal ends listen streams at once; a programmatic stop waits up to `graceful_timeout` for them.
-stdio doesn't read it. A subclass that changes a default restates `Field(default, env=..., arg=...)` on each field
-it changes, as `host: str = Field("0.0.0.0", env="HOST", arg="--host")`. pydantic drops a field's
-metadata when a subclass redefines it, so a bare `host: str = "0.0.0.0"` is refused when the config
-is composed (CFG-3): `serving.host: redefines ServingSettings.host without its env='HOST' and
-arg='--host': restate Field(..., env='HOST', arg='--host') to keep them`.
+The transports are the ones FastMCP's `run` takes. The log level is the `logging` section's (LOG-2).
+The graceful timeout is the seconds in-flight HTTP requests get to finish when the server stops
+(APP-15): a stop by signal ends listen streams at once; a programmatic stop waits up to
+`graceful_timeout` for them. stdio doesn't read it. A subclass that changes a default restates
+`Field(default, env=..., arg=...)` on each field it changes, as `host: str = Field("0.0.0.0",
+env="HOST", arg="--host")`. pydantic drops a field's metadata when a subclass redefines it, so a
+bare `host: str = "0.0.0.0"` is refused when the config is composed (CFG-3): `serving.host:
+redefines ServingSettings.host without its env='HOST' and arg='--host': restate Field(...,
+env='HOST', arg='--host') to keep them`.
 
 **`telemetry`**, `TelemetrySettings`:
 

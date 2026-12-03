@@ -174,7 +174,7 @@ below the item: no value, key or index. A server's own validator's message is ke
 - The source is the highest one holding the path. An unknown key is attributed to the source that
   holds it.
 - One load reports every error it finds, those from arguments and env vars included, in one
-  `ValueError`.
+  `ConfigError`, a `ValueError` (`kubed.mcp.ConfigError`).
 - An unknown or abbreviated flag, a flag without its value, or a positional argument is one of
   those errors, and never ends the process. An unknown flag is named, and the value after it is
   never shown. A positional is counted, never quoted. A short or malformed flag is a positional, so
@@ -258,7 +258,7 @@ a file that is named but can't be used fails the load.
 **Env vars and flags.** An item has an env var or a flag only when the server declares one, and the
 name is used exactly as declared. The server's config schema, `config_schema()`, lists them as each
 property's `env` and `arg`, and every server has the built-ins' (`TRANSPORT`, `HOST`, `PORT`,
-`LOG_LEVEL`, `GRACEFUL_TIMEOUT`, `TELEMETRY_*` and `DELIVERY_*`, in
+`GRACEFUL_TIMEOUT`, `TELEMETRY_*`, `DELIVERY_*` and `LOG_*`, in
 [components](components.md#the-built-ins-settings)). A flag's value follows it, `--port 9000`, or
 follows `=`, `--port=9000`. A value that starts with `-` is written with `=`, `--port=-1` or
 `--token=-s3cret`: written apart, `--token -s3cret` reads as two flags, and the first has no value.
@@ -336,7 +336,7 @@ This module is a script, so its arguments are the server's. A module another pro
 as pytest, `fastmcp run` or `fastmcp inspect`, builds its server without `argv=`, or builds it in
 its `main()` or under `if __name__ == "__main__":`, because that program's arguments aren't the
 server's. The boot line shows when the server starts, at `INFO`, the level `run()` sets on the
-root logger unless `serving.log_level` says otherwise (APP-9).
+root logger unless `logging.level` says otherwise (APP-9, LOG-2).
 
 A server with a parser of its own passes what that parser leaves, such as the rest from
 `parse_known_args()`. `--help`, subcommands, and exiting on a config error are the server's:
@@ -377,9 +377,12 @@ reaches the same validator as a list, so it handles both.
 `mcp.config_sources["recording.tags"]` is `Source(kind="env", name="RECORDING_TAGS")`, and its
 string is `env RECORDING_TAGS`.
 
-**CFG-19.** *(proposed)* The boot line (CFG-11) writes the userinfo of every `scheme://user@` it
-finds as `***`, anywhere in any string value, sensitive or not, a host or none:
-`redis://***@cache:6379/2`, and `--proxy-server=http://***@proxy:3128` inside a list. A `password`
-or `token` query value is written `***` too. So a server needs no filter of its own to keep a URL's
-credentials out of its first log line. A credential with no scheme, such as `user:pass@proxy:3128`,
-is no URL: its field is marked sensitive.
+**CFG-19.** The boot line (CFG-11) writes the userinfo of a URL as `***`, wherever the value sits in
+a dict, list or model and sensitive or not, with a host or none:
+`redis://***@cache.example.com:6379/2`. A string is a URL when it has a scheme and an `@` in its
+authority, and what the authority holds up to its last `@` becomes `***`. Nothing else in it
+changes, a multi-host authority and the path, query and fragment included, and an `@` in the path is
+no userinfo. A URL field's value, such as pydantic's `AnyUrl`, is masked as its string. So a server
+needs no filter of its own to keep a URL's credentials out of its first log line. A credential with
+no scheme, such as `user:pass@proxy:3128`, or one inside a longer string, such as
+`--proxy-server=http://u:p@proxy`, is no URL: its field is marked sensitive.
