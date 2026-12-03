@@ -95,10 +95,11 @@ the standard library and the built-ins' module, and no engine until a `Store` is
 
 **FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict` and
 `StoreUnavailable`, and `kubed.mcp` exports `StoreSettings` beside the other built-ins' settings.
-`kubed.mcp.tasks` exports `TasksComponent`, `TasksSettings` and `heartbeat`, and re-exports Docket's `Docket` for
-`Inject[Docket]` (QUE-2). `kubed.mcp.bus` exports `Bus`, and `kubed.mcp.queue` exports `Inbox`, both
-*(proposed)* until built. Each needs its extra (PKG-23, FAC-6) only when it is used: importing the
-module never fails, and building what needs the extra raises the `ImportError` that names it.
+`kubed.mcp.tasks` exports `TasksComponent`, `TasksSettings` and `heartbeat`, and re-exports Docket's
+`Docket` for `Inject[Docket]` (QUE-2). `kubed.mcp.bus` exports `Bus`, and `kubed.mcp.queue` exports
+`Inbox`, both *(proposed)* until built. Each needs its extra (PKG-23, FAC-6) only when it is used:
+importing the module never fails, and building what needs the extra raises the `ImportError` that
+names it.
 
 **FAC-13.** *(proposed)* `kubed.mcp` exports `Cli`, `Command`, `ConfigError`, `Refused` ([cli](cli.md)),
 `Logs` and `LoggingSettings` ([logging](logging.md)), `OpenAPISettings` ([openapi](openapi.md)),
