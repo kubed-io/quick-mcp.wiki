@@ -15,7 +15,8 @@ CONTRIBUTING.md.
 |---|---|---|
 | [Package](package.md) | PKG | The distribution and its import path, the namespace, the Python range, the dependency on FastMCP, versions, publishing, the release notes |
 | [App](app.md) | APP | `QuickMCP`: the FastMCP server it wraps, what it passes through, its lifespan and call middleware, `mcp.auth` and `run()` |
-| [Container](container.md) | DI | Recipes keyed by type, the singleton, session and transient lifetimes, the order rule, teardown, overrides, `Inject[T]` and `lookup` |
+| [Container](container.md) | DI | Recipes keyed by type, the singleton, session and transient lifetimes, the order rule, teardown, overrides, `Inject[T]`, `lookup` and `resolve` |
+| [Entry points](entrypoints.md) | ENT | Interfaces that installed distributions implement: `Group` and its checks, picking by name, scheme or `kind`, the typed config union, test additions, `Implementations[Base]` in the container, and kubed-mcp's own groups |
 | [Facade](facade.md) | FAC | The FastMCP and MCP SDK names re-exported from `kubed.mcp`, `.protocol` and `.auth`, and `request_values()` |
 | [Plugins](plugins.md) | PLUG | `add_plugin`, `add_loader` and the registry, loaders, the Claude plugin manifest, namespaces, and serving a plugin's skills, its commands as prompts and its agents |
 | [Skills](skills.md) | SKL | The serving rules the plugin layer applies to every skill: catalogues, strict loading, the entry-only listing, reserved names, hidden paths, folders and their indexes, the Skills extension and its SEP-2640 conformance |

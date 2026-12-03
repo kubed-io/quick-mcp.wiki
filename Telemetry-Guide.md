@@ -20,9 +20,10 @@ CPU alone, `memory` samples allocations alone, and `both` samples both. `cpu` an
 Measured with kubed-mcp 0.4.3.dev3 (a development build on 0.4.2, the library unchanged), Python
 3.14.10 and pyroscope-io 1.4.0, on a 16-CPU Kubernetes node, pushing to Pyroscope in the same
 cluster. Each run is a 15 s warm-up, 60 s idle with no client, then 30 s of load at 10 calls a
-second. The script serves with uvicorn's access log off. A default QuickMCP server writes one
-access-log line per call, whatever `LOG_LEVEL` is, so a server that logs each call pays a little
-more under load. The profiled rows include the reachability check that profiles turn on, every 10
+second. The script serves with uvicorn's access log off. A default QuickMCP server writes no
+access-log line: uvicorn's access line and httpx's request lines log only at `DEBUG`, so a
+server that logs each call (`LOG_LEVEL=DEBUG`, or `LOG_LEVELS={"uvicorn.access":"INFO"}`) pays a
+little more under load. The profiled rows include the reachability check that profiles turn on, every 10
 seconds ([TEL-19](https://github.com/kubed-io/quick-mcp/wiki/telemetry)).
 
 What the samplers cost, idle and under load:

@@ -57,9 +57,12 @@ that names the FastMCP version it was checked against, and a test fails when Fas
 ## Before the drain
 
 **TSK-5.** *(proposed)* `TasksComponent(before_drain=[fn, ...])` runs each `fn()`, a coroutine
-function, in order, when the server stops, before Docket's worker drains its running tasks. A task
-that waits on the server's own state, such as a person, is ended by it instead of waiting out the
-drain. An `fn` that raises is logged at error, never raised, and the next one runs.
+function, in order, when the server stops, before Docket's worker drains its running tasks. Each
+`fn` is called as a factory is (DI-3): a parameter annotated `Inject[T]` is resolved, so `async def
+stop_hub(hub: Inject[Hub])` stops a container singleton that no code holds when the component is
+constructed. A task that waits on the server's own state, such as a person, is ended by it instead
+of waiting out the drain. An `fn` that raises is logged at error, never raised, and the next one
+runs.
 
 ## Carried values
 
@@ -79,9 +82,11 @@ that needs a capped wait, as one that waits on a person does, writes it in the t
 
 **TSK-9.** *(proposed)* `TasksComponent(work=[fn, ...])` registers each function with the server's
 Docket before its worker starts. A function registered that way runs on every replica's worker, and
-one that takes Docket's `Perpetual(automatic=True)` or `Cron` is scheduled from the start. A function
-added only at request time with `docket.add` is known to that process alone: on `redis://` with
-several replicas, another replica's worker drops it (QUE-2).
+one that takes Docket's `Perpetual(automatic=True)` or `Cron` is scheduled from the start. A
+function added only at request time with `docket.add` is known to that process alone: on `redis://`
+with several replicas, another replica's worker drops it (QUE-2). A `work` function runs outside any
+MCP request, so the component makes the server's container the one `lookup(T)` finds in its worker:
+a parameter annotated `Inject[T]` resolves as `mcp.resolve(T)` does (DI-18).
 
 **TSK-8.** *(proposed)* Without the `tasks` extra, constructing `TasksComponent` raises an
 `ImportError` that names the extra, as importing `TasksExtension` does (FAC-6).

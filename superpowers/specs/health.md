@@ -25,6 +25,7 @@ OpenAPI document as any route is ([openapi](openapi.md)).
 - `async ready(section) -> Readiness | None`: whether it can serve now. It may do I/O.
 - `health_model`, a class attribute: the model `health()` returns, so the OpenAPI document has a
   typed field per component.
+- `name`, a class attribute: the key the component reports under (below).
 
 `ready()` returns a `Readiness` or a mapping of its shape; anything else makes that component
 `failed` as a raise does. What a component reports is served without auth: it carries no secret,
@@ -32,10 +33,10 @@ no URL with credentials and no exception text in `detail`. `ready_timeout` cance
 interrupt blocking sync work in `ready()`.
 
 `Readiness` is `{"status": "ok" | "degraded" | "failed", "detail": str | None}`. A component is
-keyed by its `name` when it sets one, else by its section's key, else by its class name; a later
-component of a key already taken gets `-2`, `-3`. A `health()` or `ready()` that raises makes that
-component `failed`, and logs its class and the error's type at error, never its text. A member that
-returns None leaves the component out of that probe.
+keyed by its `name` when it sets one, else by its section's key (a root section has none), else by
+its class name; a later component of a key already taken gets `-2`, `-3`. A `health()` or `ready()`
+that raises makes that component `failed`, and logs its class and the error's type at error, never
+its text. A member that returns None leaves the component out of that probe.
 
 ## The probes
 
