@@ -31,7 +31,7 @@ CONTRIBUTING.md.
 | [Store](store.md) | STO | The `store` section and its engine by name (`memory`, `redis`), `Store`: values by key, compare-and-set by `update`, expiry and `touch`, listing by prefix, the connection and the conformance suite |
 | [Bus](bus.md) | BUS | `Bus`: publish, listen and wait for a change on a topic, at most once, on the store's engine |
 | [Queue](queue.md) | QUE | Server work as Docket tasks through `Inject[Docket]`, and `Inbox`: messages for one named reader, kept until acknowledged, with brokers by scheme |
-| [Tasks](tasks.md) | TSK | `TasksComponent`: MCP tasks through FastMCP's `TasksExtension` on the store's engine, its settings, *(proposed)* replaced by code arguments, work before the drain, and values carried into the worker |
+| [Tasks](tasks.md) | TSK | `TasksComponent`: MCP tasks through FastMCP's `TasksExtension` on the store's engine, its settings as code arguments, work before the drain, and values carried into the worker |
 | [OpenAPI](openapi.md) | OAS | Routes declared with `mcp.route`, their request and response models, the OpenAPI 3.1 document built from pydantic's schemas, the served `/openapi.yaml`, `/openapi.json` and `/config.schema.json`, and the `generated/` folder |
 | [Health](health.md) | HLT | The components' `health()` and `ready()`, and the `/started`, `/health` and `/ready` probes |
 | [Docs generation](docgen.md) | DOC | The Tools, Configuration and Endpoints wiki pages written from the server, with notes and `--check` |

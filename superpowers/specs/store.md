@@ -36,7 +36,7 @@ process only: its records are lost when the process ends, and a second replica s
 singleton, from the `store` section, on first use, or at start with the `redis` engine (STO-18).
 With the `memory` engine a server that never asks for it builds none (DI-5). Every key is written
 under `<prefix>:`, the section's `prefix` or else the server's name, so two servers sharing a Redis
-never see each other's keys. *(proposed)* STO-21 makes the prefix the server's one base. Its
+never see each other's keys. The prefix is the server's one base (STO-21). Its
 methods are async:
 
 | Method | Does |
@@ -127,7 +127,7 @@ Docket's pool.
 
 ## The prefix
 
-**STO-21.** *(proposed)* `store.prefix`, else the server's name, is the base for every key the
+**STO-21.** `store.prefix`, else the server's name, is the base for every key the
 server keeps in Redis or in memory: `mcp.store_prefix`, a read-only string, is it. What keeps keys
 appends its own suffix to the base, and takes no prefix setting of its own: the store writes under
 `<prefix>:` (STO-4), the bus under `<prefix>:bus:` (BUS-2), and Docket is named `<prefix>-tasks`

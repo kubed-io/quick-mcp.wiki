@@ -2,7 +2,7 @@
 
 MCP tasks (SEP-2663, the `io.modelcontextprotocol/tasks` extension) run through FastMCP's
 `fastmcp-tasks` on Docket. The tasks component wires them into a server: a backend that follows the
-[store](store.md)'s engine, settings in the config, the server's own work run before Docket drains,
+[store](store.md)'s engine, settings in code, the server's own work run before Docket drains,
 and the request's values carried into the worker. This area covers `kubed.mcp.tasks.TasksComponent`.
 
 ## Use cases
@@ -24,33 +24,16 @@ engine (TSK-14).
 ## The component
 
 **TSK-2.** `TasksComponent`, in the `tasks` extra, is passed in `components=`. Its
-`register` adds FastMCP's `TasksExtension` to the server with the arguments its section gives
-(TSK-3). FastMCP starts the extension's Docket and worker after the components start, and stops
-them before the components stop. A server with a `task=True` tool and no tasks component fails at
+`register` adds FastMCP's `TasksExtension` to the server with its arguments (TSK-13), on the
+store's engine (TSK-14). FastMCP starts the extension's Docket and worker after the components
+start, and stops them before the components stop. A server with a `task=True` tool and no tasks component fails at
 start, as FastMCP fails it.
 
-**TSK-3.** Its section is `tasks` (`TasksSettings`), which TSK-13 to TSK-15 *(proposed)* overtake:
-
-| Field | Type | Default | env | arg |
-|---|---|---|---|---|
-| `url` | `SecretStr \| None` | `None`: `redis.url` with the `redis` engine, else `memory://` | `TASKS_URL` | `--tasks-url` |
-| `name` | `str \| None` | `None`, the store's prefix and `-tasks` | `TASKS_NAME` | `--tasks-name` |
-| `concurrency` | `int`, `>= 1` | `10` | `TASKS_CONCURRENCY` | `--tasks-concurrency` |
-| `check_interval` | `float`, seconds, `> 0` | `0.05` | `TASKS_CHECK_INTERVAL` | `--tasks-check-interval` |
-| `execution_ttl` | `float`, seconds, `> 0` | `900` | `TASKS_EXECUTION_TTL` | `--tasks-execution-ttl` |
-| `encryption_key` | `SecretStr \| None` | `None`, unencrypted | `TASKS_ENCRYPTION_KEY` | `--tasks-encryption-key` |
-
-The default `name` keeps Docket's keys apart from the store's on a shared Redis: Docket writes
-`<name>:stream`, `<name>:queue` and `<name>:runs:*`, which `<prefix>:` would otherwise hold.
-A `name` equal to the store's prefix is refused at load, with a `ValueError` naming `TASKS_NAME` and
-`STORE_PREFIX`, never their values.
-`encryption_key` encrypts the request snapshot a task keeps, which holds the caller's token and the
-carried values (TSK-6).
-
-`url` takes `memory://`, `redis://` or `rediss://` (TSK-14). Each value is passed to
-`TasksExtension` explicitly, the URL always, so `FASTMCP_DOCKET_*` variables and `.env` files are
-never read for them. The settings this section doesn't hold, the worker's name and its redelivery
-and reconnection timings, are still FastMCP's own.
+**TSK-3.** The component has no section (CMP-2): its settings are its arguments (TSK-13), its
+backend is the store's engine (TSK-14), and its Docket's name comes from the store's prefix
+(TSK-15). Each value is passed to `TasksExtension` explicitly, the URL always, so `FASTMCP_DOCKET_*`
+variables and `.env` files are never read for them. The settings it doesn't take, the worker's name
+and its redelivery and reconnection timings, are still FastMCP's own.
 
 **TSK-4.** `check_interval` is both the worker's minimum check interval and its
 scheduling resolution: how soon an idle worker sees a task that came due. It is set through
@@ -59,8 +42,8 @@ that names the FastMCP version it was checked against, and a test fails when Fas
 
 ## Set in code
 
-**TSK-13.** *(proposed)* There is no `tasks` section and no `TASKS_*` variable. The values TSK-3
-holds are arguments of the component, with these defaults:
+**TSK-13.** There is no `tasks` section and no `TASKS_*` variable. A server sets the tasks' values
+as arguments of the component, with these defaults:
 
 | Argument | Type | Default |
 |---|---|---|
@@ -69,22 +52,23 @@ holds are arguments of the component, with these defaults:
 | `execution_ttl` | `float`, seconds, `> 0` | `900` |
 | `encryption_key` | `SecretStr \| str \| None` | `None`, unencrypted |
 
-`TasksComponent(check_interval=1)` sets one. An argument outside its type or bound is a
-`ValueError` when the component is constructed. `check_interval` is still TSK-4's, and
-`encryption_key` is still TSK-3's, which encrypts the request snapshot a task keeps. It overtakes
-TSK-3's table, whose `url` and `name` are TSK-14's and TSK-15's.
+`TasksComponent(check_interval=1)` sets one. An argument outside its type or bound, a `bool`, a
+number that isn't finite, or an empty `encryption_key`, is a `ValueError` when the component is
+constructed. `check_interval` is TSK-4's. `encryption_key` encrypts the request snapshot a task
+keeps, which holds the caller's token and the carried values (TSK-6), and appears in no log line and
+no repr.
 
-**TSK-14.** *(proposed)* The backend follows the store's engine ([store](store.md), STO-15): the
+**TSK-14.** The backend follows the store's engine ([store](store.md), STO-15): the
 `memory` engine runs Docket on `memory://`, and the `redis` engine runs it on `redis.url`
 ([redis](redis.md), RDS-3). It is passed to `TasksExtension` explicitly, as TSK-3 says, so
 `FASTMCP_DOCKET_*` variables and `.env` files are never read for it. Docket runs on those two
 only (QUE-8): with any other engine the component's `register` raises a `ValueError` that names
-the engine. So the tasks can't be on another Redis than the store. It overtakes TSK-3's `url`.
+the engine. So the tasks can't be on another Redis than the store.
 
-**TSK-15.** *(proposed)* Docket's name is the store's base prefix and `-tasks`
-(`<prefix>-tasks`, STO-21), which keeps its keys apart from the store's on a shared Redis, and it
-has no setting. It overtakes TSK-3's `name` and its refusal of a `name` equal to the prefix: the
-two can't be equal.
+**TSK-15.** Docket's name is the store's base prefix and `-tasks`
+(`<prefix>-tasks`, STO-21), and it has no setting. Docket writes `<name>:stream`,
+`<name>:queue` and `<name>:runs:*`, so its keys stay apart from the store's `<prefix>:` on a
+shared Redis, and the two names can't be equal.
 
 ## Before the drain
 

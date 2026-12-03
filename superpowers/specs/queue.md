@@ -71,9 +71,8 @@ an object with `Inbox`'s four methods, and a distribution adds one as an entry i
 `STORE_URL` stays the store's. The inbox then reads its own URL from `queue.inbox_url`, which is
 the store's URL when unset.
 
-**QUE-8.** *(proposed)* Docket runs only on `memory://` and `redis://`, so MCP tasks and server
-work stay there whatever broker the inbox uses. The two are the `memory` and `redis` engines now
-(TSK-14).
+**QUE-8.** *(proposed)* Docket runs only on the `memory` and `redis` engines (TSK-14), so MCP
+tasks and server work stay there whatever broker the inbox uses.
 
 **QUE-9.** *(proposed)* An inbox backend for another broker meets the same conformance suite as
 the built-in ones (STO-14), run against that broker.

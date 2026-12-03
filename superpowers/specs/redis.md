@@ -19,11 +19,10 @@ uses it. This area covers the built-in `redis` section and `kubed.mcp.redis`.
 
 ## Neighbours
 
-**RDS-1.** *(proposed)* The section is a built-in [component](components.md)'s (CMP-9), and `Redis`
+**RDS-1.** The section is a built-in [component](components.md)'s (CMP-7, CMP-9), and `Redis`
 is a container singleton ([container](container.md), DI-5). Its items come from the sources the
 [config](config.md) reads (CFG-8). What keeps keys on it is the [store](store.md)'s `redis` engine
-(STO-17), the [bus](bus.md)'s (BUS-8), the inbox's ([queue](queue.md), QUE-11) and the
-[tasks](tasks.md)' Docket (TSK-14).
+(STO-17), the [bus](bus.md)'s (BUS-8) and the [tasks](tasks.md)' Docket (TSK-14).
 
 ## The section
 
@@ -69,13 +68,13 @@ from there; the next first use builds them again. Nothing is built, entered or i
 something asks: a server that never takes `Redis`, and whose store, bus and tasks run on the `memory` engine, opens no connection.
 Building a client without the `store` extra (PKG-23) raises an `ImportError` that names it.
 
-**RDS-6.** *(proposed)* Docket is handed `redis.url` (TSK-14) and keeps its own connections, apart
-from the resource's clients. quick-mcp reaches into nothing of Docket's: its pub/sub is private
-API, and only a server that runs tasks has a Docket.
+**RDS-6.** Docket is handed `redis.url` (TSK-14) and keeps its own connections, apart
+from the resource's clients. quick-mcp reaches into none of Docket's connections, nor its pub/sub,
+which is private API, and only a server that runs tasks has a Docket.
 
 ## The prefix
 
-**RDS-7.** *(proposed)* Redis holds one base prefix for the whole server, `store.prefix` (STO-15),
+**RDS-7.** Redis holds one base prefix for the whole server, `store.prefix` (STO-15),
 which is the server's name unless it is set. The `redis` section has none. What keeps keys on
 Redis appends a suffix of its own to the base and takes no prefix setting (STO-21): the store under
 `<prefix>:`, the bus under `<prefix>:bus:` (BUS-2), Docket as `<prefix>-tasks` (TSK-15), and a
