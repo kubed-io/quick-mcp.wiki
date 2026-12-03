@@ -66,6 +66,11 @@ pipeline and are never needed at runtime.
 `kubed-mcp` install carries none. A server's image that wants telemetry installs
 `kubed-mcp[telemetry]`.
 
+**PKG-23.** *(proposed)* The `store` extra holds `redis>=6.2,!=8.1.0,<9` and
+`burner-redis>=0.1.7,<0.2`, the ranges FastMCP's tasks extra takes through pydocket. The [store](store.md), the [bus](bus.md) and
+the inbox ([queue](queue.md)) need it, and a plain `kubed-mcp` install carries neither. The `tasks`
+extra holds the `store` extra's packages too, so a server with tasks has a store.
+
 **PKG-21.** The package ships a `py.typed` marker, so a consumer's type checker reads the package's
 own annotations, and `Inject[T]` as `T` (DI-13).
 

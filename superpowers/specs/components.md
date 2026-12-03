@@ -83,6 +83,12 @@ clash between two of the server's own items has no such hint.
 **CMP-5.** `QuickMCP` never finds a section by attribute name on a server's object.
 Every section it reads, it reads through registration (CFG-3).
 
+**CMP-7.** *(proposed)* Every server has a fourth built-in, **store**, at the key `store`,
+`StoreSettings` ([store](store.md), STO-2). It registers `Store`, `Bus` and `Inbox` as container
+singletons ([store](store.md), [bus](bus.md), [queue](queue.md)). It starts after the other
+built-ins, and with a `redis://` URL its start builds the `Store` and pings it (STO-10). Its key,
+env names and flags are taken as CMP-4 says, and `hooks` accepts `store` (CMP-6) after `delivery`.
+
 ## The escape hatch
 
 **CMP-6.** A server supplies a built-in's section from its own config with

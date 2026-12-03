@@ -85,3 +85,10 @@ in any module. A submodule such as `kubed.mcp.protocol` is reached by importing 
 and the config module, and the built-ins' module those, the config module, `kubed.mcp.components`
 and `kubed.mcp.telemetry`. The config module imports only pydantic, PyYAML, the standard library and
 `kubed.mcp.components`.
+
+**FAC-12.** *(proposed)* `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict` and
+`StoreUnavailable`, and `kubed.mcp` exports `StoreSettings` beside the other built-ins' settings. `kubed.mcp.bus` exports `Bus`, and `kubed.mcp.queue` exports `Inbox`, both
+*(proposed)* until built. `kubed.mcp.tasks` exports `TasksComponent` and `TasksSettings`, and
+re-exports Docket's `Docket` for `Inject[Docket]` (QUE-2). Each needs its extra (PKG-23, FAC-6) only
+when it is used: importing the module never fails, and building what needs the extra raises the
+`ImportError` that names it.

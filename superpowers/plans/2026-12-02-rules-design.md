@@ -39,7 +39,7 @@ Two things don't work as a substitute:
   | Harness | Where | Keys | Kinds |
   |---|---|---|---|
   | Claude Code | `.claude/rules/**/*.md`, project and user only | `paths` (list or comma string); every other key ignored | none = at launch; `paths` = when a matching file is read or edited |
-  | Antigravity | a plugin's `rules/*.md` (one level), `.agents/rules/` | `trigger` (required), `globs` (comma string), `description` | `always_on`, `glob`, `model_decision`, `manual` |
+  | Antigravity | a plugin's `rules/AGENTS.md` (always on) and `rules/*.md`, one level unless the plugin's `rules.json` lists a nested file; `.agents/rules/` | `trigger` (required, else the rule is discarded), `globs` or `glob` (a comma string only: a YAML list drops the rule), `description` | `always_on`, `glob`, `model_decision`, `manual`; no namespace; 24 KB per file |
   | Windsurf / Devin | `.devin/rules/*.md` | `trigger`, `globs`, `description` | the same four |
   | Cursor | `.cursor/rules/**/*.mdc` | `alwaysApply`, `globs`, `description` | always, by files, by description, manual |
   | Copilot | `.github/instructions/*.instructions.md` | `applyTo` (comma string) | repo-wide, by files |
