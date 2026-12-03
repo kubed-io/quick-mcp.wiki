@@ -38,8 +38,10 @@ The URL is secret because a Redis URL can hold a password. Its scheme picks the 
 - `redis://` and `rediss://` connect to a Redis server, with the database, credentials and TLS the
   URL names, as `redis.asyncio.Redis.from_url` reads them.
 
-Any other scheme fails the config's load, the error naming `store.url` and saying `unknown scheme
-'<scheme>'; use memory:// or redis://`. The URL is never logged with its credentials (STO-13).
+The schemes are the names of the entry-point group `stores.mcp.kubed.io` (ENT-11), so an installed
+distribution adds one. Any other scheme fails the config's load, the error naming `store.url` and
+saying `unknown scheme '<scheme>'; use <the installed schemes>`, as `use memory://, redis:// or
+rediss://` with only the built-in three. The URL is never logged with its credentials (STO-13).
 
 **STO-3.** The `memory://` engine is burner-redis, the engine FastMCP's tasks run on
 for `memory://`. Everything a `Store` does is written once against the operations both engines
