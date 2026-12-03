@@ -75,15 +75,16 @@ does not apply to a given request, which has its own headers; it is for FAC-9's 
 **FAC-11.** `kubed.mcp` resolves every name in its `__all__` but `Component`, `Config`,
 `ConfigError`, `DeliverySettings`, `Field`, `LoadedConfig`, `LoggingSettings`, `Logs`, `NoDecode`,
 `ServingSettings`, `Source`, `TelemetrySettings`, `config`, `config_schema` and `load_config` on
-first use. Importing `kubed.mcp`, `kubed.mcp.telemetry` or `kubed.mcp.components`, importing any of
+first use. Importing `kubed.mcp`, `kubed.mcp.telemetry`, `kubed.mcp.logs` or `kubed.mcp.components`, importing any of
 those names, writing `config_schema(...)` or calling `load_config(...)`, imports no FastMCP or MCP
 SDK module, so a server's config layer can declare its sections and components and write their
 schema without loading FastMCP. The first FastMCP-backed name a caller uses imports it. `__all__`
 and `dir(kubed.mcp)` name every export as before, each the same object (FAC-3), and an unknown name
 raises `AttributeError` as in any module. A submodule such as `kubed.mcp.protocol` is reached by
 importing it. At module level, `kubed.mcp.components` imports only pydantic and the standard
-library, `kubed.mcp.telemetry` those and the config module, and the built-ins' module those, the
-config module, `kubed.mcp.components` and `kubed.mcp.telemetry`. The config module imports only
+library, `kubed.mcp.telemetry` and `kubed.mcp.logs` each those and the config module, and the built-ins'
+module those, the config module, `kubed.mcp.components`, `kubed.mcp.telemetry` and
+`kubed.mcp.logs`. The config module imports only
 pydantic, PyYAML, the standard library and `kubed.mcp.components`.
 
 **FAC-12.** *(proposed)* `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict` and

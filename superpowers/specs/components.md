@@ -72,6 +72,8 @@ settings](#the-built-ins-settings)):
 - **logging** at the key `logging`, `LoggingSettings`: the level, format and levels of every log
   line, which `run()` reads (LOG-2).
 
+`logging`'s fields are in LOG-2, not in the built-ins' settings below.
+
 A built-in that's switched off is still registered, and its section is still in the config and the
 schema. A server changes a built-in by subclassing its class under the same key (CFG-3). The
 built-ins' keys are taken: a server's own section at `serving`, `telemetry`, `delivery` or `logging`
