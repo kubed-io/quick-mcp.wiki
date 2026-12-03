@@ -45,10 +45,10 @@ PLUG-36 says, and the rest of the plugin serves.
 
 **RUL-3.** A rule file is Markdown with an optional YAML frontmatter header, opened
 and closed as a command's is (PLUG-23). A file with no header, or an empty one, is a rule with no
-keys. A file that starts with a byte-order mark has no header either, as with a command or an
-agent: its first line is not `---`, so the whole file is the body and the rule is always on. A key
-whose value is null, as in
-`description:` with nothing after it, counts as absent. A header that is not valid YAML, such as an
+keys. A file that starts with a byte-order mark has no header, since its first line is not `---`:
+the whole file is the body, and the rule is served always on. A command or an agent that starts
+with one is skipped instead. A key whose value is null, as in `description:` with nothing after
+it, counts as absent. A header that is not valid YAML, such as an
 unquoted `globs: **/*.ts`, does not parse. A file is
 skipped, with the warning `rule <path> is skipped: <reason>` and an entry in `Plugin.skipped`
 (PLUG-44), when:
@@ -123,7 +123,7 @@ plugin under that namespace serves a rule. A folder's row is described as
 one. A reader that cannot call `rules/list` finds a namespace's rules by reading
 `rule://<namespace>/_index.json`.
 
-**RUL-11.** *(proposed)* A rule's file reads by its exact address in every mode, under the request's
+**RUL-11.** A rule's file reads by its exact address in every mode, under the request's
 view (PLUG-54). It is in `resources/list` only as DLV-18 says.
 
 **RUL-12.** `Plugin` has two more fields:
