@@ -407,3 +407,5 @@ or a flag (CFG-8), and the boot line lists it when a source other than its defau
 (CFG-12). The restating rule (CFG-3) holds for `server.host`: `server.host: redefines
 ServerSettings.host without its env='HOST' and arg='--host': restate Field(..., env='HOST',
 arg='--host') to keep them`.
+
+**CFG-21.** *(proposed)* A variable that names a setting the config no longer has fails the load, naming it and its replacement, as an unknown file key does (CFG-6): `STORE_URL` (`store.engine` and `redis.*`), any `TASKS_*` (set in code, TSK-13), any `HEALTH_*` (set in code, HLT-9), `OPENAPI_ENABLED` (`server.openapi`, `OPENAPI`), and `OPENAPI_TITLE`, `OPENAPI_DESCRIPTION` and `OPENAPI_SERVERS` (set in code, OAS-17). So a deployment that still sets one finds out at boot, not by its server quietly running on another backend. A variable this list doesn't name is ignored, as any other unread variable is.

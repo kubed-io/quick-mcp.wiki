@@ -564,6 +564,11 @@ repr test. Every `TASKS_*`/`STORE_URL` setter in the file moves to arguments or 
 **Delivers:** CMP-10, CMP-11 (all but `openapi`), APP-17, APP-18, CLI-9; the `transport` and
 `server` parts of CMP-9, CMP-12, CFG-20 and FAC-14 (names).
 
+**Also delivers CFG-21** (controller's ruling, after the plan was written): the load refuses the removed
+variables, each naming its replacement. Put the list in `_config.py` beside the root checks, with one
+test per variable family (`STORE_URL`, a `TASKS_*`, a `HEALTH_*`, `OPENAPI_ENABLED`, `OPENAPI_TITLE`) through
+`load_config`, and one test that an unrelated unknown variable is still ignored.
+
 **Files:**
 - Modify: `kubed/mcp/_config.py` (`_Top` gains `transport`; the root checks in `_compose`; the
   docstring of `_load` and `_BAD_HOOKED`), `kubed/mcp/_builtins.py` (`ServingSettings` becomes
