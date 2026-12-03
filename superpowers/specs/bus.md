@@ -2,8 +2,8 @@
 
 Telling whoever is listening now that something changed. Nothing is kept: a message sent while
 nobody listens is gone. The bus rides the [store](store.md)'s URL, so it is in-process on
-`memory://` and shared by every replica on `redis://`. This area covers `kubed.mcp.bus`. It is
-specified ahead of its first caller, and its details settle when that caller is built.
+`memory://` and shared by every replica on `redis://`. This area covers `kubed.mcp.bus`. Its first
+caller waits for a task record to change through `Bus.wait_for` and `notify=` (BUS-4, BUS-5).
 
 ## Use cases
 

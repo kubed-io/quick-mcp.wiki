@@ -35,6 +35,12 @@ Otherwise, and without the tasks component, resolving `Docket` fails with a `Loo
 reason. Work a server schedules, and work that must run on any replica, is registered with `work`
 (TSK-9); a function added only at request time runs in that process alone.
 
+**QUE-10.** *(proposed)* A task never waits on other work queued to the same Docket. A `task=True`
+tool's execution holds a worker slot while it runs, so when every slot holds a task waiting on work
+behind it, nothing runs and every one of them waits forever. A task does its work inside its own
+execution, or hands it on and returns. `tasks.concurrency` bounds how many run at once (TSK-3); it
+is no fix for a task that waits on another.
+
 ## The inbox
 
 **QUE-4.** *(proposed)* `Inbox` is a class in `kubed.mcp.queue`, a container singleton built from
