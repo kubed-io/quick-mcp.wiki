@@ -53,7 +53,8 @@ skipped, with the warning `rule <path> is skipped: <reason>` and an entry in `Pl
 - its header is not terminated, its YAML does not parse, or it is not a mapping;
 - its header does not survive a trip through JSON;
 - its trigger, globs or description break RUL-4 to RUL-7;
-- its name is not usable (RUL-6).
+- its name is not usable (RUL-6);
+- its address is its folder's index (SKL-11), as `rules/_index.md` would be.
 
 The plugin's other rules are unaffected.
 
@@ -119,7 +120,7 @@ plugin under that namespace serves a rule. A folder's row is described as
 one. A reader that cannot call `rules/list` finds a namespace's rules by reading
 `rule://<namespace>/_index.json`.
 
-**RUL-11.** A rule's file reads by its exact address in every mode, under the request's
+**RUL-11.** *(proposed)* A rule's file reads by its exact address in every mode, under the request's
 view (PLUG-54). It is in `resources/list` only as DLV-18 says.
 
 **RUL-12.** `Plugin` has two more fields:

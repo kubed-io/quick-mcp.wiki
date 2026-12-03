@@ -282,7 +282,7 @@ is the namespace: no prefix under the server's own, `<first segment>_` under ano
 | skill | `skills/<name>/SKILL.md`, one level only | `<plugin>:<name>` | the skill's `name` | `skill://<namespace>/<name>/SKILL.md` |
 | command | `commands/<a>/…/<stem>.md`, any depth | `/<plugin>:<a>:…:<stem>` | `<a>_…_<stem>` | a prompt |
 | agent | `agents/<a>/…/<file>.md`, any depth | `<plugin>:<a>:…:<name>` | `<a>_…_<name>`, `<name>` the frontmatter's, else the stem | `agents/list`, `agents/get` |
-| rule | `rules/<a>/…/<file>.md`, any depth | none: Claude Code loads no rules from a plugin, so a plugin's `rules/` loads only through a hook or an installer | `<a>_…_<stem>`, prefixed as a prompt's (RUL-6) | `rule://<namespace>/<a>/…/<file>.md`, `rules/list`, `rules/get` |
+| rule | `rules/<a>/…/<file>.md`, any depth | none: Claude Code loads no rules from a plugin, so a plugin's `rules/` loads only through a hook or an installer | `<a>_…_<stem>`, prefixed as a prompt's (RUL-6) | `rule://<namespace>/<a>/…/<file>.md`; `rules/list`, `rules/get` *(proposed)* |
 
 So `commands/db/migrate.md` is the prompt `db_migrate`, `kb_db_migrate` under `kb`, and
 `agents/review/security.md` named `security` is the agent `review_security`. One name follows
