@@ -18,9 +18,10 @@ or a config entry's `kind`. The container builds it as it builds anything else. 
 ## Neighbours
 
 **ENT-1.** An implementation's `__init__` takes what it needs by annotation, and the
-[container](container.md) builds it (DI-3), with the group's lifetime (DI-5 to DI-8). Nothing
-wraps an implementation's `__init__` or sets attributes on it. Installing the command a server
-runs is `[project.scripts]`, the [CLI](cli.md)'s, and not a group.
+[container](container.md) builds it (DI-3), with the group's lifetime (DI-5 to DI-8). Nothing wraps
+an implementation's `__init__` or sets attributes on it. A loader is built before serving, with no
+event loop, so it takes less than the rest (ENT-11). Installing the command a server runs is
+`[project.scripts]`, the [CLI](cli.md)'s, and not a group.
 
 ## Groups
 
