@@ -108,7 +108,7 @@ reaches the container the same way, with `await lookup(T)()`.
 with `Inject[T]` or FastMCP's `Depends`; an unmarked parameter of a registered type is an ordinary
 argument.
 
-**DI-18.** *(proposed)* `await mcp.resolve(T)` resolves `T` for code that the server runs outside
+**DI-18.** `await mcp.resolve(T)` resolves `T` for code that the server runs outside
 an MCP call: a custom route's handler, a component's `start`, a worker's entry point. It is for
 the edge where a framework hands the server control, and a tool, a prompt or a factory takes
 `Inject[T]` or a parameter instead.
