@@ -79,6 +79,23 @@ serving:
 An editor that reads `$schema` validates the file against it. The server ignores the line; it is
 the only key it ignores.
 
+## Keep the wiki's reference pages current
+
+The Tools, Configuration and Endpoints pages are written from the server, so the wiki workflow
+checks them like the generated files:
+
+```yaml
+- name: Reference pages are current
+  run: python -m kubed.mcp.docs app:mcp --check --wiki wiki
+```
+
+Write them with `--write` in place of `--check`. Hand-written text goes in
+`notes/Tools.notes.md` (or `Configuration`, `Endpoints`), and follows the page after a `---` line.
+`--check` lists each stale page and exits 1; other pages in the wiki are left alone. A server's
+own page, such as one page per action, comes from a function `(server, document) -> {file: text}`
+named with `--pages module:attribute`; the document is the OpenAPI document. A page named twice
+exits 2.
+
 ## Probe it from Kubernetes
 
 Every server answers three probes without auth, from what its components report: `/started` is 200
