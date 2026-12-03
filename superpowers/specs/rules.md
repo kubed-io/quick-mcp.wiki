@@ -134,7 +134,7 @@ another name or trigger, fails that rule for that view, as PLUG-59 fails a skill
 (PLUG-60) writes `${CLAUDE_PLUGIN_ROOT}/<path>` and a qualified skill name in a rule as it does in a
 command, so a rule names a skill by its `skill://` address.
 
-**RUL-14.** *(proposed)* `rule://` is reserved as PLUG-72 reserves the plugins' other schemes. Once
+**RUL-14.** `rule://` is reserved as PLUG-72 reserves the plugins' other schemes. Once
 the server has a plugin, `mcp.resource` refuses it, and a server that has its own resource under it
 cannot serve its first plugin.
 

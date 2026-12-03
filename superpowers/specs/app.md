@@ -55,7 +55,7 @@ from (CFG-12). `loaded` is a config `load_config()` loaded, and the server is bu
 `mcp.add_transform` and `mcp.custom_route` are FastMCP's own methods of `mcp.server`, so each takes
 what FastMCP takes and a decorator returns the function it was given. `mcp.resource` has FastMCP's
 signature and passes what it is given through to `mcp.server.resource`, except that it refuses
-`prompts://` and `agents://` once the server has a plugin (PLUG-72). `mcp.tool` has FastMCP's
+`prompt://`, `agent://` and `rule://` once the server has a plugin (PLUG-72). `mcp.tool` has FastMCP's
 signature and passes what it is given through to `mcp.server.tool`, except that it refuses
 `list_resources` and `read_resource` once the server has a plugin (DLV-7).
 

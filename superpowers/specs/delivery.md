@@ -165,8 +165,8 @@ a provider (`add_provider`), is not checked.
 
 **DLV-8.** `resources/list` shows the kinds `X-MCP-Listed` names, as the request resolved it
 (DLV-3): for `skills`, one row per skill (SKL-8), the plugins' and those of each catalogue the
-server serves with `skills.serve` alike; for `prompts`, one row per prompt, its `prompts://` file;
-for `agents`, one row per agent, its `agents://` file. A prompt's or agent's row is the row its
+server serves with `skills.serve` alike; for `prompts`, one row per prompt, its `prompt://` file;
+for `agents`, one row per agent, its `agent://` file. A prompt's or agent's row is the row its
 folder lists it by (PLUG-68), its description and `_meta` included. Folders and indexes are never
 listed. The server's other own resources, those no plugin serves and no `skills.serve` catalogue
 holds, are always listed. `prompts/list`, `skills/list` and `agents/list` do not change with it:

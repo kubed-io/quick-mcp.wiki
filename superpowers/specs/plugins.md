@@ -215,7 +215,7 @@ inside `superpowers/tidy`. So when one plugin under `superpowers` serves the ski
 plugin under `superpowers/tidy` or `superpowers/tidy/more` never share a set: whichever enters it
 second is refused, whether or not the second serves a skill. A nested skill's files are supporting
 files of the skill around it (SEP-2640), so one plugin's skills would otherwise become part of
-another's. `prompts://` and `agents://` folders merge across plugins, and their files are claimed
+another's. `prompt://` and `agent://` folders merge across plugins, and their files are claimed
 one address at a time (PLUG-66), so they refuse no namespace.
 
 ## Skills
@@ -453,7 +453,7 @@ rewritten bytes. With no rewriter, a build serves the files as read.
 | `namespace` | the namespace it is served under |
 | `kind` | `skill`, `command`, `agent` or `index` |
 | `path` | the file's path in its plugin, root-relative; for an index, its folder's |
-| `uri` | the address it is served at: its `skill://`, `prompts://` or `agents://` URI; for an index, the index's own |
+| `uri` | the address it is served at: its `skill://`, `prompt://` or `agent://` URI; for an index, the index's own |
 | `view` | the view's key, None without a view |
 | `admitted` | the plugins the view admits, in the order served |
 | `skills` | each skill folder `plugin` serves, its root-relative path (`""` for the root itself) to the folder's `skill://` URI |
@@ -550,15 +550,15 @@ reports renames on `/health` (its AGT-14) from it.
 
 ## Prompts and agents as resources
 
-**PLUG-66.** Each served prompt is also the resource `prompts://<namespace>/<path>`,
-and each served agent the resource `agents://<namespace>/<path>`. Addresses are by file, while
+**PLUG-66.** Each served prompt is also the resource `prompt://<namespace>/<path>`,
+and each served agent the resource `agent://<namespace>/<path>`. Addresses are by file, while
 names are by stem (PLUG-22, PLUG-28):
 - `<path>` is the file's path below the commands or agents folder it was read from;
 - a file the manifest lists by name is at its path below that kind's conventional folder
   (`commands/`, `agents/`) when it is inside it, and below the plugin root otherwise: a listed
-  `./extra/x.md` is `prompts://<namespace>/extra/x.md`, the prompt `x`;
+  `./extra/x.md` is `prompt://<namespace>/extra/x.md`, the prompt `x`;
 - an address keeps its file's name: `x.prompt.md`, the prompt `x` (PLUG-62), is at `…/x.prompt.md`;
-- an agent served as `<name>@<plugin>` (PLUG-64) is at `agents://<namespace>/<name>@<plugin>.md`,
+- an agent served as `<name>@<plugin>` (PLUG-64) is at `agent://<namespace>/<name>@<plugin>.md`,
   its served name, and a plugin that gets the plain name back (PLUG-50) has its file's address back.
 
 An address is percent-quoted as a skill's URI is, with `/` and `@` kept. No address has a `.` or
@@ -582,8 +582,8 @@ and by default they are not. They always read by their exact URI, under the view
 
 **PLUG-68.** Every folder a served prompt or agent file sits in is a directory
 resource, with its children and its two index files, as a skill's folders are (SKL-11 to SKL-18).
-The top folder is the namespace: for `grafana/loki`, `prompts://grafana/loki` is a folder, and
-`prompts://grafana` is one only when a plugin under `grafana` serves a prompt. A folder's children
+The top folder is the namespace: for `grafana/loki`, `prompt://grafana/loki` is a folder, and
+`prompt://grafana` is one only when a plugin under `grafana` serves a prompt. A folder's children
 are the files and folders directly in it, from every plugin the view admits, sorted by URI:
 - a file's row is its resource: its MCP name, its prompt's or agent's description, `text/markdown`,
   and its `_meta` (PLUG-69, PLUG-70);
@@ -614,23 +614,23 @@ folder's `_index.json` holds it and in `resources/directory/read`. That holds:
 The keys are read from the served file's frontmatter, so a reader's `Prompt` (PLUG-62) has them
 too. A file without a header that parses as a mapping adds none, and a value that does not
 survive a trip through JSON is left out. A reader registers every prompt by walking the
-namespace's folders from `prompts://<namespace>/_index.json`, and takes all of it from those reads.
+namespace's folders from `prompt://<namespace>/_index.json`, and takes all of it from those reads.
 
 **PLUG-70.** Each agent's row, in the same places, has as `_meta` everything
 `agents/get` gives as the agent's `_meta` (PLUG-31): `io.kubed/agent` (PLUG-33) with the agent's
 MCP `name` added, and the server's own keys (PLUG-73). A reader registers every agent by walking
-the namespace's folders from `agents://<namespace>/_index.json`.
+the namespace's folders from `agent://<namespace>/_index.json`.
 
 **PLUG-71.** The extensions are unchanged by these resources: `agents/list`,
 `agents/get` and `prompts/get` answer as before, from the same files.
 
-**PLUG-72.** `prompts://` and `agents://` are reserved in a server that has a plugin:
-- once the server has a plugin, `mcp.resource` refuses a resource or template under either
-  scheme, compared in lowercase, with a `ValueError`;
-- a server that already has a resource or template of its own under either scheme cannot serve
+**PLUG-72.** `prompt://`, `agent://` and `rule://` are reserved in a server that has a plugin:
+- once the server has a plugin, `mcp.resource` refuses a resource or template under any of
+  them, compared in lowercase, with a `ValueError`;
+- a server that already has a resource or template of its own under any of them cannot serve
   its first plugin: `add_plugin` and `staging.add` refuse it (PLUG-3), and so does
   `mcp.serve(staging)`, with the reason
-  `the server has its own resource at <uri>, and prompts:// and agents:// are the plugins'`.
+  `the server has its own resource at <uri>, and prompt://, agent:// and rule:// are the plugins'`.
 
 The first plugin's check reads the server's own resources and templates, those added on
 `mcp.server` directly included. Resources that a server brings through `add_provider`, or adds on
@@ -638,7 +638,7 @@ The first plugin's check reads the server's own resources and templates, those a
 
 ## Rules, and one scheme name per kind
 
-**PLUG-77.** *(proposed)* A prompt's resource is `prompt://<namespace>/<path>` and an agent's is
+**PLUG-77.** A prompt's resource is `prompt://<namespace>/<path>` and an agent's is
 `agent://<namespace>/<path>`, singular as a skill's `skill://` is and a rule's `rule://` (RUL-8).
 Everything else PLUG-66 to PLUG-72 say holds as it is. This replaces `prompts://` and `agents://`
 wherever the spec names them: PLUG-57, PLUG-66 to PLUG-72, PLUG-76, APP-4, DLV-8, GW-4, GW-5

@@ -268,8 +268,8 @@ labelled `mcp.resource.template`.
   | a skill's `_manifest` | `skill://{library}/{path}/_manifest` |
   | a skill folder's index, the skill's own root included | `skill://{library}/{path}/_index.md`, `skill://{library}/{path}/_index.json` |
   | any other file of a skill | `skill://{library}/{path}` |
-  | a prompt or agent file | `prompts://{library}/{path}`, `agents://{library}/{path}` |
-  | a prompt or agent folder's index | `prompts://{library}/{path}/_index.md`, `prompts://{library}/{path}/_index.json`, and the same for `agents://` |
+  | a prompt or agent file | `prompt://{library}/{path}`, `agent://{library}/{path}` |
+  | a prompt or agent folder's index | `prompt://{library}/{path}/_index.md`, `prompt://{library}/{path}/_index.json`, and the same for `agent://` |
 
   The root's `SKILL.md` and `_manifest` take their own patterns. A `SKILL.md` or `_manifest` in a
   subfolder is any other file.
