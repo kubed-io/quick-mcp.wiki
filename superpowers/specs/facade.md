@@ -38,7 +38,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 | `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
 | `kubed.mcp.openapi` | `OpenAPI`, `Param`, `tool` ([openapi](openapi.md), OAS-4, OAS-8) |
 | `kubed.mcp.skills` | `Skill`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
-| `kubed.mcp.store` | `Store`, `StoreConflict`, `StoreSettings`, `StoreUnavailable` |
+| `kubed.mcp.store` | `Engine`, `MemoryEngine`, `RedisEngine`, `STORES`, `Store`, `StoreConflict`, `StoreSettings`, `StoreUnavailable` |
 | `kubed.mcp.tasks` | `Docket`, `TasksComponent`, `TasksSettings`, `heartbeat` |
 
 **FAC-3.** A re-export is the same object as FastMCP's or the SDK's, so `isinstance` and pydantic
@@ -97,8 +97,8 @@ built-ins' module those, the config module, `kubed.mcp.components`, `kubed.mcp.t
 module, and no engine until a `Store` is built. `kubed.mcp.bus` imports the standard library and
 `kubed.mcp.store` only.
 
-**FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict` and
-`StoreUnavailable`, and `kubed.mcp` exports `StoreSettings` beside the other built-ins' settings.
+**FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict`,
+`StoreUnavailable`, and the engines: `Engine`, `MemoryEngine`, `RedisEngine` and `STORES`, and `kubed.mcp` exports `StoreSettings` beside the other built-ins' settings.
 `kubed.mcp.tasks` exports `TasksComponent`, `TasksSettings` and `heartbeat`, and re-exports Docket's
 `Docket` for `Inject[Docket]` (QUE-2). `kubed.mcp.bus` exports `Bus`, and `kubed.mcp.queue` exports
 `Inbox` *(proposed)* until built. Each needs its extra (PKG-23, FAC-6) only when it is used:
