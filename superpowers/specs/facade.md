@@ -93,12 +93,15 @@ importing it. At module level, `kubed.mcp.components` imports only pydantic and 
 library, `kubed.mcp.telemetry` and `kubed.mcp.logs` each those and the config module, and the
 built-ins' module those, the config module, `kubed.mcp.components`, `kubed.mcp.telemetry` and
 `kubed.mcp.logs`. The config module imports only pydantic, PyYAML, the standard library and
-`kubed.mcp.components`. `kubed.mcp.store` imports only the standard library and the built-ins'
-module, and no engine until a `Store` is built. `kubed.mcp.bus` imports the standard library and
-`kubed.mcp.store` only.
+`kubed.mcp.components`. `kubed.mcp.entrypoints` imports only the standard library at module level.
+`kubed.mcp.store` imports only the standard library, the built-ins' module and
+`kubed.mcp.entrypoints`, and no engine until a `Store` is built, so importing it loads no FastMCP,
+anyio or Redis module. `kubed.mcp.bus` imports the standard library, `kubed.mcp.store` and
+`kubed.mcp.entrypoints` only.
 
 **FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict`,
-`StoreUnavailable`, and the engines: `Engine`, `MemoryEngine`, `RedisEngine` and `STORES`, and `kubed.mcp` exports `StoreSettings` beside the other built-ins' settings.
+`StoreUnavailable`, and the engines: `Engine`, `MemoryEngine`, `RedisEngine` and `STORES`, and
+`kubed.mcp` exports `StoreSettings` beside the other built-ins' settings.
 `kubed.mcp.tasks` exports `TasksComponent`, `TasksSettings` and `heartbeat`, and re-exports Docket's
 `Docket` for `Inject[Docket]` (QUE-2). `kubed.mcp.bus` exports `Bus`, and `kubed.mcp.queue` exports
 `Inbox` *(proposed)* until built. Each needs its extra (PKG-23, FAC-6) only when it is used:

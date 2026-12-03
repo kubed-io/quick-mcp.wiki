@@ -24,8 +24,8 @@ runs is `[project.scripts]`, the [CLI](cli.md)'s, and not a group.
 
 ## Groups
 
-**ENT-2.** `Group(name, *, base=None, name_attr=None, scheme_attr=None,
-lifetime="singleton", required=False)` declares a group. `name` is the entry-point group, named
+**ENT-2.** `Group(name, *, base=None, name_attr=None, scheme_attr=None, lifetime="singleton",
+required=False, distribution=None)` declares a group. `name` is the entry-point group, named
 `<what>.<project>.kubed.io`, such as `backends.hotline.kubed.io` or `stores.mcp.kubed.io`.
 - `base`, when given, is the class each implementation subclasses; with None, an implementation
   is any callable.
@@ -33,30 +33,36 @@ lifetime="singleton", required=False)` declares a group. `name` is the entry-poi
 - `scheme_attr`, when given, names a class attribute that lists the URL schemes the class
   answers, for a scheme an entry's name can't spell (`git+https`).
 - `lifetime` is `"singleton"` or `"transient"`.
-- With `required`, an empty group is an error that says to install the server's distribution
-  (`pip install -e .` in a checkout), because entry points exist only once it is installed.
+- With `required`, an empty group is an error that says to install the group's `distribution`, or
+  the server's when it has none (`pip install -e .` in a checkout), because entry points exist
+  only once it is installed.
 
 Constructing a `Group` reads nothing and imports nothing.
 
-**ENT-3.** `group.names` is the sorted set of the names installed and added. It is
-read from the distributions' metadata, once per `Group`, and imports no implementation.
+**ENT-3.** `group.names` is the sorted set of the names installed and added. It is read from the
+distributions' metadata, once per `Group`, and imports no implementation. `group.schemes` is those
+names and every scheme an implementation's `scheme_attr` lists, sorted; it imports the
+implementations and leaves out one that fails to import.
 
 **ENT-4.** `group.get(name)` imports and checks one implementation and returns it.
 Each implementation is imported once per process. `group.discover()` does the same for every
 name and returns a mapping of name to implementation, in name order. `group.for_url(url)` is
-`get` of the URL's scheme, or of the implementation whose `scheme_attr` lists it.
+`get` of the URL's scheme, or of the implementation whose `scheme_attr` lists it. The search for a
+listed scheme goes past an implementation that fails to import, and is an error only when nothing
+matches (ENT-5).
 
-**ENT-5.** A name, a scheme or an implementation that can't be used is an error
-naming the group, the name and the distribution that registered it, never a config value. It
-also lists the names that are installed. These cases are errors:
+**ENT-5.** A name, a scheme or an implementation that can't be used is an error naming the group,
+the name and the distribution that registered it, never a config value. It also lists the names that
+are installed. These cases are errors:
 - the name isn't installed or added: `LookupError`;
 - the entry fails to import: `ImportError`, with the import's error as its cause;
 - the loaded object isn't a subclass of `base`, or its `name_attr` doesn't equal the entry's name:
   `TypeError`;
 - two distributions register one name: `TypeError` naming both distributions.
 
-Nothing is skipped with a warning. A server whose config names an implementation that is broken
-doesn't start.
+A search by scheme that matches nothing is a `LookupError` that also names the implementations that
+failed to import, chained to the error when there is one. Nothing is skipped with a warning. A
+server whose config names an implementation that is broken doesn't start.
 
 **ENT-6.** `group.union(attr, *, discriminator)` is the type a config field takes
 when each entry picks its implementation: the models each implementation names in its `attr`
@@ -87,19 +93,26 @@ injected (DI-13). A group with no `base` can't be added: that is a `TypeError`. 
 once serving has started is a `RuntimeError`: the groups are fixed before the first call.
 Adding two groups with one `base` is a `ValueError`.
 
-**ENT-10.** `await implementations.load(name)` returns the implementation registered
-as `name`, built by the container with the implementation's class as its key. A singleton is
-built once and kept until shutdown; a transient is built once per call, as DI-8 says. `name` is
-data, from a config entry or a URL, and only names in the group are answered (ENT-5).
-`implementations.names` is the group's names. A depender is checked by DI-9 against the group's
-lifetime, so a singleton can't take `Implementations` of a transient group.
+**ENT-10.** `await implementations.load(name)` returns the implementation registered as `name`,
+built by the container with the implementation's class as its key. A singleton is built once and
+kept until shutdown; a transient is built once per call, as DI-8 says. `name` is data, from a config
+entry or a URL, and only names in the group are answered (ENT-5). `await
+implementations.load_url(url)` does the same for the implementation the URL's scheme names (ENT-4).
+`implementations.names` is the group's names. An implementation the container can't build is a
+`TypeError` naming the group, the implementation and the distribution that registered it. A depender
+is checked by DI-9 against the group's lifetime, so a singleton can't take `Implementations` of a
+transient group.
 
 ## Inside kubed-mcp
 
 **ENT-11.** The store's engines are the group `stores.mcp.kubed.io`, and kubed-mcp registers
-`memory`, `redis` and `rediss` in it; an unknown `store.url` scheme lists the installed schemes.
-Plugin loaders are the group `loaders.mcp.kubed.io`, beside `mcp.add_loader` (PLUG-9), and
-kubed-mcp registers `file` in it. The group has no `base`, because `PluginLoader` is a protocol.
+`memory`, `redis` and `rediss` in it; an unknown `store.url` scheme lists the installed schemes. The
+server's `Store` and `Bus` get their engine from `Implementations[Engine]`, so an engine takes what
+it needs by annotation (ENT-1). Plugin loaders are the group `loaders.mcp.kubed.io`, beside
+`mcp.add_loader` (PLUG-9), and kubed-mcp registers `file` in it. The group has no `base`, because
+`PluginLoader` is a protocol. A loader is built when an address first needs it, with no event loop,
+so its parameters are values, singletons already built, or sync factories; a parameter that needs
+the loop, such as `Store`, is refused with the group and the distribution named.
 The inbox's engines are not a group yet (QUE-7).
 
 ## Not here
