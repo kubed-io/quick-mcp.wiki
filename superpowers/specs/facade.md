@@ -94,7 +94,7 @@ re-exports Docket's `Docket` for `Inject[Docket]` (QUE-2). Each needs its extra 
 when it is used: importing the module never fails, and building what needs the extra raises the
 `ImportError` that names it.
 
-**FAC-13.** *(proposed)* `kubed.mcp` exports `Cli`, `Command`, `ConfigError`, `Refused` ([cli](cli.md)),
-`Logs` and `LoggingSettings` ([logging](logging.md)), `OpenAPISettings` ([openapi](openapi.md)),
-`HealthSettings` and `Readiness` ([health](health.md)). `kubed.mcp.openapi` exports `tool` and
-`OpenAPI`. Importing `kubed.mcp.cli` imports no FastMCP until a command's stage needs it (CLI-4).
+**FAC-13.** `kubed.mcp` exports `Cli`, `Command`, `ConfigError`, `Refused` ([cli](cli.md)), `Logs`
+and `LoggingSettings` ([logging](logging.md)). *(proposed)* It also exports `OpenAPISettings`
+([openapi](openapi.md)), `HealthSettings` and `Readiness` ([health](health.md)), and
+`kubed.mcp.openapi` exports `tool` and `OpenAPI`. Importing `kubed.mcp.cli` imports no FastMCP until a command's stage needs it (CLI-4).

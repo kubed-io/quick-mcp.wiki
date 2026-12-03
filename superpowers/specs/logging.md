@@ -36,7 +36,7 @@ compose with this setup unchanged.
 
 ## The setup
 
-**LOG-3.** *(proposed)* The setup runs once per process, before the server is built (CLI-8):
+**LOG-3.** The setup runs once per process, before the server is built (CLI-8):
 - **Root:** the first setup in a process replaces root's handlers by one stderr handler in `format`,
   and sets root to `level`. The handler has no level of its own, so `levels` can open a logger below
   root's. A later setup updates that handler and adds none. Logs never go

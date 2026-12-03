@@ -95,9 +95,9 @@ env names and flags are taken as CMP-4 says, and `hooks` accepts `store` (CMP-6)
 
 **CMP-8.** *(proposed)* Every server has two more built-ins: **openapi** (`OpenAPISettings`, OAS-10)
 and **health** (`HealthSettings`, HLT-7). Their keys, env names and flags are taken as CMP-4 says,
-and `hooks` accepts each of them. A component gains three optional members: `health(section)` and
-`ready(section)` ([health](health.md), HLT-2), and `commands`, the subcommands it adds to the CLI
-([cli](cli.md), CLI-5).
+and `hooks` accepts each of them. A component gains two optional members: `health(section)` and
+`ready(section)` ([health](health.md), HLT-2). A component also has `commands`, the subcommands it
+adds to the CLI ([cli](cli.md), CLI-5); that member is built.
 
 ## The escape hatch
 
