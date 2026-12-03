@@ -59,7 +59,8 @@ itself subclasses the root section, so the root's validators run on it as well.
 dotted path and its source. Every model a section reaches must forbid unknown keys
 (`extra="forbid"`, as `Config`, a public base, does). One that doesn't, or a dataclass or
 `TypedDict` among them, is refused at registration with a `TypeError` naming the class and the
-field's path.
+field's path. The one exception is a top-level `$schema` key in a config file, which names the
+file's schema for an editor and is ignored (OAS-13).
 
 ## Items and sources
 
@@ -175,7 +176,7 @@ below the item: no value, key or index. A server's own validator's message is ke
 - The source is the highest one holding the path. An unknown key is attributed to the source that
   holds it.
 - One load reports every error it finds, those from arguments and env vars included, in one
-  `ValueError`.
+  `ConfigError`, a `ValueError` (`kubed.mcp.ConfigError`).
 - An unknown or abbreviated flag, a flag without its value, or a positional argument is one of
   those errors, and never ends the process. An unknown flag is named, and the value after it is
   never shown. A positional is counted, never quoted. A short or malformed flag is a positional, so
@@ -197,15 +198,16 @@ description, and its `env` and `arg` are named as written. A sensitive field is 
 `sensitive`, and the schema never writes its default. It also leaves out a default that is a JSON
 object or sits on a field whose type reaches another schema (a model or an enum, alone or with
 `None`), and a sensitive field's examples. Every section and every model a section reaches has
-`additionalProperties: false`. Writing it imports no FastMCP (FAC-11), so a command that never
+`additionalProperties: false`. The root's first property is `$schema`, a string, so a file that
+names its schema validates. Writing it imports no FastMCP (FAC-11), so a command that never
 serves can write it.
 
 `hooked` names the built-ins a server supplies through `hooks=` (CMP-6), and composes as that
 server does: those sections stay in the schema, but their properties, at any depth, have no `env`
 or `arg`, and their names aren't checked against the others'. A model that a section not hooked
 reaches too keeps its names. A key that isn't a built-in's is a `ValueError`, `hooked= takes a
-built-in's key, one of 'serving', 'telemetry', 'delivery', 'store'; got 'recording'`, and a bare
-`str` is a `TypeError`.
+built-in's key, one of 'serving', 'telemetry', 'delivery', 'logging', 'openapi', 'health',
+'store'; got 'recording'`, and a bare `str` is a `TypeError`.
 
 ## Injection and tests
 
@@ -242,7 +244,7 @@ For an operator. This states no rule the rows above don't.
 
 **The file.** One YAML file holds the whole config, keyed as the config is: the root section's
 items at the top, and each section's under its key, the built-ins' `serving`, `telemetry`,
-`delivery` and `store` included.
+`delivery`, `logging`, `openapi`, `health` and `store` included.
 
 ```yaml
 grid_url: https://grid.example.com
@@ -259,7 +261,7 @@ a file that is named but can't be used fails the load.
 **Env vars and flags.** An item has an env var or a flag only when the server declares one, and the
 name is used exactly as declared. The server's config schema, `config_schema()`, lists them as each
 property's `env` and `arg`, and every server has the built-ins' (`TRANSPORT`, `HOST`, `PORT`,
-`LOG_LEVEL`, `GRACEFUL_TIMEOUT`, `TELEMETRY_*`, `DELIVERY_*` and `STORE_*`, in
+`GRACEFUL_TIMEOUT`, `TELEMETRY_*`, `DELIVERY_*`, `LOG_*`, `OPENAPI_*`, `HEALTH_*` and `STORE_*`, in
 [components](components.md#the-built-ins-settings)). A flag's value follows it, `--port 9000`, or
 follows `=`, `--port=9000`. A value that starts with `-` is written with `=`, `--port=-1` or
 `--token=-s3cret`: written apart, `--token -s3cret` reads as two flags, and the first has no value.
@@ -337,7 +339,7 @@ This module is a script, so its arguments are the server's. A module another pro
 as pytest, `fastmcp run` or `fastmcp inspect`, builds its server without `argv=`, or builds it in
 its `main()` or under `if __name__ == "__main__":`, because that program's arguments aren't the
 server's. The boot line shows when the server starts, at `INFO`, the level `run()` sets on the
-root logger unless `serving.log_level` says otherwise (APP-9).
+root logger unless `logging.level` says otherwise (APP-9, LOG-2).
 
 A server with a parser of its own passes what that parser leaves, such as the rest from
 `parse_known_args()`. `--help`, subcommands, and exiting on a config error are the server's:
@@ -378,9 +380,13 @@ reaches the same validator as a list, so it handles both.
 `mcp.config_sources["recording.tags"]` is `Source(kind="env", name="RECORDING_TAGS")`, and its
 string is `env RECORDING_TAGS`.
 
-**CFG-19.** *(proposed)* The boot line (CFG-11) writes the userinfo of every `scheme://user@` it
-finds as `***`, anywhere in any string value, sensitive or not, a host or none:
-`redis://***@cache:6379/2`, and `--proxy-server=http://***@proxy:3128` inside a list. A `password`
-or `token` query value is written `***` too. So a server needs no filter of its own to keep a URL's
-credentials out of its first log line. A credential with no scheme, such as `user:pass@proxy:3128`,
-is no URL: its field is marked sensitive.
+**CFG-19.** The boot line (CFG-11) writes the userinfo of every `scheme://user@` it finds as `***`,
+anywhere in any string value, sensitive or not, a host or none:
+`redis://***@cache.example.com:6379/2`, and `--proxy-server=http://***@proxy:3128` inside a list.
+A query value named `username` or `token`, or whose name ends in `password` (`ssl_password`),
+in any case, is written `***` too: the store's rule. Each `scheme://` segment runs to the next
+whitespace or the next `scheme://`, and its userinfo is everything from `://` to its last `@`, so
+`http://u@a,http://v@b` masks both, and a `/`, `?` or `#` in a password ends nothing early. An `@`
+in a path makes the host masked too: a line may be over-masked, and is never leaked. So a server
+needs no filter of its own to keep a URL's credentials out of its first log line. A credential with
+no scheme, such as `user:pass@proxy:3128`, is no URL: its field is marked sensitive.

@@ -29,9 +29,11 @@ its logging configuration belong to that server, but for the root logger's level
 ## The object
 
 **APP-2.** `QuickMCP(name, *, loaded=None, sections=None, components=None, hooks=None, config=None,
-argv=None, environ=None, header_prefix=None, **fastmcp_options)` builds one FastMCP server, named
-`name`, with `fastmcp_options` passed through unchanged. `header_prefix` names the server's own
-headers (DLV-16). `mcp.server` is that instance, public, for what `QuickMCP` does not cover.
+argv=None, environ=None, header_prefix=None, distribution=None, **fastmcp_options)` builds one
+FastMCP server, named `name`, with `fastmcp_options` passed through unchanged. `header_prefix`
+names the server's own headers (DLV-16). `distribution` names the Python distribution the server
+describes itself from (OAS-15), and `mcp.distribution` reads it back. `mcp.server` is that
+instance, public, for what `QuickMCP` does not cover.
 `QuickMCP` wraps FastMCP and never subclasses it.
 
 `mcp.auth` is the server's auth provider, `mcp.server.auth`, and None serves without auth. It may be
@@ -63,10 +65,12 @@ signature and passes what it is given through to `mcp.server.tool`, except that 
 1. marks serving as started (APP-2);
 2. logs the config's boot line (CFG-11);
 3. starts each component in order, the built-ins first (CMP-3);
-4. warms FastMCP's session-state store, so a session's first request doesn't load it;
-5. runs a `lifespan` option as the server's own lifespan;
-6. stops the started components in reverse;
-7. runs the container's shutdown (DI-10) last.
+4. marks the server started, once every start has returned, which `/started` and `/ready` read
+   (HLT-3, HLT-5);
+5. warms FastMCP's session-state store, so a session's first request doesn't load it;
+6. runs a `lifespan` option as the server's own lifespan;
+7. marks the server no longer started, then stops the started components in reverse;
+8. runs the container's shutdown (DI-10) last.
 
 The container's shutdown runs also when a start or the lifespan fails. A start that fails stops the
 components already started, the server's own lifespan doesn't run, and the boot fails with its
@@ -83,8 +87,11 @@ middleware and handler inside it sees the same call.
 
 **APP-13.** `mcp.websocket_route(path, endpoint, *, name=None)` serves a Starlette WebSocket endpoint
 at `path` on the HTTP app, beside the custom routes. `path` is used as given, as `custom_route`'s
-is, so a prefix is the caller's to put in it. It is the one place `QuickMCP` touches FastMCP's
-private route list, which has no public way to add a WebSocket route. Nothing is served on stdio.
+is, so a prefix is the caller's to put in it. It is one of three places `QuickMCP` touches
+FastMCP's private route list, which has no public way to add a WebSocket route; the other two read
+the routes served with `custom_route`: the OpenAPI document's, to warn of those it leaves out
+(OAS-5), and the health built-in's start, to refuse a route on a probe's path (HLT-6).
+Nothing is served on stdio.
 
 **APP-14.** `await mcp.get_tool(name)` is FastMCP's own, passed through: the tool as registered, with
 its full schema and none of what a caller is shown, or None. It is never built from `list_tools`,
@@ -96,37 +103,47 @@ the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s 
 `mcp.binary_pointer(fn)` says where a binary's link is listed (DLV-6).
 `mcp.delivery_default(fn)` sets a client's defaults from its `clientInfo` (DLV-14).
 `mcp.instructions(fn)` writes the instructions per request (DLV-11).
+`mcp.route(method, path, ...)` serves a described route (OAS-2) and `mcp.schema(model)` registers a
+model the OpenAPI document describes (OAS-3).
 
 ## Running
 
-**APP-7.** `run()` reads the `serving` section (CMP-4): `transport`, `host`, `port`,
-`log_level` and `graceful_timeout`, as the config loaded them at construction.
+**APP-7.** `run()` reads the `serving` section (CMP-4): `transport`, `host`, `port` and
+`graceful_timeout`, and the `logging` section (LOG-2), as the config loaded them at construction.
+
+SIGTERM, Kubernetes' stop, is a clean stop on both transports: on the main thread, with SIGTERM's
+handler the default, `run()` has it unwind the serving, so every component's stop runs, and `run()`
+returns. The previous handler is put back when it does. uvicorn's graceful stop is unchanged.
+Without this, uvicorn raises SIGTERM again inside FastMCP's lifespan and the process dies with -15
+before any stop runs.
 
 **APP-8.** `mcp.run(**http_options)` takes no serving settings of its own. A `transport`, `host`,
 `port`, `log_level` or `show_banner` in `http_options` is a `TypeError` before anything runs, and
 serving hasn't started. It names the key and where it is set: `run() takes no 'port': set
 serving.port in the config (PORT, --port, a serving: file key) or through hooks={'serving': ...}`,
-or for `show_banner`, `run() takes no 'show_banner': no banner is ever printed`. A
-`uvicorn_config` holding `timeout_graceful_shutdown` is the same `TypeError`: `run() takes no
+or for `show_banner`, `run() takes no 'show_banner': no banner is ever printed`. A `log_level` says
+`run() takes no 'log_level': set logging.level in the config (LOG_LEVEL, --log-level, a logging:
+file key) or through hooks={'logging': ...}`. A `uvicorn_config` holding
+`timeout_graceful_shutdown` is the same `TypeError`: `run() takes no
 uvicorn_config['timeout_graceful_shutdown']: set serving.graceful_timeout in the config
-(GRACEFUL_TIMEOUT, --graceful-timeout, a serving: file key) or through hooks={'serving': ...}`.
+(GRACEFUL_TIMEOUT, --graceful-timeout, a serving: file key) or through hooks={'serving': ...}`. So
+is one holding `log_config` or `log_level`, which names `logging.level` as above.
 Serving starts when it is called, so `mcp.auth` is fixed from then on (APP-2).
 
-**APP-9.** Before serving, `run()` sets the root logger's level from `log_level`. It calls
-`logging.basicConfig()` first when the root logger has no handler, and adds none when it has one.
-Nothing is set on logging at construction. `run()` then removes every handler on the `fastmcp`
-logger and makes it propagate, so FastMCP's records reach whatever handlers the server configured.
+**APP-9.** Before serving, `run()` sets logging up as LOG-3's embedded clause says: the root
+logger's level from `logging.level`, a handler only on a root that has none, and the libraries'
+loggers made to propagate to root. Nothing is set on logging at construction.
 
-**APP-10.** On `stdio`, `run()` serves with `transport="stdio"` and `show_banner=False`, and
-nothing else. On any other transport it serves with that transport, `host`, `port` and
-`show_banner=False`, plus `http_options`. Its `uvicorn_config` is the caller's, with
-`timeout_graceful_shutdown` set to `graceful_timeout`. Its `middleware` is the listen-ender
-(APP-15) first, then the caller's. The rest of `http_options`, such as `path`, is unchanged.
-No banner is ever printed, so FastMCP never asks PyPI for a newer release at start.
+**APP-10.** On `stdio`, `run()` serves with `transport="stdio"` and `show_banner=False`, and nothing
+else. On any other transport it serves with that transport, `host`, `port` and `show_banner=False`,
+plus `http_options`. Its `uvicorn_config` is the caller's, with `timeout_graceful_shutdown` set to
+`graceful_timeout` and `log_config` None (APP-16). Its `middleware` is the listen-ender (APP-15)
+first, then the caller's. The rest of `http_options`, such as `path`, is unchanged. No banner is
+ever printed, so FastMCP never asks PyPI for a newer release at start.
 
 **APP-11.** `run()` never passes a log level to FastMCP: given one, FastMCP's run puts its own
-handlers back on the `fastmcp` logger, undoing APP-9. It also stops that logger propagating, for the
-life of the process.
+handlers back on the `fastmcp` logger, undoing APP-9's setup. It also stops that logger propagating,
+for the life of the process.
 
 **APP-15.** On HTTP, open `subscriptions/listen` streams end cleanly when the server begins to stop,
 on a stop signal: each gets a complete response with an empty final body, and nothing is logged
@@ -137,5 +154,5 @@ hooks uvicorn's signal handler, so a stop made by setting `should_exit` directly
 listen streams to uvicorn, which waits out the full `graceful_timeout` while one is open. A server
 that stops itself in code can set `graceful_timeout` lower.
 
-**APP-16.** *(proposed)* `run()` passes uvicorn `log_config=None` (LOG-3), and reads the level from
+**APP-16.** `run()` passes uvicorn `log_config=None` (LOG-3), and reads the level from
 `logging.level` (LOG-2), which replaces `serving.log_level`.
