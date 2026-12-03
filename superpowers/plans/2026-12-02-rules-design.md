@@ -142,7 +142,17 @@ Bash commands for `skill://` addresses. Extending it adds no new mod, settings b
 - The mod writes nothing to the workspace.
 
 An Antigravity client can take rules the same way through its hooks, or install them with an
-Antigravity bundle (BND-14). Which one is for the Antigravity bundle round to decide.
+Antigravity bundle (BND-14). Which one is for the Antigravity bundle round to decide. Tested live in
+the `agy` CLI 1.5.22 (2026-12-03):
+- an installed plugin's `always_on` rules and `rules/AGENTS.md` are inlined;
+- its `model_decision` rules are listed by path and description;
+- plugin rules count toward the 20,000-token rules budget;
+- **a `glob` rule never fires,** for a plugin or the workspace, on any read, edit, create or
+  `@file` mention;
+- **a `manual` rule can't be reached.**
+
+So in the CLI, even native rules need a hook-based client for the `glob` and `manual` triggers, as
+Claude Code does.
 
 ## The epic's parts, in order
 
