@@ -1,18 +1,22 @@
 # Gateway
 
 How a server serves through a gateway that multiplexes several servers on one connection, as
-agentgateway does. Such a gateway puts a target prefix in front of every address in the structured
-fields it passes through, `skill://x` becoming `kb+skill://x`, and refuses a read without it. It
-never rewrites text. So the server learns the prefix from the route, takes it off every address a
-client sends, and writes it into every address in the text it serves, and a link a model copies
-out of a served file reads through the gateway. This area covers the prefix input, the incoming
+agentgateway does. Such a gateway names its target in every address in the structured fields it
+passes through, and routes a read by it. A `skill://` address keeps its scheme and takes the target
+as its first segment, `skill://x` becoming `skill://kb/x`. Any other scheme takes the target and a
+`+` in front, `prompt://x` becoming `kb+prompt://x`. It never rewrites text. So the server learns
+the prefix from the route, takes it off every address a client sends, and writes it into every
+address in the text it serves the way the gateway writes it, and a link a model copies out of a
+served file is the same address the gateway lists. This area covers the prefix input, the incoming
 addresses and the outgoing text.
 
 ## Use cases
 
-- A model reads `kb+skill://grafana/loki/SKILL.md` through a gateway route, follows a link in its
-  body, and the link is `kb+skill://grafana/loki/references/logql.md`, which the gateway routes back
-  to the same server.
+- A model reads `skill://kb/grafana/loki/SKILL.md` through a gateway route, follows a link in its
+  body, and the link is `skill://kb/grafana/loki/references/logql.md`, the address the gateway
+  lists for that file, which it routes back to the same server.
+- A host that approves and verifies skills by address (SEP-2640) sees one address per file: the
+  one in `skills/list` and the one in the text are the same.
 - A folder's `_index.md`, a prompt's text, an agent's instructions and the server's instructions all
   carry the prefix, so nothing a model reads names an address the gateway refuses.
 - The same server on a direct connection, with no prefix, serves the same text without one, and a
@@ -53,7 +57,8 @@ provider sees the plain address:
 
 1. An address holding an escaped `/`, `%2F` or `%2f`, resolves to nothing, with or without a
    prefix. No escape is decoded here, and a provider that decoded one would find another address.
-2. The request's own prefix is taken off.
+2. The request's own prefix is taken off, in either of its forms (GW-13): `kb+skill://x` and
+   `skill://kb/x` are both `skill://x`.
 3. The address's dot segments are resolved, in its path alone: an empty or
    `.` segment goes, a `..` takes the segment before it, and a `..` with none before it resolves to
    nothing. A trailing `/` is kept, so it names no folder (SKL-11) and misses as it does without a
@@ -69,9 +74,9 @@ entry or children, whose URIs are structured (GW-8).
 ## Outgoing text
 
 **GW-5.** With a prefix, every address of a scheme the plugins serve (`skill://`,
-`prompt://`, `agent://`, `rule://`) in text a client reads is written `<prefix><address>`, except
-where the scheme follows a letter, digit, `+`, `-` or `.`, so `kb+skill://` and `myskill://`
-stay as they are. It is the last rewriter of every build (PLUG-56), so it runs after the
+`prompt://`, `agent://`, `rule://`) in text a client reads is written in the gateway's form
+(GW-13), except where the scheme follows a letter, digit, `+`, `-` or `.`, so `myskill://` and
+another target's `n8n+prompt://` stay as they are. It is the last rewriter of every build (PLUG-56), so it runs after the
 server's own and sees their addresses, and no rewriter of the server's sees its output. It runs
 over skill files, command, agent and rule files and folder indexes alike: a folder's `_index.md` and
 `_index.json` are rendered from the request's build and written as text, the URIs in
@@ -93,9 +98,8 @@ row's `uri` and `name`, a template's `uriTemplate`, a Skills entry's `uri` and e
 folder child's `uri`, and an agent's `_meta["io.kubed/agent"]` skills. A Skills entry's
 `frontmatter` is text and is prefixed, the same text its `SKILL.md` holds. A `_manifest` holds
 paths, not addresses, so it is the same with a prefix or without one, apart from the digests and
-sizes of the files the prefix changed. Behind agentgateway this waits on its 1.8 release, which
-prefixes a Skills entry's `uri` and each file's `uri` itself
-([#82](https://github.com/kubed-io/quick-mcp/issues/82)).
+sizes of the files the prefix changed. agentgateway writes a Skills entry's `uri` and each
+file's `uri` itself, from 1.8 on, in GW-13's form.
 
 **GW-9.** The resolved prefix is reported in `_meta["io.kubed/delivery"]` as DLV-12
 says.
@@ -109,9 +113,9 @@ not rewritten. A server whose own text names its own addresses behind a gateway 
 **GW-11.** `kubed.mcp.gateway.prefix()` returns the current request's prefix, resolved
 as GW-2 and GW-3 say, or None, and None outside a request. `kubed.mcp.gateway.prefixed(text,
 prefix)` returns `text` written by GW-5's rule under `prefix`, and `text` unchanged when `prefix` is
-None. `kubed.mcp.gateway.unprefixed(uri, prefix=None)` is its inverse for one address: `uri` less
-`prefix` when it starts with `prefix` and a scheme the plugins serve, and `uri` unchanged otherwise
-or when `prefix` is None. It resolves no dot segment and refuses no `%2F`, which are GW-4's other
+None. `kubed.mcp.gateway.unprefixed(uri, prefix=None)` is its inverse for one address: the plain
+address when `uri` is one of a scheme the plugins serve in either of `prefix`'s forms (GW-13), and
+`uri` unchanged otherwise or when `prefix` is None. It resolves no dot segment and refuses no `%2F`, which are GW-4's other
 steps, and GW-4 takes the request's prefix off with it. A `prefix` GW-3 refuses raises `ValueError`
 in either.
 
@@ -121,3 +125,23 @@ in either.
 `rules/get` and `resources/directory/read`, GW-5 writes it in served text, and GW-11's helpers treat
 it as they treat `skill://`. A rules entry's `uri` is structured and never prefixed (GW-8). Its
 `frontmatter` is text and is prefixed, the same text the rule's file holds.
+
+## The gateway's form
+
+**GW-13.** A prefix names a target: `kb+` is the target `kb`. Under it, an address is written as
+agentgateway (1.8 and later) writes it on a multiplexed route:
+
+| Plain | Written |
+|---|---|
+| `skill://grafana/loki/SKILL.md` | `skill://kb/grafana/loki/SKILL.md` |
+| `prompt://grafana/x.md`, `agent://…`, `rule://…` | `kb+prompt://grafana/x.md`, `kb+agent://…`, `kb+rule://…` |
+
+- An address already in either form of the request's prefix is not written again, so
+  `prefixed` is idempotent: `skill://kb/x` and `kb+skill://x` both come out `skill://kb/x`.
+  `kb+skill://` is the form before 1.8; the gateway still routes it, so a link a model kept from
+  an older build still reads, and text the server writes no longer carries it.
+- So under the prefix `kb+`, a `skill://kb/…` address is always taken as the target's, never as
+  the plain address of a plugin namespace named `kb`. A server behind a route names no namespace
+  after its own target.
+- A request with no prefix writes nothing and takes nothing off: on a direct connection
+  `skill://kb/x` is the plain address of the namespace `kb`.
