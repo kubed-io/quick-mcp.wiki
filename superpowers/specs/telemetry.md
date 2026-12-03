@@ -157,7 +157,7 @@ so warnings reach only the collector, and Python's `lastResort` no longer prints
 (TEL-21) and listings, first in the server's middleware, ahead of everything that can answer a
 request, with `user_id="omit"`. It then records `tools/call`, `prompts/get`, `resources/read`
 (TEL-21), and the listings `tools/list`, `resources/list`, `resources/templates/list`,
-`prompts/list`, `server/discover`, `skills/list` and `agents/list` on
+`prompts/list`, `server/discover`, `skills/list`, `agents/list` and `rules/list` on
 `mcp.server.operation.duration`, named and labelled by the OpenTelemetry MCP conventions. A listing
 carries `mcp.method.name` and no component name, cursor or URI, so its series are bounded by its
 method. A listing a tool makes through the server's middleware is recorded too. `skills/get`,
@@ -249,8 +249,8 @@ built on `QuickMCP` gets it, with no line of its own.
 labelled `mcp.resource.template`.
 
 - The plugin layer labels a read first, from the request's build. A read of a served prompt or
-  agent file, or of a URI below a served skill's root or below a folder of prompt or agent files, is
-  labelled by a pattern and two more attributes, never by its URI:
+  agent or rule file, or of a URI below a served skill's root or below a folder of prompt, agent
+  or rule files, is labelled by a pattern and two more attributes, never by its URI:
   - `kubed.plugin.library`: the first segment of the plugin's namespace, `grafana` for
     `grafana/grafana-k6`;
   - `kubed.plugin.name`: the plugin's `name`, `grafana-k6`.
@@ -258,9 +258,9 @@ labelled `mcp.resource.template`.
   In Prometheus these are `mcp_resource_template`, `kubed_plugin_library` and `kubed_plugin_name`.
   A skill's name is never a label.
 - The plugin is a served file's own, or the skill's for anything below the skill's root, or, for
-  anything else below a folder of prompt or agent files, its index included, the first admitted
-  plugin with a file in the folder (PLUG-68). `{path}` is every segment between the library and the file's
-  name:
+  anything else below a folder of prompt, agent or rule files, its index included, the first
+  admitted plugin with a file in the folder (PLUG-68). `{path}` is every segment between the
+  library and the file's name:
 
   | A read of | `mcp.resource.template` |
   |---|---|
@@ -268,8 +268,10 @@ labelled `mcp.resource.template`.
   | a skill's `_manifest` | `skill://{library}/{path}/_manifest` |
   | a skill folder's index, the skill's own root included | `skill://{library}/{path}/_index.md`, `skill://{library}/{path}/_index.json` |
   | any other file of a skill | `skill://{library}/{path}` |
-  | a prompt or agent file | `prompts://{library}/{path}`, `agents://{library}/{path}` |
-  | a prompt or agent folder's index | `prompts://{library}/{path}/_index.md`, `prompts://{library}/{path}/_index.json`, and the same for `agents://` |
+  | a prompt or agent file | `prompt://{library}/{path}`, `agent://{library}/{path}` |
+  | a prompt or agent folder's index | `prompt://{library}/{path}/_index.md`, `prompt://{library}/{path}/_index.json`, and the same for `agent://` |
+  | a rule file | `rule://{library}/{path}` |
+  | a rule folder's index | `rule://{library}/{path}/_index.md`, `rule://{library}/{path}/_index.json` |
 
   The root's `SKILL.md` and `_manifest` take their own patterns. A `SKILL.md` or `_manifest` in a
   subfolder is any other file.
@@ -414,13 +416,9 @@ It maps these, in this order, each with `language: python`:
   punctuation, is `source`, `repository`, `sourcecode` or `github`, the labels PEP 753 gives for
   source code. Its URL is `https://github.com/<owner>/<repo>`, which may end in `.git` or `/`.
 
-**TEL-28.** *(proposed)* Rules are read and listed as the other kinds are. TEL-16 records
-`rules/list` beside the other listings, and does not record `rules/get`. TEL-21's templates gain:
-
-| A read of | `mcp.resource.template` |
-|---|---|
-| a rule file | `rule://{library}/{path}` |
-| a rule folder's index | `rule://{library}/{path}/_index.md`, `rule://{library}/{path}/_index.json` |
+**TEL-28.** Rules are read and listed as the other kinds are. TEL-16 records
+`rules/list` beside the other listings, and does not record `rules/get`. TEL-21 holds the
+rules' templates.
 
 A rule's plugin labels its read as a prompt's does. With PLUG-77, the prompt and agent templates
 are `prompt://` and `agent://`.

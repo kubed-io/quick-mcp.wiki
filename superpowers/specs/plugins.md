@@ -3,7 +3,8 @@
 How a server serves material: it registers a plugin, and this layer reads it and serves it. A
 loader turns an address into a local folder; the folder is read as a Claude plugin, its manifest
 first; and each kind it ships is served by one set of rules: skills as `skill://` resources, commands
-as MCP prompts, agents through the agents extension. This area covers `kubed/mcp/plugins.py`,
+as MCP prompts, agents through the agents extension, rules as `rule://` resources and through the
+rules extension. This area covers `kubed/mcp/plugins.py`,
 `prompts.py` and `agents.py`, and `QuickMCP.add_plugin`, `add_loader` and `plugins`.
 
 ## Use cases
@@ -28,7 +29,8 @@ as MCP prompts, agents through the agents extension. This area covers `kubed/mcp
 **PLUG-1.** How a skill is loaded, listed, read and offered through the Skills extension is the
 [skills](skills.md) area's (SKL-2 to SKL-23), and `AdvertiseLegacyExtensions` is SKL-22. `QuickMCP`
 itself is the [app](app.md)'s. A loader for a scheme other than `file`, and which plugins a server
-adds under which namespace, belong to that server.
+adds under which namespace, belong to that server. Rules, the fourth kind, are the
+[rules](rules.md) area's (RUL-2 to RUL-18), with PLUG-78.
 
 ## The API
 
@@ -53,7 +55,7 @@ they were added to it (PLUG-52).
 |---|---|
 | `name`, `description`, `version` | from the manifest (PLUG-11) |
 | `root` | the folder the loader materialised |
-| `components` | a `Components`: the paths each kind is read from, `skills`, `commands` and `agents`, root-relative with `.` for the root, and the `notes` (PLUG-14) |
+| `components` | a `Components`: the paths each kind is read from, `skills`, `commands`, `agents` and `rules`, root-relative with `.` for the root, and the `notes` (PLUG-14) |
 | `address` | the address as given, a path as its string |
 | `namespace` | the namespace as served, the server's name unless the caller named one (PLUG-15) |
 | `skills` | the `skill://` URI of the `SKILL.md` of each skill served |
@@ -61,26 +63,29 @@ they were added to it (PLUG-52).
 | `agents` | the names served in its set, a clashing one as `<name>@<plugin>` (PLUG-64) |
 | `skipped` | what the plugin ships and does not serve, as `(path, reason)` pairs (PLUG-44) |
 | `agent_files` | an `AgentFile` for each agent served in its set (PLUG-74) |
+| `rules` | the `rule://` address of each rule served in its set, in name order (RUL-12) |
 
 `read_plugin(root, manifest=None)` returns the first five fields from a folder, with no namespace and
 nothing served.
 
-**PLUG-41.** A server has one skills provider, one prompts provider and one agents extension,
-whatever its plugins: an `EntryOnlySkillProvider` (SKL-3) whose `load_skills()` is every plugin's
-skills, a FastMCP provider of every plugin's commands, and the agents extension (PLUG-27). Each reads
+**PLUG-41.** A server has one skills provider, one prompts provider, one agents extension and one
+rules extension, whatever its plugins: an `EntryOnlySkillProvider` (SKL-3) whose `load_skills()` is
+every plugin's skills, a FastMCP provider of every plugin's commands, the agents extension (PLUG-27)
+and the rules extension (RUL-15), the same shape as the agents one. Each reads
 the plugins served once per call, in the order they were added, from one set that adding a plugin
 replaces whole and nothing changes in place. A plugin's prompts are not the server's local prompts:
 a prompt the server adds itself under a plugin prompt's name is the one served, as FastMCP's local
 components come first.
 
-**PLUG-44.** `Plugin.skipped` holds, in the order read, each skill folder, command file and agent
-file the plugin ships and does not serve: a skill FastMCP refuses (PLUG-20), a command or an agent
-file skipped (PLUG-25, PLUG-29, PLUG-39), and a later one at a URI or name the plugin serves already
-(PLUG-18), whose reason is `<what> is already served by <first path>`; then the agents its set
-skips (PLUG-64, PLUG-73). Each is the path from the plugin root, `/`-separated, and the reason its
-warning gives; a plugin that skips nothing has `()`. The warnings are logged as before. What the
-manifest or the layout got wrong is a note (PLUG-14), never a skip, and `read_plugin` reads no file
-of a kind, so its `skipped` is `()`.
+**PLUG-44.** `Plugin.skipped` holds, in the order read, each skill folder, command file, agent
+file and rule file the plugin ships and does not serve: a skill FastMCP refuses (PLUG-20), a
+command, an agent or a rule file skipped (PLUG-25, PLUG-29, PLUG-39, RUL-3), and a later one at a
+URI or name the plugin serves already (PLUG-18), whose reason is
+`<what> is already served by <first path>`; then the agents its set skips (PLUG-64, PLUG-73) and
+the rules it skips (RUL-9). Each is the path from the plugin root, `/`-separated, and the reason
+its warning gives; a plugin that skips nothing has `()`. The warnings are logged as before. What
+the manifest or the layout got wrong is a note (PLUG-14), never a skip, and `read_plugin` reads no
+file of a kind, so its `skipped` is `()`.
 
 ## Loaders
 
@@ -220,7 +225,7 @@ inside `superpowers/tidy`. So when one plugin under `superpowers` serves the ski
 plugin under `superpowers/tidy` or `superpowers/tidy/more` never share a set: whichever enters it
 second is refused, whether or not the second serves a skill. A nested skill's files are supporting
 files of the skill around it (SEP-2640), so one plugin's skills would otherwise become part of
-another's. `prompts://` and `agents://` folders merge across plugins, and their files are claimed
+another's. `prompt://` and `agent://` folders merge across plugins, and their files are claimed
 one address at a time (PLUG-66), so they refuse no namespace.
 
 ## Skills
@@ -286,6 +291,7 @@ is the namespace: no prefix under the server's own, `<first segment>_` under ano
 | skill | `skills/<name>/SKILL.md`, one level only | `<plugin>:<name>` | the skill's `name` | `skill://<namespace>/<name>/SKILL.md` |
 | command | `commands/<a>/…/<stem>.md`, any depth | `/<plugin>:<a>:…:<stem>` | `<a>_…_<stem>` | a prompt |
 | agent | `agents/<a>/…/<file>.md`, any depth | `<plugin>:<a>:…:<name>` | `<a>_…_<name>`, `<name>` the frontmatter's, else the stem | `agents/list`, `agents/get` |
+| rule | `rules/<a>/…/<file>.md`, any depth | none: Claude Code loads no rules from a plugin, so a plugin's `rules/` loads only through a hook or an installer | `<a>_…_<stem>`, prefixed as a prompt's (RUL-6) | `rule://<namespace>/<a>/…/<file>.md`; `rules/list`, `rules/get` |
 
 So `commands/db/migrate.md` is the prompt `db_migrate`, `kb_db_migrate` under `kb`, and
 `agents/review/security.md` named `security` is the agent `review_security`. One name follows
@@ -387,7 +393,7 @@ not a list of strings counts as none, and the value is `{}` when none resolve. A
 ## What is not served
 
 **PLUG-35.** A plugin's hooks, its `.mcp.json` and `mcpServers`, its output styles, a marketplace
-beside it, and any file outside its skills, commands and agents are not served.
+beside it, and any file outside its skills, commands, agents and rules are not served.
 
 ## Plugin sets
 
@@ -425,10 +431,10 @@ serves (PLUG-51) is the one the request reads: the set is read after `fn()` retu
 view, after its result is awaited. A request made inside a request, a tool's `ctx.read_resource`,
 shares its pin.
 
-**PLUG-54.** For one request every skill, folder, index, manifest, entry, prompt and agent comes
-from the plugins the view admits. A plugin the view does not admit is absent for that request: not
-listed, and a read, `skills/get`, `prompts/get` or `agents/get` of its address or name fails as an
-absent one does, with the same code and message.
+**PLUG-54.** For one request every skill, folder, index, manifest, entry, prompt, agent and rule
+comes from the plugins the view admits. A plugin the view does not admit is absent for that
+request: not listed, and a read, `skills/get`, `prompts/get`, `agents/get` or `rules/get` of its
+address or name fails as an absent one does, with the same code and message.
 
 **PLUG-55.** What a request is served is built once per (generation, view key) and reused: at most
 64 such builds are kept, the least recently used dropped first. Behind a gateway the key also holds
@@ -456,9 +462,9 @@ rewritten bytes. With no rewriter, a build serves the files as read.
 |---|---|
 | `plugin` | the `Plugin` the file is in |
 | `namespace` | the namespace it is served under |
-| `kind` | `skill`, `command`, `agent` or `index` |
+| `kind` | `skill`, `command`, `agent`, `rule` or `index` |
 | `path` | the file's path in its plugin, root-relative; for an index, its folder's |
-| `uri` | the address it is served at: its `skill://`, `prompts://` or `agents://` URI; for an index, the index's own |
+| `uri` | the address it is served at: its `skill://`, `prompt://`, `agent://` or `rule://` URI; for an index, the index's own |
 | `view` | the view's key, None without a view |
 | `admitted` | the plugins the view admits, in the order served |
 | `skills` | each skill folder `plugin` serves, its root-relative path (`""` for the root itself) to the folder's `skill://` URI |
@@ -555,15 +561,15 @@ reports renames on `/health` (its AGT-14) from it.
 
 ## Prompts and agents as resources
 
-**PLUG-66.** Each served prompt is also the resource `prompts://<namespace>/<path>`,
-and each served agent the resource `agents://<namespace>/<path>`. Addresses are by file, while
+**PLUG-66.** Each served prompt is also the resource `prompt://<namespace>/<path>`,
+and each served agent the resource `agent://<namespace>/<path>`. Addresses are by file, while
 names are by stem (PLUG-22, PLUG-28):
 - `<path>` is the file's path below the commands or agents folder it was read from;
 - a file the manifest lists by name is at its path below that kind's conventional folder
   (`commands/`, `agents/`) when it is inside it, and below the plugin root otherwise: a listed
-  `./extra/x.md` is `prompts://<namespace>/extra/x.md`, the prompt `x`;
+  `./extra/x.md` is `prompt://<namespace>/extra/x.md`, the prompt `x`;
 - an address keeps its file's name: `x.prompt.md`, the prompt `x` (PLUG-62), is at `…/x.prompt.md`;
-- an agent served as `<name>@<plugin>` (PLUG-64) is at `agents://<namespace>/<name>@<plugin>.md`,
+- an agent served as `<name>@<plugin>` (PLUG-64) is at `agent://<namespace>/<name>@<plugin>.md`,
   its served name, and a plugin that gets the plain name back (PLUG-50) has its file's address back.
 
 An address is percent-quoted as a skill's URI is, with `/` and `@` kept. No address has a `.` or
@@ -587,8 +593,8 @@ and by default they are not. They always read by their exact URI, under the view
 
 **PLUG-68.** Every folder a served prompt or agent file sits in is a directory
 resource, with its children and its two index files, as a skill's folders are (SKL-11 to SKL-18).
-The top folder is the namespace: for `grafana/loki`, `prompts://grafana/loki` is a folder, and
-`prompts://grafana` is one only when a plugin under `grafana` serves a prompt. A folder's children
+The top folder is the namespace: for `grafana/loki`, `prompt://grafana/loki` is a folder, and
+`prompt://grafana` is one only when a plugin under `grafana` serves a prompt. A folder's children
 are the files and folders directly in it, from every plugin the view admits, sorted by URI:
 - a file's row is its resource: its MCP name, its prompt's or agent's description, `text/markdown`,
   and its `_meta` (PLUG-69, PLUG-70);
@@ -619,23 +625,23 @@ folder's `_index.json` holds it and in `resources/directory/read`. That holds:
 The keys are read from the served file's frontmatter, so a reader's `Prompt` (PLUG-62) has them
 too. A file without a header that parses as a mapping adds none, and a value that does not
 survive a trip through JSON is left out. A reader registers every prompt by walking the
-namespace's folders from `prompts://<namespace>/_index.json`, and takes all of it from those reads.
+namespace's folders from `prompt://<namespace>/_index.json`, and takes all of it from those reads.
 
 **PLUG-70.** Each agent's row, in the same places, has as `_meta` everything
 `agents/get` gives as the agent's `_meta` (PLUG-31): `io.kubed/agent` (PLUG-33) with the agent's
 MCP `name` added, and the server's own keys (PLUG-73). A reader registers every agent by walking
-the namespace's folders from `agents://<namespace>/_index.json`.
+the namespace's folders from `agent://<namespace>/_index.json`.
 
 **PLUG-71.** The extensions are unchanged by these resources: `agents/list`,
 `agents/get` and `prompts/get` answer as before, from the same files.
 
-**PLUG-72.** `prompts://` and `agents://` are reserved in a server that has a plugin:
-- once the server has a plugin, `mcp.resource` refuses a resource or template under either
-  scheme, compared in lowercase, with a `ValueError`;
-- a server that already has a resource or template of its own under either scheme cannot serve
+**PLUG-72.** `prompt://`, `agent://` and `rule://` are reserved in a server that has a plugin:
+- once the server has a plugin, `mcp.resource` refuses a resource or template under any of
+  them, compared in lowercase, with a `ValueError`;
+- a server that already has a resource or template of its own under any of them cannot serve
   its first plugin: `add_plugin` and `staging.add` refuse it (PLUG-3), and so does
   `mcp.serve(staging)`, with the reason
-  `the server has its own resource at <uri>, and prompts:// and agents:// are the plugins'`.
+  `the server has its own resource at <uri>, and prompt://, agent:// and rule:// are the plugins'`.
 
 The first plugin's check reads the server's own resources and templates, those added on
 `mcp.server` directly included. Resources that a server brings through `add_provider`, or adds on
@@ -643,7 +649,7 @@ The first plugin's check reads the server's own resources and templates, those a
 
 ## Rules, and one scheme name per kind
 
-**PLUG-77.** *(proposed)* A prompt's resource is `prompt://<namespace>/<path>` and an agent's is
+**PLUG-77.** A prompt's resource is `prompt://<namespace>/<path>` and an agent's is
 `agent://<namespace>/<path>`, singular as a skill's `skill://` is and a rule's `rule://` (RUL-8).
 Everything else PLUG-66 to PLUG-72 say holds as it is. This replaces `prompts://` and `agents://`
 wherever the spec names them: PLUG-57, PLUG-66 to PLUG-72, PLUG-76, APP-4, DLV-8, GW-4, GW-5
@@ -652,13 +658,8 @@ start. The plural schemes are not served and not reserved: a read of one
 fails as any missing address does. PLUG-72's reason becomes
 `the server has its own resource at <uri>, and prompt://, agent:// and rule:// are the plugins'`.
 
-**PLUG-78.** *(proposed)* A plugin ships a fourth kind, rules, served as [rules](rules.md) says
+**PLUG-78.** A plugin ships a fourth kind, rules, served as [rules](rules.md) says
 (RUL-2 to RUL-18). Where this area names the kinds, rules are one of them: the opening and PLUG-1;
-`Plugin` (PLUG-5, with RUL-12's fields); PLUG-35, which serves no file outside a plugin's skills,
-commands, agents and rules; PLUG-41, where a server has one rules provider and the rules extension
-beside the others; PLUG-44's skips; PLUG-54's view; PLUG-57's `kind` and `uri`; and PLUG-72's
-schemes (RUL-14). PLUG-37's table has the row:
-
-| Kind | In the plugin | Claude Code, locally | MCP name | MCP address |
-|---|---|---|---|---|
-| rule | `rules/<a>/…/<file>.md`, any depth | none: Claude Code loads no rules from a plugin, so a plugin's `rules/` loads only through a hook or an installer | `<a>_…_<stem>`, prefixed as a prompt's (RUL-6) | `rule://<namespace>/<a>/…/<file>.md`, `rules/list`, `rules/get` |
+`Plugin` (PLUG-5, with RUL-12's fields); PLUG-41, where a server has a rules extension beside the
+others; PLUG-54's view; PLUG-57's `kind` and `uri`; and PLUG-72's schemes (RUL-14). PLUG-37's
+table has the row for it.

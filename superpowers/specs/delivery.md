@@ -52,7 +52,7 @@ connection's URL:
 | Header | Query | Values | Default |
 |---|---|---|---|
 | `X-MCP-Resources` | `resources` | `on` (or `true`, `1`, `yes`), `off` (or `false`, `0`, `no`, `none`) | `on` |
-| `X-MCP-Listed` | `listed` | a comma-separated set of `skills`, `prompts` and `agents`; empty or `none` for none | `X-MCP-Via`'s preset, at its source (DLV-3, DLV-9) |
+| `X-MCP-Listed` | `listed` | a comma-separated set of `skills`, `prompts`, `agents` and `rules`; empty or `none` for none | `X-MCP-Via`'s preset, at its source (DLV-3, DLV-9) |
 | `X-MCP-Via` | `via` | `mcp`, `extension`, `local` | `mcp` |
 | `X-MCP-Max` | `max` | a whole number of 1 or more, at most 10 digits, or `all` for no cap; it counts skills only (DLV-17) | `100` |
 
@@ -165,8 +165,8 @@ a provider (`add_provider`), is not checked.
 
 **DLV-8.** `resources/list` shows the kinds `X-MCP-Listed` names, as the request resolved it
 (DLV-3): for `skills`, one row per skill (SKL-8), the plugins' and those of each catalogue the
-server serves with `skills.serve` alike; for `prompts`, one row per prompt, its `prompts://` file;
-for `agents`, one row per agent, its `agents://` file. A prompt's or agent's row is the row its
+server serves with `skills.serve` alike; for `prompts`, one row per prompt, its `prompt://` file;
+for `agents`, one row per agent, its `agent://` file. A prompt's or agent's row is the row its
 folder lists it by (PLUG-68), its description and `_meta` included. Folders and indexes are never
 listed. The server's other own resources, those no plugin serves and no `skills.serve` catalogue
 holds, are always listed. `prompts/list`, `skills/list` and `agents/list` do not change with it:
@@ -177,17 +177,17 @@ they follow `X-MCP-Via` (DLV-9, DLV-10). An explicit `X-MCP-Listed` that names a
 ## Via
 
 **DLV-9.** `X-MCP-Via` is a preset. It sets `X-MCP-Listed`'s default in DLV-2, and
-says what `prompts/list`, `skills/list` and `agents/list` show. The preset ranks at
+says what `prompts/list`, `skills/list`, `agents/list` and `rules/list` show. The preset ranks at
 the source of DLV-3 its `X-MCP-Via` came from, so the client's own mode wins over the server's:
 a client that sends `X-MCP-Via: local` lists none over a config that lists skills. An
 `X-MCP-Listed` from the same source or an earlier one still wins over the preset. A plugin is
 installed on a `local` client by a [bundle](bundles.md) or any other way.
 
-| Via | `X-MCP-Listed` default | `prompts/list` | `skills/list` | `agents/list` |
-|---|---|---|---|---|
-| `mcp` | `skills` | the plugins' and the server's own | none: no plugin's, and none of the server's own | the plugins' |
-| `extension` | none | the plugins' and the server's own | the plugins' and the server's own | the plugins' |
-| `local` | none | the server's own only | the server's own only | none of the plugins' |
+| Via | `X-MCP-Listed` default | `prompts/list` | `skills/list` | `agents/list` | `rules/list` |
+|---|---|---|---|---|---|
+| `mcp` | `skills` | the plugins' and the server's own | none: no plugin's, and none of the server's own | the plugins' | the plugins' |
+| `extension` | none | the plugins' and the server's own | the plugins' and the server's own | the plugins' | the plugins' |
+| `local` | none | the server's own only | the server's own only | none of the plugins' | the plugins' |
 
 The Skills extension is declared in every mode, `directoryRead` included (SKL-20); only what the
 listings show follows `X-MCP-Via`. The mode comes from `X-MCP-Via` alone, never from what one
@@ -211,11 +211,11 @@ always has.
 
 ### Where each kind comes from
 
-| Via | skills | prompts | agents |
-|---|---|---|---|
-| `mcp` | `resources/list` rows, the server's own included | `prompts/list` | the kb-agents hook, from `agents/list` |
-| `extension` | `skills/list`, the server's own included | `prompts/list` | the kb-agents hook, from `agents/list` |
-| `local` | the installed plugin; the server's own in `skills/list` | the installed plugin; the server's own in `prompts/list` | the installed plugin |
+| Via | skills | prompts | agents | rules |
+|---|---|---|---|---|
+| `mcp` | `resources/list` rows, the server's own included | `prompts/list` | the kb-agents hook, from `agents/list` | the kb-agents hook, from `rules/list` |
+| `extension` | `skills/list`, the server's own included | `prompts/list` | the kb-agents hook, from `agents/list` | the kb-agents hook, from `rules/list` |
+| `local` | the installed plugin; the server's own in `skills/list` | the installed plugin; the server's own in `prompts/list` | the installed plugin | the kb-agents hook, from `rules/list` |
 
 Agents switch the way skills do once Claude Code takes the agents extension (PLUG-27 is
 unchanged).
@@ -305,7 +305,7 @@ are logged at error. A second call replaces the first.
 
 **DLV-12.** `initialize` and `server/discover` results carry what the request
 resolved, as `_meta["io.kubed/delivery"]`: `{"resources": ..., "listed": [...], "via": ...,
-"prefix": ..., "max": ...}`, `listed` in DLV-2's order (`skills`, `prompts`, `agents`),
+"prefix": ..., "max": ...}`, `listed` in DLV-2's order (`skills`, `prompts`, `agents`, `rules`),
 `prefix` null without one, and `max` the number or `"all"`, never null, so a client or a hook can
 see what the server took from it. `extensions` is not echoed: the client sent it. Nor is `skills`.
 
@@ -377,12 +377,12 @@ an echo server that answers `server/discover` at 2026-07-28 and declares Skills:
 
 ## Rules
 
-**DLV-18.** *(proposed)* `X-MCP-Listed` also takes `rules`: one row per rule in `resources/list`,
+**DLV-18.** `X-MCP-Listed` also takes `rules`: one row per rule in `resources/list`,
 its `rule://` file, the row its folder lists it by (RUL-10). No `X-MCP-Via` preset lists rules, so
 every preset in DLV-9 keeps its default. DLV-2's values and DLV-12's `listed` order take it in as
 `skills`, `prompts`, `agents`, `rules`. The cap (DLV-17) never counts or cuts a rule.
 
-**DLV-19.** *(proposed)* `rules/list` lists the plugins' rules in every mode, `local` included. Claude
+**DLV-19.** `rules/list` lists the plugins' rules in every mode, `local` included. Claude
 Code loads no rules from a plugin (BND-13), so a local install brings none and nothing arrives
 twice. DLV-9's table gains the column `rules/list`, which is "the plugins'" in all three rows. The
 table in *Where each kind comes from* gains `rules`: the kb-agents hook, from `rules/list`, in every
