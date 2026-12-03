@@ -1,0 +1,80 @@
+# HTTP Surface Guide
+
+This page shows how a server declares its routes, writes the files that describe it, checks them in
+CI, attaches them to a release, and names its config schema in a config file.
+
+## Declare a route
+
+```python
+from pydantic import BaseModel
+from kubed.mcp import QuickMCP
+
+mcp = QuickMCP("flows", distribution="flows-server")
+
+class Flow(BaseModel):
+    name: str
+
+@mcp.route("GET", "/flows/{name}", response=Flow)
+async def get_flow(request):
+    """One flow."""
+```
+
+The server serves its OpenAPI document at `/openapi.yaml` and `/openapi.json`, and its config
+schema at `/config.schema.json`. The exact rules are [OAS-1 to OAS-11 in the
+spec](https://github.com/kubed-io/quick-mcp/wiki/Specification).
+
+## Generate the files
+
+```sh
+python -m kubed.mcp.generate app:mcp --write
+```
+
+`app:mcp` is `module:attribute`: a `QuickMCP`, or a function that returns one. The command writes
+`generated/openapi.yaml`, with `info.version` `0.0.0` so it changes only when the routes or models
+do, and `generated/config.schema.json`. When the distribution's metadata has a GitHub `Repository`
+URL, the schema's `$id` is its raw URL on the default branch.
+
+- `--out DIR` writes somewhere other than `generated`.
+- `--config FILE` loads the server with that config file, so it can describe its auth. It reaches a
+  server that reads `os.environ`.
+- A server built at module level with `argv=sys.argv[1:]` is fine: while it loads, the command's
+  own flags are hidden from it.
+
+Commit the folder. Nothing in it is written by hand.
+
+## Check it in CI
+
+Add a step to the server's test workflow, after the install:
+
+```yaml
+- name: Generated files are current
+  run: python -m kubed.mcp.generate app:mcp --check
+```
+
+`--check` writes nothing. It exits 0 when every file matches, 1 with a diff when one is stale, and
+2 when a file can't be read or `APP` isn't a server.
+
+## Attach them to a release
+
+In `publish.yml`, after the version is tagged and `--check` has passed on the tagged commit:
+
+```yaml
+- name: Attach the generated files
+  env:
+    GH_TOKEN: ${{ github.token }}
+    TAG: ${{ needs.version.outputs.tag }}
+  run: gh release upload "$TAG" generated/*
+```
+
+A config file can then name a pinned version's schema by the release asset's URL.
+
+## Name the schema in a config file
+
+```yaml
+$schema: https://raw.githubusercontent.com/example-org/flows-server/HEAD/generated/config.schema.json
+serving:
+  port: 9000
+```
+
+An editor that reads `$schema` validates the file against it. The server ignores the line; it is
+the only key it ignores.

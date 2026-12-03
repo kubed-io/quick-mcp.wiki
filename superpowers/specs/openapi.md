@@ -123,19 +123,23 @@ With `enabled` false, the document isn't served (OAS-11), and the routes still a
 - `GET /config.schema.json`, the config's JSON Schema (CFG-15) as the server composed it, its
   components' sections included, `application/schema+json`.
 
-**OAS-12.** *(proposed)* `python -m kubed.mcp.generate APP --write [--out generated]` writes the
+**OAS-12.** `python -m kubed.mcp.generate APP --write [--out generated]` writes the
 server's generated files into its `generated/` folder:
 - `openapi.yaml`, the document with `info.version` `0.0.0`, so the file changes only when the routes
   or models do;
 - `config.schema.json`, the config's JSON Schema, with an `$id` of the file's raw GitHub URL on
-  the default branch, when the distribution's metadata names a GitHub `Repository` URL.
+  the default branch (`HEAD`), when the distribution's metadata names a GitHub `Repository` URL. A
+  relative `--out` replaces `generated` in that URL.
 
-`APP` is `module:attribute`, a `QuickMCP` or a callable that returns one. `--config FILE` loads a
-config file first (CFG-17), so a server can describe its auth. `--check` writes nothing: it exits 0
-when every file matches, and 1 with a unified diff when one differs or is missing. A file it can't
+`APP` is `module:attribute`, a `QuickMCP` or a callable that returns one. While it loads,
+`sys.argv[1:]` is empty, so a module-level server built from it reads none of the command's flags.
+`--config FILE` is the `CONFIG_FILE` it loads with (CFG-17), so a server can describe its auth. It
+only reaches a server that reads `os.environ`. `--check` writes nothing: it exits 0
+when every file matches, and 1 with a unified diff when one differs or is missing, or when the
+folder holds a file the command doesn't write. A file it can't
 read is exit 2. Everything in `generated/` is written by this command and never by hand.
 
-**OAS-13.** *(proposed)* A config file names its schema with `$schema`, the raw GitHub URL of
+**OAS-13.** A config file names its schema with `$schema`, the raw GitHub URL of
 `generated/config.schema.json` on the default branch, or a release's asset for a pinned version
 (OAS-14). The config loader ignores a top-level `$schema` key, and the config's JSON Schema
 (CFG-15) declares `$schema` as a string property of its root, so a file that names its schema

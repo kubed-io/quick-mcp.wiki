@@ -58,7 +58,8 @@ itself subclasses the root section, so the root's validators run on it as well.
 dotted path and its source. Every model a section reaches must forbid unknown keys
 (`extra="forbid"`, as `Config`, a public base, does). One that doesn't, or a dataclass or
 `TypedDict` among them, is refused at registration with a `TypeError` naming the class and the
-field's path.
+field's path. The one exception is a top-level `$schema` key in a config file, which names the
+file's schema for an editor and is ignored (OAS-13).
 
 ## Items and sources
 
@@ -196,7 +197,8 @@ description, and its `env` and `arg` are named as written. A sensitive field is 
 `sensitive`, and the schema never writes its default. It also leaves out a default that is a JSON
 object or sits on a field whose type reaches another schema (a model or an enum, alone or with
 `None`), and a sensitive field's examples. Every section and every model a section reaches has
-`additionalProperties: false`. Writing it imports no FastMCP (FAC-11), so a command that never
+`additionalProperties: false`. The root's first property is `$schema`, a string, so a file that
+names its schema validates. Writing it imports no FastMCP (FAC-11), so a command that never
 serves can write it.
 
 `hooked` names the built-ins a server supplies through `hooks=` (CMP-6), and composes as that
