@@ -203,7 +203,8 @@ serves can write it.
 server does: those sections stay in the schema, but their properties, at any depth, have no `env`
 or `arg`, and their names aren't checked against the others'. A model that a section not hooked
 reaches too keeps its names. A key that isn't a built-in's is a `ValueError`, `hooked= takes a
-built-in's key, one of 'serving', 'telemetry', 'delivery'; got 'recording'`, and a bare `str` is a
+built-in's key, one of 'serving', 'telemetry', 'delivery', 'openapi'; got 'recording'`, and a
+bare `str` is a
 `TypeError`.
 
 ## Injection and tests
@@ -240,8 +241,8 @@ sections= to load_config(), not with loaded=`. A `loaded` that isn't a `LoadedCo
 For an operator. This states no rule the rows above don't.
 
 **The file.** One YAML file holds the whole config, keyed as the config is: the root section's
-items at the top, and each section's under its key, the built-ins' `serving`, `telemetry` and
-`delivery` included.
+items at the top, and each section's under its key, the built-ins' `serving`, `telemetry`,
+`delivery` and `openapi` included.
 
 ```yaml
 grid_url: https://grid.example.com

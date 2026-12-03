@@ -27,14 +27,15 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 
 ## The modules
 
-**FAC-2.** Five modules, each with an explicit `__all__`:
+**FAC-2.** Six modules, each with an explicit `__all__`:
 
 | Module | `__all__` |
 |---|---|
-| `kubed.mcp` | `QuickMCP`, `Component`, `Config`, `Field`, `NoDecode`, `Source`, `config`, `config_schema`, `ServingSettings`, `DeliverySettings`, `Delivery`, `TelemetrySettings`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
+| `kubed.mcp` | `QuickMCP`, `Component`, `Config`, `Field`, `NoDecode`, `Source`, `config`, `config_schema`, `ServingSettings`, `DeliverySettings`, `Delivery`, `TelemetrySettings`, `OpenAPISettings`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
 | `kubed.mcp.protocol` | `AdvertiseLegacyExtensions` ([skills](skills.md), SKL-22), `ServerExtension`, `MethodBinding`, `Provider`, `Tool`, `PromptsAsTools`, `VersionSpec`, `MCPError`, `PARSE_ERROR`, `INVALID_REQUEST`, `METHOD_NOT_FOUND`, `INVALID_PARAMS`, `INTERNAL_ERROR`, `RequestParams`, `PaginatedRequestParams`, `client_supports_extension`, `MODERN_PROTOCOL_VERSIONS`, `AppConfig`, `ResourceCSP`, `UI_EXTENSION_ID`, `ToolAnnotations`, `PromptReference`, `ResourceTemplateReference`, `InputRequiredPromptResult`, `TaskConfig`, `TasksExtension`, `types` |
 | `kubed.mcp.auth` | `AuthProvider`, `TokenVerifier`, `JWTVerifier`, `MultiAuth`, `AccessToken`, `get_access_token` |
 | `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
+| `kubed.mcp.openapi` | `OpenAPI`, `tool` ([openapi](openapi.md), OAS-4, OAS-8) |
 | `kubed.mcp.skills` | `Skill`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
 
 **FAC-3.** A re-export is the same object as FastMCP's or the SDK's, so `isinstance` and pydantic
@@ -73,8 +74,8 @@ does not apply to a given request, which has its own headers; it is for FAC-9's 
 ## Importing
 
 **FAC-11.** `kubed.mcp` resolves every name in its `__all__` but `Component`, `Config`,
-`DeliverySettings`, `Field`, `LoadedConfig`, `NoDecode`, `ServingSettings`, `Source`,
-`TelemetrySettings`, `config`, `config_schema` and `load_config` on first use. Importing
+`DeliverySettings`, `Field`, `LoadedConfig`, `NoDecode`, `OpenAPISettings`, `ServingSettings`,
+`Source`, `TelemetrySettings`, `config`, `config_schema` and `load_config` on first use. Importing
 `kubed.mcp`, `kubed.mcp.telemetry` or `kubed.mcp.components`, importing any of those names, writing
 `config_schema(...)` or calling `load_config(...)`, imports no FastMCP or MCP SDK module, so a
 server's config layer can declare its sections and components and write their schema without loading

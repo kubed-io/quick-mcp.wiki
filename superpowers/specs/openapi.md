@@ -20,14 +20,14 @@ schema. This area covers `mcp.route`, `mcp.schema`, the `openapi` section and
 
 ## Neighbours
 
-**OAS-1.** *(proposed)* `mcp.custom_route` stays FastMCP's (APP-4), and a route declared with it is
+**OAS-1.** `mcp.custom_route` stays FastMCP's (APP-4), and a route declared with it is
 served but not described. The config's JSON Schema is the [config](config.md)'s (CFG-15). The probes
 are [health](health.md)'s, and they are described here like any route. Enforcing auth on a route is
 not this area's: a route's `security` describes it (OAS-9).
 
 ## Declaring a route
 
-**OAS-2.** *(proposed)* `mcp.route(method, path, *, body=None, response=None, responses=None,
+**OAS-2.** `mcp.route(method, path, *, body=None, response=None, responses=None,
 errors=None, parameters=(), media_type="application/json", tags=(), public=False,
 include_in_schema=True, mcp_tool=None, mcp_resource=None)` is a
 decorator over `mcp.custom_route`. It serves the function as FastMCP serves a custom route, and
@@ -50,43 +50,48 @@ in one process never share routes.
 - `include_in_schema=False` serves a route that the document leaves out: an admin page, a signed
   download, an alias of a described route. A WebSocket is APP-13's and is never described.
 
-**OAS-3.** *(proposed)* `mcp.schema(model)` registers a model the document describes even when no
+**OAS-3.** `mcp.schema(model)` registers a model the document describes even when no
 route names it, such as one a raw JSON Schema dict refers to by `$ref`. It may be used as a class
 decorator, and returns the class.
 
-**OAS-4.** *(proposed)* `kubed.mcp.openapi.tool(name)` is, as a `body`, the named tool's input
+**OAS-4.** `kubed.mcp.openapi.tool(name)` is, as a `body`, the named tool's input
 schema, and as a `response`, its output schema, each read with `get_tool` (APP-14), never with
-`list_tools`, and written inline. Its `$defs` become components (OAS-7). A tool `get_tool` doesn't
+`list_tools`, and written inline. Its `$defs` are lifted beside pydantic's and become components
+(OAS-7). A tool `get_tool` doesn't
 find fails the build, naming the route and the tool.
 
-**OAS-5.** *(proposed)* Every route is described or explicitly left out. A route served with
+**OAS-5.** Every route is described or explicitly left out. A route served with
 `mcp.custom_route`, and not through `mcp.route`, is left out, and the server logs one warning per
-such route at start, naming its path. `include_in_schema=False` is the quiet way to leave one out.
+such route at start, on the logger `kubed.mcp.openapi`: `GET /plain is served but not described:
+declare it with mcp.route, or pass include_in_schema=False`. A path is warned once however many
+times serving starts, and with `openapi.enabled` false the server warns nothing.
 
 ## The document
 
-**OAS-6.** *(proposed)* The document is OpenAPI 3.1.0:
+**OAS-6.** The document is OpenAPI 3.1.0:
 - `info.title` is the `openapi` section's `title`, else the server's name. `info.description` is its
   `description`, else the distribution's summary. `info.version` is the server's version, and
   `0.0.0` in the written file (OAS-12). `info.license` is the distribution's license expression.
 - `servers` is the section's `servers`, else none.
 - `paths` has one entry per described route, sorted by path, with Starlette's path converters
   stripped (`{id:int}` is `{id}`). HEAD isn't described.
-- Each operation lists its responses: `response` as `200` (`201` for a POST that names it so), each
-  of `responses`, and each of `errors` with the `Error` schema.
+- Each operation lists its responses: `response` as `200`, each of `responses` (a `201` is one of
+  them), and each of `errors` with the `Error` schema.
 - `Error` is a built-in model: `{"error": str, "detail": str | None}`.
 
-**OAS-7.** *(proposed)* `components.schemas` comes from pydantic in one call,
+**OAS-7.** `components.schemas` comes from pydantic in one call,
 `TypeAdapter.json_schemas`, with `ref_template="#/components/schemas/{model}"`, over every type the
 routes and `mcp.schema` name, `list[Model]` included. `mcp.schema`'s models are in serialization
 mode. A request body is described in validation mode and a
 response in serialization mode, so a model whose two modes differ appears as `<Name>-Input` and
 `<Name>-Output`, as pydantic names them. A raw dict's and a tool's `$defs` are added under their
-own names, their `#/$defs/` references repointed. Two schemas under one name that differ other than
-in `title` fail the build: `schema <name> is defined twice`. A `$ref` to no schema fails it too:
+own names, their `#/$defs/` references repointed. Two schemas under one name are compared with
+every `title` key removed, since FastMCP strips the titles pydantic keeps, so a model that a tool's
+arguments and a route's response both use is one component. Two that still differ fail the build:
+`schema <name> is defined twice`. A `$ref` to no schema fails it too:
 `schema <name> is referenced but not defined`.
 
-**OAS-8.** *(proposed)* The document is built once, on its first request or its first write, and
+**OAS-8.** The document is built once, on its first request or its first write, and
 kept until the server's routes change. It is a container singleton, `Inject[OpenAPI]`.
 
 **OAS-9.** *(proposed)* `components.securitySchemes` is derived from `mcp.auth`: a bearer scheme
@@ -98,7 +103,7 @@ level. The document describes the server's auth and enforces nothing.
 
 ## The section
 
-**OAS-10.** *(proposed)* The built-in section `openapi` (`OpenAPISettings`) has:
+**OAS-10.** The built-in section `openapi` (`OpenAPISettings`) has:
 
 | Field | Type | Default | env | arg |
 |---|---|---|---|---|
@@ -111,7 +116,7 @@ With `enabled` false, the document isn't served (OAS-11), and the routes still a
 
 ## Serving and writing
 
-**OAS-11.** *(proposed)* With `openapi.enabled`, every server serves, without auth:
+**OAS-11.** With `openapi.enabled`, every server serves, without auth:
 - `GET /openapi.yaml`, `application/yaml`;
 - `GET /openapi.json`, `application/json`;
 - `GET /config.schema.json`, the config's JSON Schema (CFG-15) as the server composed it, its

@@ -29,9 +29,11 @@ its logging configuration belong to that server, but for the root logger's level
 ## The object
 
 **APP-2.** `QuickMCP(name, *, loaded=None, sections=None, components=None, hooks=None, config=None,
-argv=None, environ=None, header_prefix=None, **fastmcp_options)` builds one FastMCP server, named
-`name`, with `fastmcp_options` passed through unchanged. `header_prefix` names the server's own
-headers (DLV-16). `mcp.server` is that instance, public, for what `QuickMCP` does not cover.
+argv=None, environ=None, header_prefix=None, distribution=None, **fastmcp_options)` builds one
+FastMCP server, named `name`, with `fastmcp_options` passed through unchanged. `header_prefix`
+names the server's own headers (DLV-16). `distribution` names the Python distribution the server
+describes itself from (OAS-15), and `mcp.distribution` reads it back. `mcp.server` is that
+instance, public, for what `QuickMCP` does not cover.
 `QuickMCP` wraps FastMCP and never subclasses it.
 
 `mcp.auth` is the server's auth provider, `mcp.server.auth`, and None serves without auth. It may be
@@ -83,8 +85,10 @@ middleware and handler inside it sees the same call.
 
 **APP-13.** `mcp.websocket_route(path, endpoint, *, name=None)` serves a Starlette WebSocket endpoint
 at `path` on the HTTP app, beside the custom routes. `path` is used as given, as `custom_route`'s
-is, so a prefix is the caller's to put in it. It is the one place `QuickMCP` touches FastMCP's
-private route list, which has no public way to add a WebSocket route. Nothing is served on stdio.
+is, so a prefix is the caller's to put in it. It is one of two places `QuickMCP` touches
+FastMCP's private route list, which has no public way to add a WebSocket route; the other reads
+the routes served with `custom_route`, to warn of those the OpenAPI document leaves out (OAS-5).
+Nothing is served on stdio.
 
 **APP-14.** `await mcp.get_tool(name)` is FastMCP's own, passed through: the tool as registered, with
 its full schema and none of what a caller is shown, or None. It is never built from `list_tools`,
@@ -96,6 +100,8 @@ the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s 
 `mcp.binary_pointer(fn)` says where a binary's link is listed (DLV-6).
 `mcp.delivery_default(fn)` sets a client's defaults from its `clientInfo` (DLV-14).
 `mcp.instructions(fn)` writes the instructions per request (DLV-11).
+`mcp.route(method, path, ...)` serves a described route (OAS-2) and `mcp.schema(model)` registers a
+model the OpenAPI document describes (OAS-3).
 
 ## Running
 
