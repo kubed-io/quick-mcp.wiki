@@ -78,3 +78,30 @@ serving:
 
 An editor that reads `$schema` validates the file against it. The server ignores the line; it is
 the only key it ignores.
+
+## Probe it from Kubernetes
+
+Every server answers three probes without auth, from what its components report: `/started` is 200
+once every component has started, `/health` is 200 for as long as the server serves, and `/ready`
+is 503 while a component it needs is failed. A server that serves a route of its own on one of the
+three paths fails at start.
+
+```yaml
+startupProbe:
+  httpGet:
+    path: /started
+    port: 8000
+  periodSeconds: 2
+  failureThreshold: 30
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8000
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 8000
+```
+
+`/health` never calls a component's `ready()`, so a backend outage takes a pod out of rotation and
+never restarts it. A component adds to the report with `health(section)` and `ready(section)`.

@@ -65,10 +65,12 @@ signature and passes what it is given through to `mcp.server.tool`, except that 
 1. marks serving as started (APP-2);
 2. logs the config's boot line (CFG-11);
 3. starts each component in order, the built-ins first (CMP-3);
-4. warms FastMCP's session-state store, so a session's first request doesn't load it;
-5. runs a `lifespan` option as the server's own lifespan;
-6. stops the started components in reverse;
-7. runs the container's shutdown (DI-10) last.
+4. marks the server started, once every start has returned, which `/started` and `/ready` read
+   (HLT-3, HLT-5);
+5. warms FastMCP's session-state store, so a session's first request doesn't load it;
+6. runs a `lifespan` option as the server's own lifespan;
+7. marks the server no longer started, then stops the started components in reverse;
+8. runs the container's shutdown (DI-10) last.
 
 The container's shutdown runs also when a start or the lifespan fails. A start that fails stops the
 components already started, the server's own lifespan doesn't run, and the boot fails with its
@@ -85,9 +87,10 @@ middleware and handler inside it sees the same call.
 
 **APP-13.** `mcp.websocket_route(path, endpoint, *, name=None)` serves a Starlette WebSocket endpoint
 at `path` on the HTTP app, beside the custom routes. `path` is used as given, as `custom_route`'s
-is, so a prefix is the caller's to put in it. It is one of two places `QuickMCP` touches
-FastMCP's private route list, which has no public way to add a WebSocket route; the other reads
-the routes served with `custom_route`, to warn of those the OpenAPI document leaves out (OAS-5).
+is, so a prefix is the caller's to put in it. It is one of three places `QuickMCP` touches
+FastMCP's private route list, which has no public way to add a WebSocket route; the other two read
+the routes served with `custom_route`: the OpenAPI document's, to warn of those it leaves out
+(OAS-5), and the health built-in's start, to refuse a route on a probe's path (HLT-6).
 Nothing is served on stdio.
 
 **APP-14.** `await mcp.get_tool(name)` is FastMCP's own, passed through: the tool as registered, with

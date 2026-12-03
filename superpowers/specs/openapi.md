@@ -95,9 +95,9 @@ arguments and a route's response both use is one component. Two that still diffe
 **OAS-8.** The document is built once, on its first request or its first write, and
 kept until the server's routes change. It is a container singleton, `Inject[OpenAPI]`.
 
-**OAS-9.** *(proposed)* `components.securitySchemes` is derived from `mcp.auth`: a bearer scheme
-for a token verifier, `openIdConnect` at `<issuer>/.well-known/openid-configuration` for OIDC, the
-union of its parts, as alternatives, for a `MultiAuth`, and a bearer scheme for any other provider. A route with
+**OAS-9.** `components.securitySchemes` is derived from `mcp.auth`: a bearer scheme for a token
+verifier, `openIdConnect` at `<issuer>/.well-known/openid-configuration` for OIDC, the union of its
+parts, as alternatives, for a `MultiAuth`, and a bearer scheme for any other provider. A route with
 `public=False` carries the server's scheme in `security`. A public route, the probes, and the
 document's own routes carry `security: []`. A server with no auth has `security: []` at the top
 level. The document describes the server's auth and enforces nothing.
