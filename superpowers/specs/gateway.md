@@ -47,8 +47,8 @@ invalid header falls to the query parameter, then to no prefix.
 ## Incoming addresses
 
 **GW-4.** An address of a scheme the plugins serve (`skill://`, `prompt://`,
-`agent://`) in `resources/read`, `skills/get` and `resources/directory/read` is taken before any
-provider is asked, in this order, so every provider sees the plain address:
+`agent://`, `rule://`) in `resources/read`, `skills/get` and `resources/directory/read` is taken
+before any provider is asked, in this order, so every provider sees the plain address:
 
 1. An address holding an escaped `/`, `%2F` or `%2f`, resolves to nothing, with or without a
    prefix. No escape is decoded here, and a provider that decoded one would find another address.
@@ -68,13 +68,14 @@ entry or children, whose URIs are structured (GW-8).
 ## Outgoing text
 
 **GW-5.** With a prefix, every address of a scheme the plugins serve (`skill://`,
-`prompt://`, `agent://`) in text a client reads is written `<prefix><address>`, except where the
-scheme follows a letter, digit, `+`, `-` or `.`, so `kb+skill://` and `myskill://` stay as they are.
-It is the last rewriter of every build (PLUG-56), so it runs after the server's own and sees their
-addresses, and no rewriter of the server's sees its output. It runs over skill files, command and
-agent files and folder indexes alike: a folder's `_index.md` and `_index.json` are rendered from
-the request's build and written as text, the URIs in `_index.json` included. With no prefix nothing
-is written, and a build is what it is without a gateway.
+`prompt://`, `agent://`, `rule://`) in text a client reads is written `<prefix><address>`, except
+where the scheme follows a letter, digit, `+`, `-` or `.`, so `kb+skill://` and `myskill://`
+stay as they are. It is the last rewriter of every build (PLUG-56), so it runs after the
+server's own and sees their addresses, and no rewriter of the server's sees its output. It runs
+over skill files, command and agent files and folder indexes alike: a folder's `_index.md` and
+`_index.json` are rendered from the request's build and written as text, the URIs in
+`_index.json` included. With no prefix nothing is written, and a build is what it is without a
+gateway.
 
 **GW-6.** The prefix is part of a build's key, beside the generation and the view's key
 (PLUG-55): each (generation, view key, prefix) is built once, and a request with no prefix reuses no

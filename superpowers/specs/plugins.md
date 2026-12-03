@@ -53,7 +53,7 @@ they were added to it (PLUG-52).
 |---|---|
 | `name`, `description`, `version` | from the manifest (PLUG-11) |
 | `root` | the folder the loader materialised |
-| `components` | a `Components`: the paths each kind is read from, `skills`, `commands` and `agents`, root-relative with `.` for the root, and the `notes` (PLUG-14) |
+| `components` | a `Components`: the paths each kind is read from, `skills`, `commands`, `agents` and `rules`, root-relative with `.` for the root, and the `notes` (PLUG-14) |
 | `address` | the address as given, a path as its string |
 | `namespace` | the namespace as served, the server's name unless the caller named one (PLUG-15) |
 | `skills` | the `skill://` URI of the `SKILL.md` of each skill served |
@@ -61,6 +61,7 @@ they were added to it (PLUG-52).
 | `agents` | the names served in its set, a clashing one as `<name>@<plugin>` (PLUG-64) |
 | `skipped` | what the plugin ships and does not serve, as `(path, reason)` pairs (PLUG-44) |
 | `agent_files` | an `AgentFile` for each agent served in its set (PLUG-74) |
+| `rules` | the `rule://` address of each rule served in its set, in name order (RUL-12) |
 
 `read_plugin(root, manifest=None)` returns the first five fields from a folder, with no namespace and
 nothing served.
@@ -281,6 +282,7 @@ is the namespace: no prefix under the server's own, `<first segment>_` under ano
 | skill | `skills/<name>/SKILL.md`, one level only | `<plugin>:<name>` | the skill's `name` | `skill://<namespace>/<name>/SKILL.md` |
 | command | `commands/<a>/…/<stem>.md`, any depth | `/<plugin>:<a>:…:<stem>` | `<a>_…_<stem>` | a prompt |
 | agent | `agents/<a>/…/<file>.md`, any depth | `<plugin>:<a>:…:<name>` | `<a>_…_<name>`, `<name>` the frontmatter's, else the stem | `agents/list`, `agents/get` |
+| rule | `rules/<a>/…/<file>.md`, any depth | none: Claude Code loads no rules from a plugin, so a plugin's `rules/` loads only through a hook or an installer | `<a>_…_<stem>`, prefixed as a prompt's (RUL-6) | `rule://<namespace>/<a>/…/<file>.md`, `rules/list`, `rules/get` |
 
 So `commands/db/migrate.md` is the prompt `db_migrate`, `kb_db_migrate` under `kb`, and
 `agents/review/security.md` named `security` is the agent `review_security`. One name follows
@@ -451,9 +453,9 @@ rewritten bytes. With no rewriter, a build serves the files as read.
 |---|---|
 | `plugin` | the `Plugin` the file is in |
 | `namespace` | the namespace it is served under |
-| `kind` | `skill`, `command`, `agent` or `index` |
+| `kind` | `skill`, `command`, `agent`, `rule` or `index` |
 | `path` | the file's path in its plugin, root-relative; for an index, its folder's |
-| `uri` | the address it is served at: its `skill://`, `prompt://` or `agent://` URI; for an index, the index's own |
+| `uri` | the address it is served at: its `skill://`, `prompt://`, `agent://` or `rule://` URI; for an index, the index's own |
 | `view` | the view's key, None without a view |
 | `admitted` | the plugins the view admits, in the order served |
 | `skills` | each skill folder `plugin` serves, its root-relative path (`""` for the root itself) to the folder's `skill://` URI |

@@ -249,8 +249,8 @@ built on `QuickMCP` gets it, with no line of its own.
 labelled `mcp.resource.template`.
 
 - The plugin layer labels a read first, from the request's build. A read of a served prompt or
-  agent file, or of a URI below a served skill's root or below a folder of prompt or agent files, is
-  labelled by a pattern and two more attributes, never by its URI:
+  agent or rule file, or of a URI below a served skill's root or below a folder of prompt, agent
+  or rule files, is labelled by a pattern and two more attributes, never by its URI:
   - `kubed.plugin.library`: the first segment of the plugin's namespace, `grafana` for
     `grafana/grafana-k6`;
   - `kubed.plugin.name`: the plugin's `name`, `grafana-k6`.
@@ -258,9 +258,9 @@ labelled `mcp.resource.template`.
   In Prometheus these are `mcp_resource_template`, `kubed_plugin_library` and `kubed_plugin_name`.
   A skill's name is never a label.
 - The plugin is a served file's own, or the skill's for anything below the skill's root, or, for
-  anything else below a folder of prompt or agent files, its index included, the first admitted
-  plugin with a file in the folder (PLUG-68). `{path}` is every segment between the library and the file's
-  name:
+  anything else below a folder of prompt, agent or rule files, its index included, the first
+  admitted plugin with a file in the folder (PLUG-68). `{path}` is every segment between the
+  library and the file's name:
 
   | A read of | `mcp.resource.template` |
   |---|---|
@@ -270,6 +270,8 @@ labelled `mcp.resource.template`.
   | any other file of a skill | `skill://{library}/{path}` |
   | a prompt or agent file | `prompt://{library}/{path}`, `agent://{library}/{path}` |
   | a prompt or agent folder's index | `prompt://{library}/{path}/_index.md`, `prompt://{library}/{path}/_index.json`, and the same for `agent://` |
+  | a rule file | `rule://{library}/{path}` |
+  | a rule folder's index | `rule://{library}/{path}/_index.md`, `rule://{library}/{path}/_index.json` |
 
   The root's `SKILL.md` and `_manifest` take their own patterns. A `SKILL.md` or `_manifest` in a
   subfolder is any other file.

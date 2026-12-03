@@ -36,14 +36,14 @@ path against a glob, and putting a rule in front of a model, are the client's (s
 
 ## Finding rules
 
-**RUL-2.** *(proposed)* A plugin's rules are the `*.md` files at any depth in its `rules/` folder,
+**RUL-2.** A plugin's rules are the `*.md` files at any depth in its `rules/` folder,
 when that is a folder inside the plugin's root, in path order, as Claude Code reads `.claude/rules/`
 and as plugins that ship rules lay them out. A dot folder or dot file below `rules/`, and a file that
 resolves outside the root, are silently not rules, with no note and no warning. A manifest has no `rules`
 field, and one it sets is ignored (PLUG-11). A `rules/` folder that cannot be listed is noted as
 PLUG-36 says, and the rest of the plugin serves.
 
-**RUL-3.** *(proposed)* A rule file is Markdown with an optional YAML frontmatter header, opened
+**RUL-3.** A rule file is Markdown with an optional YAML frontmatter header, opened
 and closed as a command's is (PLUG-23). A file with no header, or an empty one, is a rule with no keys. A key whose value is null, as in
 `description:` with nothing after it, counts as absent. A header that is not valid YAML, such as an
 unquoted `globs: **/*.ts`, does not parse. A file is
@@ -59,7 +59,7 @@ The plugin's other rules are unaffected.
 
 ## What a rule says
 
-**RUL-4.** *(proposed)* Every rule has one trigger: `always_on`, `glob`, `model_decision` or
+**RUL-4.** Every rule has one trigger: `always_on`, `glob`, `model_decision` or
 `manual`. It is the first of these that applies:
 
 1. `trigger`, a string, lowercased, when it is one of the four. Any other `trigger` skips the rule:
@@ -74,7 +74,7 @@ The plugin's other rules are unaffected.
 A `glob` rule with no glob is skipped: `trigger glob needs globs`. A `model_decision` rule with no
 description is skipped: `trigger model_decision needs a description`.
 
-**RUL-5.** *(proposed)* A rule's globs come from the first key present of `globs`, `paths`, `glob`
+**RUL-5.** A rule's globs come from the first key present of `globs`, `paths`, `glob`
 and `applyTo`. A string is split on `,`, and a list must hold only strings. Each pattern is trimmed,
 an empty one is dropped, a repeat is dropped, and the order is kept. A value of any other type skips
 the rule: `<key> is not a string or a list of strings`. The patterns are passed on as written, with
@@ -82,26 +82,26 @@ no expansion and no check of their syntax. A pattern is relative to the root of 
 workspace. A rule whose trigger is not `glob` keeps its globs in its frontmatter, and its listed
 globs are `[]`.
 
-**RUL-6.** *(proposed)* A rule's name is the folders between `rules/` and its file, then its
+**RUL-6.** A rule's name is the folders between `rules/` and its file, then its
 file's stem, joined with `_`, as a command's is (PLUG-37): `yaml-style` for `rules/yaml-style.md`,
 `AGENTS` for `rules/AGENTS.md` and `go_style` for `rules/go/style.md`. It sits under the namespace
 as a prompt's does (PLUG-17, PLUG-63): alone under the server's own name, and `<first segment>_`
 before it under another namespace. A frontmatter `name` is not read. Every segment must be a usable
 name (PLUG-15), else the rule is skipped: `rule name '<name>' is not a usable name`.
 
-**RUL-7.** *(proposed)* A rule's description is its frontmatter `description` when that is a
+**RUL-7.** A rule's description is its frontmatter `description` when that is a
 string that is not blank, its whitespace collapsed. Otherwise it is the first `# ` heading of the
 body, below the header, outside a code fence. Otherwise the rule has none. A `description` that is not a string skips
 the rule: `description is not a string`.
 
 ## Serving
 
-**RUL-8.** *(proposed)* Each rule is the resource `rule://<namespace>/<path>`, `<path>` its file's
+**RUL-8.** Each rule is the resource `rule://<namespace>/<path>`, `<path>` its file's
 path below `rules/`: `rule://grafana/yaml-style.md`, `rule://grafana/go/style.md`. The address is percent-quoted as a skill's URI is (PLUG-66),
 with `/` kept. It reads as the file as served (PLUG-56), `text/markdown`, with its frontmatter kept.
 A rule's file is a text file of its plugin, so the rewriters see it (RUL-13).
 
-**RUL-9.** *(proposed)* An address and a name are claims, as an agent's are (PLUG-64, PLUG-66).
+**RUL-9.** An address and a name are claims, as an agent's are (PLUG-64, PLUG-66).
 Within one plugin the first rule in path order keeps a name, and a later one is skipped as PLUG-18
 skips a command, naming both files: `rules/go/style.md` (`go_style`) wins over `rules/go_style.md`.
 Across plugins, the first plugin in a set to serve a rule's address or name keeps it. A later plugin's rule that takes
@@ -110,7 +110,7 @@ in `skipped`. The plugin is never refused for it. So `grafana/loki` and `grafana
 `rules/yaml.md`, have different addresses, `grafana_yaml` is one name, and the second plugin in the
 set does not serve its `yaml`.
 
-**RUL-10.** *(proposed)* Every folder a rule sits in is a directory resource with its children and
+**RUL-10.** Every folder a rule sits in is a directory resource with its children and
 its two index files, as a folder of prompts is (PLUG-68): `rule://<namespace>` is a folder when a
 plugin under that namespace serves a rule. A folder's row is described as
 `A folder of rules in <namespace>`. A rule's row has the rule's name, its description, and
@@ -119,16 +119,16 @@ plugin under that namespace serves a rule. A folder's row is described as
 one. A reader that cannot call `rules/list` finds a namespace's rules by reading
 `rule://<namespace>/_index.json`.
 
-**RUL-11.** *(proposed)* A rule's file reads by its exact address in every mode, under the request's
+**RUL-11.** A rule's file reads by its exact address in every mode, under the request's
 view (PLUG-54). It is in `resources/list` only as DLV-18 says.
 
-**RUL-12.** *(proposed)* `Plugin` has two more fields:
+**RUL-12.** `Plugin` has two more fields:
 - `rules`, the `rule://` address of each rule served in its set, in name order;
 - `components.rules`, `rules` when the plugin has a `rules/` folder, else none.
 
 `read_plugin` reads no rule file, as it reads no file of any kind (PLUG-44).
 
-**RUL-13.** *(proposed)* The rewriters see each rule's file, with `Site.kind` `rule` and `Site.uri`
+**RUL-13.** The rewriters see each rule's file, with `Site.kind` `rule` and `Site.uri`
 its address (PLUG-57). A rewrite after which the file no longer reads as a rule, or reads under
 another name or trigger, fails that rule for that view, as PLUG-59 fails a skill. `to_mcp_form`
 (PLUG-60) writes `${CLAUDE_PLUGIN_ROOT}/<path>` and a qualified skill name in a rule as it does in a
