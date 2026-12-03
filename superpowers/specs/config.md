@@ -377,12 +377,9 @@ reaches the same validator as a list, so it handles both.
 `mcp.config_sources["recording.tags"]` is `Source(kind="env", name="RECORDING_TAGS")`, and its
 string is `env RECORDING_TAGS`.
 
-**CFG-19.** The boot line (CFG-11) writes the userinfo of a URL as `***`, wherever the value sits in
-a dict, list or model and sensitive or not, with a host or none:
-`redis://***@cache.example.com:6379/2`. A string is a URL when it has a scheme and an `@` in its
-authority, and what the authority holds up to its last `@` becomes `***`. Nothing else in it
-changes, a multi-host authority and the path, query and fragment included, and an `@` in the path is
-no userinfo. A URL field's value, such as pydantic's `AnyUrl`, is masked as its string. So a server
-needs no filter of its own to keep a URL's credentials out of its first log line. A credential with
-no scheme, such as `user:pass@proxy:3128`, or one inside a longer string, such as
-`--proxy-server=http://u:p@proxy`, is no URL: its field is marked sensitive.
+**CFG-19.** The boot line (CFG-11) writes the userinfo of every `scheme://user@` it finds as `***`,
+anywhere in any string value, sensitive or not, a host or none:
+`redis://***@cache.example.com:6379/2`, and `--proxy-server=http://***@proxy:3128` inside a list. A `password` or `token` query value is
+written `***` too. So a server needs no filter of its own to keep a URL's credentials out of its
+first log line. A credential with no scheme, such as `user:pass@proxy:3128`, is no URL: its field is
+marked sensitive.
