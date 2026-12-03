@@ -89,6 +89,12 @@ singletons ([store](store.md), [bus](bus.md), [queue](queue.md)). It starts afte
 built-ins, and with a `redis://` URL its start builds the `Store` and pings it (STO-10). Its key,
 env names and flags are taken as CMP-4 says, and `hooks` accepts `store` (CMP-6) after `delivery`.
 
+**CMP-8.** *(proposed)* Every server has three more built-ins: **openapi** (`OpenAPISettings`,
+OAS-10), **health** (`HealthSettings`, HLT-7) and **logging** (`LoggingSettings`, LOG-2). Their keys,
+env names and flags are taken as CMP-4 says, and `hooks` accepts each of them. A component gains
+three optional members: `health(section)` and `ready(section)` ([health](health.md), HLT-2), and
+`commands`, the subcommands it adds to the CLI ([cli](cli.md), CLI-5).
+
 ## The escape hatch
 
 **CMP-6.** A server supplies a built-in's section from its own config with

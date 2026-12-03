@@ -136,3 +136,6 @@ streams at once; a programmatic stop waits up to `graceful_timeout` for them. Th
 hooks uvicorn's signal handler, so a stop made by setting `should_exit` directly leaves open
 listen streams to uvicorn, which waits out the full `graceful_timeout` while one is open. A server
 that stops itself in code can set `graceful_timeout` lower.
+
+**APP-16.** *(proposed)* `run()` passes uvicorn `log_config=None` (LOG-3), and reads the level from
+`logging.level` (LOG-2), which replaces `serving.log_level`.

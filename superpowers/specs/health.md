@@ -1,0 +1,62 @@
+# Health
+
+What a server answers to its orchestrator's probes, built from what each component reports. This
+area covers the `health()` and `ready()` members of a component, the three probe routes and the
+`health` section.
+
+## Use cases
+
+- Kubernetes starts sending traffic only when every component has started, restarts a pod only
+  when it stops answering, and takes a pod out of rotation while a backend it needs is down.
+- A person reads `/health` and sees each component's state: the store's scheme, the catalogue's
+  generation, the backends.
+- A backend outage never restarts pods: it only fails readiness.
+
+## Neighbours
+
+**HLT-1.** *(proposed)* A component is the [components](components.md) area's (CMP-2), and gains
+two optional members here. The probes are described in the OpenAPI document as any route is
+([openapi](openapi.md)).
+
+## The members
+
+**HLT-2.** *(proposed)* A component may define:
+- `health(section) -> BaseModel | dict | None`: what it reports. It is cheap and does no I/O.
+- `async ready(section) -> Readiness | None`: whether it can serve now. It may do I/O.
+- `health_model`, a class attribute: the model `health()` returns, so the OpenAPI document has a
+  typed field per component.
+
+`Readiness` is `{"status": "ok" | "degraded" | "failed", "detail": str | None}`. A component is
+keyed by its section's key, or by its class name when it has no section. A member that raises makes
+that component `failed`, and logs its class and the error's type at error, never its text.
+
+## The probes
+
+**HLT-3.** *(proposed)* `GET /started` answers `503 {"status": "starting"}` until every component's
+`start` has returned (CMP-3), then `200 {"status": "started"}`. It is the startup probe.
+
+**HLT-4.** *(proposed)* `GET /health` answers 200 for as long as the server serves:
+`{"status": "ok", "name", "version", "components": {<key>: <health()>}}`. It never calls `ready()`,
+so a backend outage never fails it. It is the liveness probe.
+
+**HLT-5.** *(proposed)* `GET /ready` runs every component's `ready()` at once, each within
+`health.ready_timeout` seconds; a timeout is `failed`. It answers 200 when none is `failed`, and 503
+when one is, with `{"status", "components": {<key>: <Readiness>}}`. The status is the worst of
+them. An answer is reused for `health.ready_ttl` seconds. It is the readiness probe.
+
+**HLT-6.** *(proposed)* The probes need no auth (OAS-9), log no access line below WARNING, and
+answer the same on every protocol era.
+
+## The section
+
+**HLT-7.** *(proposed)* The built-in section `health` (`HealthSettings`) has `ready_timeout`
+(`float`, seconds, default `5`, `HEALTH_READY_TIMEOUT`) and `ready_ttl` (`float`, seconds, default
+`2`, `HEALTH_READY_TTL`).
+
+## The built-ins' reports
+
+**HLT-8.** *(proposed)* The built-ins report through the same members:
+- **store:** `health()` is `{"scheme": "memory" | "redis", "prefix"}`; with a `redis://` URL,
+  `ready()` pings it.
+- **tasks:** `health()` is `{"concurrency", "worker": "running" | "stopped"}`.
+- **telemetry:** `health()` names the signals that are on.

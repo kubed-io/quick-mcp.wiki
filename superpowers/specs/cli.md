@@ -1,0 +1,81 @@
+# CLI
+
+The one entrypoint every kubed server runs through. quick-mcp owns it: the command word, `--help`
+built from the config, loading the config from its file, env vars and flags, setting up logging,
+building the server, and the exit codes. A server hands it its sections, its components and a
+factory, and points its console script at it. This area covers `kubed.mcp.Cli`.
+
+## Use cases
+
+- `mcp-kb --port 9000` serves on 9000, `mcp-kb schema` prints the config's JSON Schema, and
+  `mcp-kb --help` lists every config item with its env var and flag.
+- A config error prints one line and exits 2, so a Kubernetes pod's log says exactly what is wrong.
+- A component adds a subcommand, as the generated files' `generate` (OAS-12).
+- Every server has the same commands, help and exit codes, with no `main.py` logic of its own.
+
+## Neighbours
+
+**CLI-1.** *(proposed)* Loading the config and its sources is the [config](config.md)'s (CFG-8,
+CFG-14). Running the server is the [app](app.md)'s `run()` (APP-7). Logging is set up by the
+[logging](logging.md) built-in. FastMCP's own CLI is cyclopts with no hook for a server's commands,
+so this one is stdlib `argparse`, which the config already reads flags with.
+
+## The entrypoint
+
+**CLI-2.** *(proposed)* `kubed.mcp.Cli(prog, *, build, sections=(), components=(), hooks=None,
+commands=None)` is a callable object. Calling it, with no arguments, reads `sys.argv[1:]` and
+`os.environ`, runs one command, and returns its exit code. `build(loaded) -> QuickMCP` is the
+server's factory, given the loaded config (CFG-18); the server it returns must have been built from
+that config. A server's console script points at the object:
+`mcp-kb = "kubed.mcp_kb.main:cli"`, and its `__main__.py` is `cli()`.
+
+**CLI-3.** *(proposed)* The first argument is the command when it names one. Otherwise the command
+is `serve`, and every argument is kept for it, so `mcp-kb --port 9000` serves. Everything after the
+command is the config's flags (CFG-8): commands take no options of their own.
+
+## The commands
+
+**CLI-4.** *(proposed)* Each command runs at a stage, and only the stages it needs run:
+
+| Stage | What has run | Built-in commands |
+|---|---|---|
+| `compose` | the config's sections are composed; nothing is loaded and FastMCP isn't imported | `schema`: prints the config's JSON Schema |
+| `load` | the config is loaded from its file, env vars and flags | `check`: prints the boot line (CFG-11) and exits 0 |
+| `build` | logging is set up and `build(loaded)` has returned | `serve`: runs the server (APP-7); `generate`: OAS-12's command |
+
+**CLI-5.** *(proposed)* A component contributes commands through a fifth optional member,
+`commands`, a mapping of a name to `Command(fn, stage, help)`. `commands=` on `Cli` adds a
+server's own. A later one of the same name replaces an earlier one, so a server can replace a
+built-in. Two components contributing one name is a `ValueError` when `Cli` is built.
+
+## Help and version
+
+**CLI-6.** *(proposed)* `-h` and `--help`, anywhere before a `--`, print the commands and every
+config item at any depth: its flag, its env var, its default, whether it is sensitive, and its
+description. They are read from the composition's own items, never from the schema's `$ref`s, and
+exit 0. `--version` prints the server's distribution version and exits 0.
+
+## Exit codes
+
+**CLI-7.** *(proposed)*
+
+| Code | When |
+|---|---|
+| 0 | the command finished, `serve` included when the server stopped cleanly |
+| 1 | the server refused to start (`kubed.mcp.Refused`), or anything unexpected |
+| 2 | a usage or config error: an unknown command, the config's load error (CFG-14), or `kubed.mcp.ConfigError` raised by `build` |
+| 3 and up | the server's own, through `Refused(message, code=)` |
+
+A config error prints one line, `<prog>: <message>`, to stderr, with no traceback and no sensitive
+value (CFG-13). A `Refused` prints its message the same way. Anything else keeps its traceback.
+
+## The order
+
+**CLI-8.** *(proposed)* `serve` runs: the command word; help; the config's load; logging's setup
+(LOG-2); `build(loaded)`; `run()`. Logging is set up before the build, so the build's own log lines
+are kept.
+
+## Not now
+
+- **Options of a command's own.** Config flags are the only flags.
+- **Finding servers by entry-point group.** A console script names its `Cli`.

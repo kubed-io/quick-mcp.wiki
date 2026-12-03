@@ -376,3 +376,7 @@ reaches the same validator as a list, so it handles both.
 **Where a value came from.** `mcp.config_sources` maps each item's dotted path to its `Source`:
 `mcp.config_sources["recording.tags"]` is `Source(kind="env", name="RECORDING_TAGS")`, and its
 string is `env RECORDING_TAGS`.
+
+**CFG-19.** *(proposed)* The boot line (CFG-11) writes a URL's userinfo as `***` in every item,
+sensitive or not: `redis://***@cache:6379/2`. A value is a URL when it parses with a scheme and a
+host. So a server never needs a filter of its own to keep credentials out of its first log line.

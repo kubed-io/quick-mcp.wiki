@@ -30,6 +30,11 @@ CONTRIBUTING.md.
 | [Bus](bus.md) | BUS | `Bus`: publish, listen and wait for a change on a topic, at most once, on the store's URL |
 | [Queue](queue.md) | QUE | Server work as Docket tasks through `Inject[Docket]`, and `Inbox`: messages for one named reader, kept until acknowledged, with brokers by scheme |
 | [Tasks](tasks.md) | TSK | `TasksComponent`: MCP tasks through FastMCP's `TasksExtension` on the store's URL, its settings, work before the drain, and values carried into the worker |
+| [OpenAPI](openapi.md) | OAS | Routes declared with `mcp.route`, their request and response models, the OpenAPI 3.1 document built from pydantic's schemas, the served `/openapi.yaml`, `/openapi.json` and `/config.schema.json`, and the `generated/` folder |
+| [Health](health.md) | HLT | The components' `health()` and `ready()`, and the `/started`, `/health` and `/ready` probes |
+| [Docs generation](docgen.md) | DOC | The Tools, Configuration and Endpoints wiki pages written from the server, with notes and `--check` |
+| [CLI](cli.md) | CLI | `kubed.mcp.Cli`: the command word, the stages, commands from components, help from the config, and exit codes |
+| [Logging](logging.md) | LOG | The `logging` built-in: one handler and format, the libraries' loggers brought under it, traffic and held loggers, and `Logs` |
 
 An area file avoids the names of the wiki's top-level pages. A GitHub wiki addresses a page by its
 basename, ignoring case and folder, so `specs/home.md` would answer to the same address as

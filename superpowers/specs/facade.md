@@ -92,3 +92,8 @@ and `kubed.mcp.telemetry`. The config module imports only pydantic, PyYAML, the 
 re-exports Docket's `Docket` for `Inject[Docket]` (QUE-2). Each needs its extra (PKG-23, FAC-6) only
 when it is used: importing the module never fails, and building what needs the extra raises the
 `ImportError` that names it.
+
+**FAC-13.** *(proposed)* `kubed.mcp` exports `Cli`, `Command`, `ConfigError`, `Refused` ([cli](cli.md)),
+`Logs` and `LoggingSettings` ([logging](logging.md)), `OpenAPISettings` ([openapi](openapi.md)),
+`HealthSettings` and `Readiness` ([health](health.md)). `kubed.mcp.openapi` exports `tool` and
+`OpenAPI`. Importing `kubed.mcp.cli` imports no FastMCP until a command's stage needs it (CLI-4).
