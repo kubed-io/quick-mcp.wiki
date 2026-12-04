@@ -18,7 +18,7 @@ neither directly, and the one reader of a request's query and headers. This area
 ## Neighbours
 
 **FAC-1.** `QuickMCP` is the [app](app.md)'s, `Delivery` is [delivery](delivery.md)'s (DLV-4),
-`TelemetrySettings` is the [telemetry](telemetry.md) area's, `Component`, `ServingSettings`,
+`TelemetrySettings` is the [telemetry](telemetry.md) area's, `Component`, `ServerSettings`,
 `DeliverySettings` and `StoreSettings` are [components](components.md)' (CMP), `Store`,
 `StoreConflict` and `StoreUnavailable` are the [store](store.md)'s (STO), `Config`, `Field`,
 `NoDecode`, `Source`, `config` and `config_schema` are [config](config.md)'s (CFG), and `Inject`,
@@ -81,7 +81,7 @@ does not apply to a given request, which has its own headers; it is for FAC-9's 
 
 **FAC-11.** `kubed.mcp` resolves every name in its `__all__` but `Component`, `Config`,
 `ConfigError`, `DeliverySettings`, `Field`, `HealthSettings`, `LoadedConfig`, `LoggingSettings`,
-`Logs`, `NoDecode`, `OpenAPISettings`, `Readiness`, `ServingSettings`, `Source`, `StoreSettings`,
+`Logs`, `NoDecode`, `OpenAPISettings`, `Readiness`, `ServerSettings`, `Source`, `StoreSettings`,
 `TelemetrySettings`, `config`, `config_schema` and `load_config` on first use. Importing
 `kubed.mcp`, `kubed.mcp.telemetry`, `kubed.mcp.logs` or `kubed.mcp.components`, importing any of
 those names, writing `config_schema(...)` or calling `load_config(...)`, imports no FastMCP or MCP

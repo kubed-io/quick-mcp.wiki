@@ -10,8 +10,8 @@ runs. This area covers `kubed/mcp/app.py`: `QuickMCP`, `mcp.auth` and `run()`.
 - A tool author writes `@mcp.tool`, `@mcp.resource` and `@mcp.prompt` exactly as on FastMCP.
 - A server serves HTTP routes beside MCP, a health probe or its OpenAPI document, with
   `@mcp.custom_route`, and reshapes what it lists with `mcp.add_transform`.
-- A server calls `run()` with nothing: it serves as the config's `serving` section says, set by
-  `TRANSPORT`, `--port` or the file, or by a hook from the server's own config (CMP-6).
+- A server calls `run()` with nothing: it serves as the config's `transport` and `server` section say, set by
+  `TRANSPORT`, `--port` or the file, or, for `server`, by a hook from the server's own config (CMP-6).
 - A server's auth is built from its config after construction and set as `mcp.auth`, by the server
   or by one of its components.
 - A server serves its plugin folder, skills, commands and agents, with `mcp.add_plugin(PLUGIN_DIR)`.
@@ -110,9 +110,8 @@ keeps (STO-21).
 
 ## Running
 
-**APP-7.** `run()` reads the `serving` section (CMP-4): `transport`, `host`, `port` and
-`graceful_timeout`, and the `logging` section (LOG-2), as the config loaded them at construction.
-*(proposed)* APP-17 overtakes the `serving` section.
+**APP-7.** `run()` reads the config's `transport`, the `server` section off stdio (APP-17), and the
+`logging` section (LOG-2), as the config loaded them at construction.
 
 SIGTERM, Kubernetes' stop, is a clean stop on both transports: on the main thread, with SIGTERM's
 handler the default, `run()` has it unwind the serving, so every component's stop runs, and `run()`
@@ -123,16 +122,15 @@ before any stop runs.
 **APP-8.** `mcp.run(**http_options)` takes no serving settings of its own. A `transport`, `host`,
 `port`, `log_level` or `show_banner` in `http_options` is a `TypeError` before anything runs, and
 serving hasn't started. It names the key and where it is set: `run() takes no 'port': set
-serving.port in the config (PORT, --port, a serving: file key) or through hooks={'serving': ...}`,
+server.port in the config (PORT, --port, a server: file key) or through hooks={'server': ...}`,
 or for `show_banner`, `run() takes no 'show_banner': no banner is ever printed`. A `log_level` says
 `run() takes no 'log_level': set logging.level in the config (LOG_LEVEL, --log-level, a logging:
 file key) or through hooks={'logging': ...}`. A `uvicorn_config` holding
 `timeout_graceful_shutdown` is the same `TypeError`: `run() takes no
-uvicorn_config['timeout_graceful_shutdown']: set serving.graceful_timeout in the config
-(GRACEFUL_TIMEOUT, --graceful-timeout, a serving: file key) or through hooks={'serving': ...}`. So
+uvicorn_config['timeout_graceful_shutdown']: set server.graceful_timeout in the config
+(GRACEFUL_TIMEOUT, --graceful-timeout, a server: file key) or through hooks={'server': ...}`. So
 is one holding `log_config` or `log_level`, which names `logging.level` as above.
-Serving starts when it is called, so `mcp.auth` is fixed from then on (APP-2). *(proposed)* APP-18
-overtakes the keys the messages name.
+Serving starts when it is called, so `mcp.auth` is fixed from then on (APP-2).
 
 **APP-9.** Before serving, `run()` sets logging up as LOG-3's embedded clause says: the root
 logger's level from `logging.level`, a handler only on a root that has none, and the libraries'
@@ -161,15 +159,12 @@ that stops itself in code can set `graceful_timeout` lower.
 **APP-16.** `run()` passes uvicorn `log_config=None` (LOG-3), and reads the level from
 `logging.level` (LOG-2), which replaces `serving.log_level`.
 
-**APP-17.** *(proposed)* `run()` reads the top-level item `transport` and logging (LOG-2), and, on
+**APP-17.** `run()` reads the top-level item `transport` and logging (LOG-2), and, on
 a transport other than `stdio`, the `server` section's `host`, `port` and `graceful_timeout`
-(CMP-10, CMP-11): on `stdio` it reads nothing of `server`. It serves as APP-10 says with those. It
-overtakes APP-7's reading of `serving`, and APP-10 and APP-15's `graceful_timeout` is
-`server.graceful_timeout`.
+(CMP-10, CMP-11): on `stdio` it reads nothing of `server`. It serves as APP-10 says with those.
+APP-10 and APP-15's `graceful_timeout` is `server.graceful_timeout`.
 
-**APP-18.** *(proposed)* The `TypeError` of APP-8 names the new key where it names `serving`: for
-`host`, `port` and `graceful_timeout`, `run() takes no 'port': set server.port in the config
-(PORT, --port, a server: file key) or through hooks={'server': ...}`, and likewise for
-`timeout_graceful_shutdown`. For `transport`: `run() takes no 'transport': set transport in the
+**APP-18.** The `TypeError` of APP-8 names the `server` section for `host`, `port` and
+`graceful_timeout`, and for `transport` says `run() takes no 'transport': set transport in the
 config (TRANSPORT, --transport, a transport: file key)`, with no hook, since none reaches it
 (CMP-12).

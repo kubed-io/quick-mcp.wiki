@@ -71,7 +71,9 @@ D1 and D2. This change needs no spec file of its own: the design it settles is b
   `f"; the top-level item {top.path} takes no hook: drop {other.path}'s {kind}={name!r}"`, where
   `kind` is the loop's `"env"` or `"arg"`. In full:
   `The env var 'TRANSPORT' is declared by both transport and server.transport; the top-level item transport takes no hook: drop server.transport's env='TRANSPORT'`.
-  This is a decision of this plan (Review Focus 1), and Dr K's to overrule.
+  This is a decision of this plan (Review Focus 1), and Dr K's to overrule. *Amended by the final
+  review:* a hooked section's names are skipped by every other check, but not by this one, so a
+  `server` subclass that keeps `env='TRANSPORT'` gets this error even when `server` is hooked.
 - **`no_builtins` removes `transport` too.** The fixture (`tests/conftest.py`) stands for "no
   built-in sections", and five tests in `test_config.py` and all of `test_config_sources.py` assert
   a composition's exact keys, items or sources under it. With `transport` on `_Top` they would all
@@ -125,8 +127,10 @@ D1 and D2. This change needs no spec file of its own: the design it settles is b
   `_removed_env(items: Sequence[_Item], environ: Mapping[str, str]) -> list[str]` returns, in the
   table's order, one line for each name that:
   - is set in `environ` and not blank (CFG-10), and
-  - no item of the composition declares as its `env`. The check runs over every item, hooked ones
-    included, so a server's own section that still reads `TASKS_URL` keeps it.
+  - no item that is read declares as its `env`. A server's own section that still reads
+    `TASKS_URL` keeps it. *Amended by the final review:* the plan first ran the check over every
+    item, hooked ones included, but only a built-in's key can be hooked and a hooked item's env is
+    never read, so `_load` passes `read`, and a hooked section's `STORE_URL` is still refused.
 
   Each line is `f"  the environment ({Source('env', name)}): no item reads it any more; {replacement}"`,
   for example

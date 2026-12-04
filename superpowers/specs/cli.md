@@ -93,7 +93,7 @@ are kept.
 
 ## The default transport
 
-**CLI-9.** *(proposed)* `serve` serves on the config's `transport` (CMP-10), which is `stdio`
+**CLI-9.** `serve` serves on the config's `transport` (CMP-10), which is `stdio`
 unless a source sets it. A server run with no config is a local stdio server, and a `--port` alone
 sets a port nothing listens on. An image that serves HTTP sets `TRANSPORT=http` in its environment,
 so `docker run image check` and a Kubernetes `args:` override the command and never the transport.

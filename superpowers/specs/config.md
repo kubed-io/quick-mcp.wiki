@@ -38,18 +38,20 @@ pydantic model, and a registered class without its own `@config` are each a `Typ
 built-ins' first. A key registered by two classes, neither a subclass of the other, is a
 `ValueError` at registration naming the key and both classes. A section is extended by subclassing
 its class and registering the subclass for its key: the most derived class holds the key, in
-either order. A key that's also a root field or a root attribute is a `ValueError`.
+either order. A key that's also a root field or a root attribute is a `ValueError`. So is a
+root field or attribute named `transport`, or a section at that key, since `transport` is
+the config's own item (CMP-10).
 
 pydantic drops a field's metadata when a subclass redefines it, so a field that redefines one a
 model base gave an `env` or `arg` (CFG-7) restates it. A field that drops one is a `TypeError` when
 the config is composed, naming the nearest base that has it:
-`serving.host: redefines ServingSettings.host without its env='HOST' and arg='--host': restate
+`server.host: redefines ServerSettings.host without its env='HOST' and arg='--host': restate
 Field(..., env='HOST', arg='--host') to keep them`. Each keyword is checked on its own, against the
 nearest model base whose field of that name has it, and restating one under another name is
 allowed. This holds for every model a section reaches, the built-ins' included.
 
 **CFG-4.** Every server has a config, `mcp.config`. With no section of the server's own, it holds
-only the built-ins' sections (CMP-4).
+only the built-ins' sections and `transport` (CMP-4).
 
 **CFG-5.** A section's field may be another pydantic model, nested to any depth. A section class
 keeps its own properties, methods and validators, and they run on the loaded instance. The config
@@ -204,10 +206,11 @@ serves can write it.
 
 `hooked` names the built-ins a server supplies through `hooks=` (CMP-6), and composes as that
 server does: those sections stay in the schema, but their properties, at any depth, have no `env`
-or `arg`, and their names aren't checked against the others'. A model that a section not hooked
+or `arg`, and their names aren't checked against the others', but for `TRANSPORT` and
+`--transport`, which stay taken (CMP-10). A model that a section not hooked
 reaches too keeps its names. A key that isn't a built-in's is a `ValueError`, `hooked= takes a
-built-in's key, one of 'serving', 'telemetry', 'delivery', 'logging', 'openapi', 'health',
-'store'; got 'recording'`, and a bare `str` is a `TypeError`.
+built-in's key, one of 'server', 'telemetry', 'delivery', 'logging', 'openapi', 'health',
+'redis', 'store'; got 'recording'`, and a bare `str` is a `TypeError`.
 *(proposed)* CMP-12 overtakes that list of keys.
 
 ## Injection and tests
@@ -244,20 +247,17 @@ sections= to load_config(), not with loaded=`. A `loaded` that isn't a `LoadedCo
 For an operator. This states no rule the rows above don't.
 
 **The file.** One YAML file holds the whole config, keyed as the config is: the root section's
-items at the top, and each section's under its key, the built-ins' `serving`, `telemetry`,
-`delivery`, `logging`, `openapi`, `health` and `store` included.
+items at the top, and each section's under its key, the built-ins' `server`, `telemetry`,
+`delivery`, `logging`, `openapi`, `health`, `redis` and `store` included, and `transport` at the top.
 
 ```yaml
 grid_url: https://grid.example.com
-serving:
+transport: http
+server:
   port: 8080
 recording:
   tags: [qa, nightly]
 ```
-
-*(proposed)* The built-ins' keys are `server`, `telemetry`, `delivery`, `logging`, `redis` and
-`store`, and `transport` is a key of its own at the top (CFG-20): the `serving:` of the example
-below is `server:`.
 
 Name it with `--config-file kb.yaml` or `CONFIG_FILE=kb.yaml`. The flag wins, and a blank flag
 leaves `CONFIG_FILE` to name it. The path is used as given, relative to the working directory, and
@@ -265,8 +265,9 @@ a file that is named but can't be used fails the load.
 
 **Env vars and flags.** An item has an env var or a flag only when the server declares one, and the
 name is used exactly as declared. The server's config schema, `config_schema()`, lists them as each
-property's `env` and `arg`, and every server has the built-ins' (`TRANSPORT`, `HOST`, `PORT`,
-`GRACEFUL_TIMEOUT`, `TELEMETRY_*`, `DELIVERY_*`, `LOG_*`, `OPENAPI_*`, `HEALTH_*` and `STORE_*`, in
+property's `env` and `arg`, and every server has the config's `TRANSPORT` (CMP-10) and the
+built-ins' (`HOST`, `PORT`,
+`GRACEFUL_TIMEOUT`, `TELEMETRY_*`, `DELIVERY_*`, `LOG_*`, `OPENAPI_*`, `HEALTH_*`, `REDIS_*` and `STORE_*`, in
 [components](components.md#the-built-ins-settings)). A flag's value follows it, `--port 9000`, or
 follows `=`, `--port=9000`. A value that starts with `-` is written with `=`, `--port=-1` or
 `--token=-s3cret`: written apart, `--token -s3cret` reads as two flags, and the first has no value.
@@ -291,7 +292,7 @@ logger, before anything else it starts, naming each item set by a source other t
 its value as JSON and where it came from. A secret shows as `***`:
 
 ```
-config: token=*** (env GRID_TOKEN), serving.port=9000 (arg --port)
+config: token=*** (env GRID_TOKEN), server.port=9000 (arg --port)
 ```
 
 With nothing set, it reads `config: all defaults`. A config that doesn't load raises one
@@ -408,4 +409,6 @@ or a flag (CFG-8), and the boot line lists it when a source other than its defau
 ServerSettings.host without its env='HOST' and arg='--host': restate Field(..., env='HOST',
 arg='--host') to keep them`.
 
-**CFG-21.** *(proposed)* A variable that names a setting the config no longer has fails the load, naming it and its replacement, as an unknown file key does (CFG-6): `STORE_URL` (`store.engine` and `redis.*`), any `TASKS_*` (set in code, TSK-13), any `HEALTH_*` (set in code, HLT-9), `OPENAPI_ENABLED` (`server.openapi`, `OPENAPI`), and `OPENAPI_TITLE`, `OPENAPI_DESCRIPTION` and `OPENAPI_SERVERS` (set in code, OAS-17). So a deployment that still sets one finds out at boot, not by its server quietly running on another backend. A variable this list doesn't name is ignored, as any other unread variable is.
+**CFG-21.** An env var that names a setting the config no longer has fails the load, naming the var and what replaced it, as an unknown file key does (CFG-6), and never its value. The vars are `STORE_URL` (`store.engine` and the `redis` section), and `TASKS_URL`, `TASKS_NAME`, `TASKS_CONCURRENCY`, `TASKS_CHECK_INTERVAL`, `TASKS_EXECUTION_TTL` and `TASKS_ENCRYPTION_KEY` (the store's engine and prefix, and `TasksComponent`'s arguments, TSK-13 to TSK-15). For example: `  the environment (env STORE_URL): no item reads it any more; set store.engine (STORE_ENGINE) and the redis section (REDIS_*)`. Each is reported with the load's other errors (CFG-14), so a deployment that still sets one finds out at boot, not by its server quietly running on another backend. A blank one is unset (CFG-10). A name a read item declares is that item's, and is read; one declared under a hooked key is not read (CMP-6), so it is still refused. A var the list doesn't name is ignored, as any other unread var is, and a config given in code (CFG-17) reads none. A removed flag is already an unknown flag (CFG-14). The list grows as a section goes.
+
+*(proposed)* `OPENAPI_ENABLED` (`server.openapi`, `OPENAPI`), `OPENAPI_TITLE`, `OPENAPI_DESCRIPTION` and `OPENAPI_SERVERS` (set in code, OAS-17), and `HEALTH_READY_TIMEOUT` and `HEALTH_READY_TTL` (set in code, HLT-9), join the list when their sections go.
