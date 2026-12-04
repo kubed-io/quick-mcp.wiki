@@ -2,13 +2,13 @@
 
 What a server answers to its orchestrator's probes, built from what each component reports. This
 area covers the `health()` and `ready()` members of a component, the three probe routes and the
-`health` section.
+health built-in, `HealthComponent`.
 
 ## Use cases
 
 - Kubernetes starts sending traffic only when every component has started, restarts a pod only
   when it stops answering, and takes a pod out of rotation while a backend it needs is down.
-- A person reads `/health` and sees each component's state: the store's scheme, the catalogue's
+- A person reads `/health` and sees each component's state: the store's engine, the catalogue's
   generation, the backends.
 - A backend outage never restarts pods: it only fails readiness.
 
@@ -49,41 +49,42 @@ so a backend outage never fails it. It is the liveness probe. A component's `hea
 called before its `start` and after its `stop`, so it must not assume a started state.
 
 **HLT-5.** `GET /ready` runs every component's `ready()` at once, each within
-`health.ready_timeout` seconds; a timeout is `failed`. It answers 200 when none is `failed`, and 503
-when one is, with `{"status", "components": {<key>: <Readiness>}}`. The status is the worst of
+`ready_timeout` seconds (HLT-9); a timeout is `failed`. It answers 200 when none is `failed`, and
+503 when one is, with `{"status", "components": {<key>: <Readiness>}}`. The status is the worst of
 them. Probes that arrive while a run is in progress share it, and an answer is reused for
-`health.ready_ttl` seconds from the run's end. Before the server has started, and after it has
+`ready_ttl` seconds (HLT-9) from the run's end. Before the server has started, and after it has
 stopped, it answers `503 {"status": "failed", "components": {}}` without running any `ready()`. It
-is the readiness probe. *(proposed)* HLT-9 overtakes the two settings it names.
+is the readiness probe.
 
 **HLT-6.** The probes need no auth (OAS-9), leave their access lines out of the log, and
 answer the same on every protocol era. A route declared with `mcp.route` on one of the three paths
 fails at declaration, and one that another part serves there fails the start, with a `ValueError`
 naming it, as the built-in owns them.
 
-## The section
+## The health built-in
 
-**HLT-7.** The built-in section `health` (`HealthSettings`) has `ready_timeout`
-(`float`, seconds, default `5`, `HEALTH_READY_TIMEOUT`) and `ready_ttl` (`float`, seconds, default
-`2`, `HEALTH_READY_TTL`). *(proposed)* HLT-9 overtakes it.
-
-**HLT-9.** *(proposed)* There is no `health` section and no `HEALTH_*` variable. The health
-built-in is `kubed.mcp.health.HealthComponent(*, ready_timeout=5, ready_ttl=2)`: `ready_timeout`
-is the seconds HLT-5 gives each `ready()`, a number `> 0`, and `ready_ttl` the seconds an answer is
-reused, a number `>= 0`. A value outside its bound is a `ValueError` when it is constructed. A
-server that wants others passes its own instance in `components=`, which takes the built-in's
-place; two of them are a `ValueError`. The probes are unchanged (HLT-3 to HLT-6). It overtakes
-HLT-7, and HLT-5's `health.ready_timeout` and `health.ready_ttl`.
+**HLT-9.** There is no `health` section, and `HEALTH_READY_TIMEOUT` and `HEALTH_READY_TTL` fail the
+load (CFG-21). The health built-in is `kubed.mcp.health.HealthComponent(*, ready_timeout=5,
+ready_ttl=2)`, keyed `health`: `ready_timeout` is the seconds HLT-5 gives each `ready()`, a finite
+number `> 0`, and `ready_ttl` the seconds an answer is reused, a finite number `>= 0`. A `bool`, a
+value that isn't a number, or one outside its bound is a `ValueError` naming the argument when it is
+constructed. A server that wants others passes its own instance in `components=`, which takes the
+built-in's place: its key, start order and place in `/health`'s schema are the built-in's, and each
+probe is served once. Two `HealthComponent`s in `components=`, or one instance twice, are a
+`ValueError` from `load_config` and `QuickMCP` alike. An instance serves one server: one already
+registered on another server is a `ValueError` when it registers. The probes are unchanged (HLT-3 to
+HLT-6).
 
 ## The built-ins' reports
 
 **HLT-8.** *(proposed)* The built-ins report through the same members:
-- **store:** `health()` is `{"scheme": "memory" | "redis", "prefix"}`; with a `redis://` URL,
-  `ready()` pings it. *(proposed)* HLT-10 replaces `scheme` and the URL.
 - **tasks:** `health()` is `{"concurrency", "worker": "running" | "stopped"}`.
 - **telemetry:** `health()` is `{"signals": ["profiles" | "otel", ...]}`, the signals that are on,
-  `[]` with none. Serving and delivery report nothing.
+  `[]` with none. Server and delivery report nothing.
 
-**HLT-10.** *(proposed)* The store's report names its engine, not a scheme: `health()` is
-`{"engine": <the engine's name>, "prefix"}`, and with the `redis` engine `ready()` pings
-([redis](redis.md), RDS-5). It overtakes HLT-8's store entry.
+**HLT-10.** The store built-in reports at the key `store`, typed `StoreHealth` in the OpenAPI
+document: `health()` is `{"engine": <store.engine>, "prefix": <mcp.store_prefix>}` on every server,
+the `memory` engine included. On a remote engine, the `redis` engine, `ready()` pings the store as
+its start does (STO-18) and answers `ok`; a ping that can't reach the store is `failed` with
+`raised StoreUnavailable`, and one that hangs is HLT-5's timeout. On `memory` it reports no
+readiness.

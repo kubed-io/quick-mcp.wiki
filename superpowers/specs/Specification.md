@@ -25,7 +25,7 @@ CONTRIBUTING.md.
 | [Delivery](delivery.md) | DLV | What a client can take and what is listed for it: `X-MCP-Resources` and the resource tools, `X-MCP-Listed`, the `X-MCP-Via` preset, the `X-MCP-Max` skills cap, defaults per config and per client, instructions per request |
 | [Bundles](bundles.md) | BND | A server's plugins as a Claude Code marketplace: the routes, the archive per bundle, and translating served text back into a local plugin's forms |
 | [Config](config.md) | CFG | The one composed config: sections registered by key, items sourced from the file, env vars and arguments with explicit names, provenance, sensitive values, the schema, injection by section, and the removed env vars it refuses |
-| [Components](components.md) | CMP | The component interface, start and stop, the built-ins (server, telemetry, delivery, openapi, redis, store), the config's own `transport`, `server.openapi`, and the hook that supplies a built-in's section in code; *(proposed)* no health section |
+| [Components](components.md) | CMP | The component interface, start and stop, the built-ins (server, telemetry, delivery, logging, openapi, health, redis, store), six of them with a section, the config's own `transport`, `server.openapi`, and the hook that supplies a built-in's section in code |
 | [Gateway](gateway.md) | GW | Serving through a multiplexing gateway: the resource prefix a route injects, taken off incoming addresses and written into every address in served text |
 | [Redis](redis.md) | RDS | The `redis` section's parts and its computed secret `url`, the `Redis` resource that gives the store, the bus and a server's own code their clients, and the one base prefix |
 | [Store](store.md) | STO | The `store` section and its engine by name (`memory`, `redis`), `Store`: values by key, compare-and-set by `update`, expiry and `touch`, listing by prefix, the connection and the conformance suite |
@@ -33,7 +33,7 @@ CONTRIBUTING.md.
 | [Queue](queue.md) | QUE | Server work as Docket tasks through `Inject[Docket]`, and `Inbox`: messages for one named reader, kept until acknowledged, with brokers by scheme |
 | [Tasks](tasks.md) | TSK | `TasksComponent`: MCP tasks through FastMCP's `TasksExtension` on the store's engine, its settings as code arguments, work before the drain, and values carried into the worker |
 | [OpenAPI](openapi.md) | OAS | Routes declared with `mcp.route`, their request and response models, the OpenAPI 3.1 document built from pydantic's schemas, the served `/openapi.yaml`, `/openapi.json` and `/config.schema.json`, and the `generated/` folder |
-| [Health](health.md) | HLT | The components' `health()` and `ready()`, and the `/started`, `/health` and `/ready` probes |
+| [Health](health.md) | HLT | The components' `health()` and `ready()`, the `/started`, `/health` and `/ready` probes, `HealthComponent`'s timings, and the store's report |
 | [Docs generation](docgen.md) | DOC | The Tools, Configuration and Endpoints wiki pages written from the server, with notes and `--check` |
 | [CLI](cli.md) | CLI | `kubed.mcp.Cli`: the command word, the stages, commands from components, help from the config, and exit codes |
 | [Logging](logging.md) | LOG | The `logging` built-in: one handler and format, the libraries' loggers brought under it, traffic and held loggers, and `Logs` |

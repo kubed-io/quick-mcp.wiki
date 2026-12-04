@@ -209,9 +209,8 @@ server does: those sections stay in the schema, but their properties, at any dep
 or `arg`, and their names aren't checked against the others', but for `TRANSPORT` and
 `--transport`, which stay taken (CMP-10). A model that a section not hooked
 reaches too keeps its names. A key that isn't a built-in's is a `ValueError`, `hooked= takes a
-built-in's key, one of 'server', 'telemetry', 'delivery', 'logging', 'health',
+built-in's key, one of 'server', 'telemetry', 'delivery', 'logging',
 'redis', 'store'; got 'recording'`, and a bare `str` is a `TypeError`.
-*(proposed)* CMP-12 overtakes that list of keys.
 
 ## Injection and tests
 
@@ -248,7 +247,7 @@ For an operator. This states no rule the rows above don't.
 
 **The file.** One YAML file holds the whole config, keyed as the config is: the root section's
 items at the top, and each section's under its key, the built-ins' `server`, `telemetry`,
-`delivery`, `logging`, `health`, `redis` and `store` included, and `transport` at the top.
+`delivery`, `logging`, `redis` and `store` included, and `transport` at the top.
 
 ```yaml
 grid_url: https://grid.example.com
@@ -267,7 +266,7 @@ a file that is named but can't be used fails the load.
 name is used exactly as declared. The server's config schema, `config_schema()`, lists them as each
 property's `env` and `arg`, and every server has the config's `TRANSPORT` (CMP-10) and the
 built-ins' (`HOST`, `PORT`,
-`GRACEFUL_TIMEOUT`, `OPENAPI`, `TELEMETRY_*`, `DELIVERY_*`, `LOG_*`, `HEALTH_*`, `REDIS_*` and `STORE_*`, in
+`GRACEFUL_TIMEOUT`, `OPENAPI`, `TELEMETRY_*`, `DELIVERY_*`, `LOG_*`, `REDIS_*` and `STORE_*`, in
 [components](components.md#the-built-ins-settings)). A flag's value follows it, `--port 9000`, or
 follows `=`, `--port=9000`. A value that starts with `-` is written with `=`, `--port=-1` or
 `--token=-s3cret`: written apart, `--token -s3cret` reads as two flags, and the first has no value.
@@ -399,16 +398,12 @@ no scheme, such as `user:pass@proxy:3128`, is no URL: its field is marked sensit
 
 ## The built-ins' keys
 
-**CFG-20.** *(proposed)* The composed config has the built-ins' sections `server`, `telemetry`,
+**CFG-20.** The composed config has the built-ins' sections `server`, `telemetry`,
 `delivery`, `logging`, `redis` and `store`, and the top-level item `transport`, which is no
-section and has no hook (CMP-9, CMP-10, CMP-12). It overtakes CFG-3, CFG-15 and the examples
-above where they name `serving`, `openapi` or `health`: those are `server`, the item
-`server.openapi` and no section. `transport` is read as a root item is, from the file, an env var
-or a flag (CFG-8), and the boot line lists it when a source other than its default sets it
-(CFG-12). The restating rule (CFG-3) holds for `server.host`: `server.host: redefines
+section and has no hook (CMP-9, CMP-10, CMP-12). `transport` is read as a root item is, from the
+file, an env var or a flag (CFG-8), and the boot line lists it when a source other than its default
+sets it (CFG-12). The restating rule (CFG-3) holds for `server.host`: `server.host: redefines
 ServerSettings.host without its env='HOST' and arg='--host': restate Field(..., env='HOST',
 arg='--host') to keep them`.
 
-**CFG-21.** An env var that names a setting the config no longer has fails the load, naming the var and what replaced it, as an unknown file key does (CFG-6), and never its value. The vars are `STORE_URL` (`store.engine` and the `redis` section), and `TASKS_URL`, `TASKS_NAME`, `TASKS_CONCURRENCY`, `TASKS_CHECK_INTERVAL`, `TASKS_EXECUTION_TTL` and `TASKS_ENCRYPTION_KEY` (the store's engine and prefix, and `TasksComponent`'s arguments, TSK-13 to TSK-15), and `OPENAPI_ENABLED` (`server.openapi`, `OPENAPI`), `OPENAPI_TITLE`, `OPENAPI_DESCRIPTION` and `OPENAPI_SERVERS` (the server's name, the distribution's summary and `mcp.openapi_servers`, OAS-17 and OAS-18). For example: `  the environment (env STORE_URL): no item reads it any more; set store.engine (STORE_ENGINE) and the redis section (REDIS_*)`. Each is reported with the load's other errors (CFG-14), so a deployment that still sets one finds out at boot, not by its server quietly running on another backend. A blank one is unset (CFG-10). A name a read item declares is that item's, and is read; one declared under a hooked key is not read (CMP-6), so it is still refused. A var the list doesn't name is ignored, as any other unread var is, and a config given in code (CFG-17) reads none. A removed flag is already an unknown flag (CFG-14). The list grows as a section goes.
-
-*(proposed)* `HEALTH_READY_TIMEOUT` and `HEALTH_READY_TTL` (set in code, HLT-9) join the list when their section goes.
+**CFG-21.** An env var that names a setting the config no longer has fails the load, naming the var and what replaced it, as an unknown file key does (CFG-6), and never its value. The vars are `STORE_URL` (`store.engine` and the `redis` section), and `TASKS_URL`, `TASKS_NAME`, `TASKS_CONCURRENCY`, `TASKS_CHECK_INTERVAL`, `TASKS_EXECUTION_TTL` and `TASKS_ENCRYPTION_KEY` (the store's engine and prefix, and `TasksComponent`'s arguments, TSK-13 to TSK-15), and `OPENAPI_ENABLED` (`server.openapi`, `OPENAPI`), `OPENAPI_TITLE`, `OPENAPI_DESCRIPTION` and `OPENAPI_SERVERS` (the server's name, the distribution's summary and `mcp.openapi_servers`, OAS-17 and OAS-18), and `HEALTH_READY_TIMEOUT` and `HEALTH_READY_TTL` (`HealthComponent`'s arguments, HLT-9). For example: `  the environment (env STORE_URL): no item reads it any more; set store.engine (STORE_ENGINE) and the redis section (REDIS_*)`. Each is reported with the load's other errors (CFG-14), so a deployment that still sets one finds out at boot, not by its server quietly running on another backend. A blank one is unset (CFG-10). A name a read item declares is that item's, and is read; one declared under a hooked key is not read (CMP-6), so it is still refused. A var the list doesn't name is ignored, as any other unread var is, and a config given in code (CFG-17) reads none. A removed flag is already an unknown flag (CFG-14). The list grows as a section goes.
