@@ -111,8 +111,8 @@ default `True`, env `OPENAPI`, flag `--openapi` (CMP-11). With it false, the thr
 names aren't served and the start warns of no route left out (OAS-5), and the routes a server
 declared are still served. It means nothing on stdio, where nothing is served. A server that
 serves its own document restates it with the default `False`, keeping `env='OPENAPI'` and
-`arg='--openapi'` (CMP-11, CFG-3). A hooked `server` supplies it (CMP-6), and `OPENAPI_ENABLED`
-fails the load (CFG-21).
+`arg='--openapi'` (CMP-11, CFG-3); with it on, the server's route fails the start (OAS-11). A
+hooked `server` supplies it (CMP-6), and `OPENAPI_ENABLED` fails the load (CFG-21).
 
 **OAS-17.** The document's `info.title` is the server's name and its
 `info.description` the distribution's summary (OAS-15), and no setting changes either. `servers` is
@@ -139,6 +139,10 @@ without auth:
 - `GET /openapi.json`, `application/json`;
 - `GET /config.schema.json`, the config's JSON Schema (CFG-15) as the server composed it, its
   components' sections included, `application/schema+json`.
+
+A `GET` declared with `mcp.route` on one of the three paths fails at declaration (OAS-2), and any
+other route served there fails the start, with a `ValueError` naming it and `server.openapi`, as
+the built-in owns them.
 
 **OAS-12.** `python -m kubed.mcp.generate APP --write [--out generated]` writes the
 server's generated files into its `generated/` folder:
