@@ -67,17 +67,17 @@ share.
 ## Built-ins
 
 **CMP-4.** Every server has eight built-ins, registered and started before any component of the
-server's, each with its section in the config and the schema (their fields are in [The built-ins'
+server's, seven of them with a section in the config and the schema (their fields are in [The built-ins'
 settings](#the-built-ins-settings)), and the config's own item `transport` (CMP-10):
 - **server** at the key `server`, `ServerSettings`: the host, port and graceful timeout, which
-  `run()` reads off stdio (APP-17);
+  `run()` reads off stdio (APP-17), and the document's switch `openapi` (OAS-16);
 - **telemetry** at the key `telemetry`, `TelemetrySettings`: TEL's settings and signals (TEL-2);
 - **delivery** at the key `delivery`, `DeliverySettings`: the config's defaults that DLV's resolver
   reads (DLV-4);
 - **logging** at the key `logging`, `LoggingSettings`: the level, format and levels of every log
   line, which `run()` reads (LOG-2);
-- **openapi** at the key `openapi`, `OpenAPISettings`: whether the server serves its OpenAPI
-  document and config schema, and what the document says of it (OAS-10);
+- **openapi**, with no section: the `OpenAPI` singleton, and with `server.openapi` the routes that
+  serve the document and the config schema ([openapi](openapi.md), OAS-11, OAS-16);
 - **health** at the key `health`, `HealthSettings`: how `/ready` runs the components' `ready()`.
   It serves the public `/started`, `/health` and `/ready` probes and has no switch
   ([health](health.md), HLT-3 to HLT-7);
@@ -92,7 +92,7 @@ settings](#the-built-ins-settings)), and the config's own item `transport` (CMP-
 A built-in that's switched off is still registered, and its section is still in the config and the
 schema. A server changes a built-in by subclassing its class under the same key (CFG-3). The
 built-ins' keys are taken: a server's own section at `server`, `telemetry`, `delivery`, `logging`,
-`openapi`, `health`, `redis` or `store` that doesn't subclass the built-in's class is CFG-3's `ValueError`,
+`health`, `redis` or `store` that doesn't subclass the built-in's class is CFG-3's `ValueError`,
 `the section 'server' is claimed by both ServerSettings and Mine; one must subclass the other`.
 Their env names and flags are taken too: a server's own item that declares one, such as `PORT`, is
 CFG-7's `ValueError` naming both items, unless that built-in is hooked (CMP-6). The error says so:
@@ -144,7 +144,7 @@ an image's `TRANSPORT`. A root field or attribute named `transport`, or a sectio
 item that declares one, under a hooked key or not, is CFG-7's `ValueError`, and the error says so:
 `The env var 'TRANSPORT' is declared by both transport and server.transport; the top-level item transport takes no hook: drop server.transport's env='TRANSPORT'`.
 
-**CMP-11.** *(proposed)* The section `server`, `ServerSettings`, holds what matters over HTTP:
+**CMP-11.** The section `server`, `ServerSettings`, holds what matters over HTTP:
 
 | Field | Type | Default | env | arg |
 |---|---|---|---|---|
@@ -163,14 +163,14 @@ default `False`.
 
 **CMP-6.** A server supplies a built-in's section from its own config with
 `QuickMCP(hooks={"server": fn})`. The keys of `hooks` are built-ins' keys, `server`, `telemetry`,
-`delivery`, `logging`, `openapi`, `health`, `redis` or `store`: any other is a `ValueError`, and a `hooks`
+`delivery`, `logging`, `health`, `redis` or `store`: any other is a `ValueError`, and a `hooks`
 that isn't a mapping, or a value
 that isn't callable, is a `TypeError`.
 - A hooked section's file entries, env vars, flags and `config=` values aren't read. Its env vars
   are ignored, its flags are unknown flags (CFG-14), and its entries in the file and in `config=`
   are dropped. So it loads at its defaults, and a hooked section's every field needs a default.
 - Once the config validates, each hook is called with it, in the order server, telemetry, delivery,
-  logging, openapi, health, redis, store. It returns an instance of the class holding the key, the
+  logging, health, redis, store. It returns an instance of the class holding the key, the
   server's subclass when one replaces the built-in, and anything else is a `TypeError`. A hook that
   raises propagates as it is.
 - The instance is validated as its class. A field it doesn't hold, or a value its class refuses, is
@@ -189,7 +189,7 @@ registered section is used.
 
 **CMP-12.** *(proposed)* The keys of `hooks`, and of `config_schema(hooked=...)`, are `server`,
 `telemetry`, `delivery`, `logging`, `redis` and `store`, and a hook is called in that order. It
-overtakes CMP-6's eight keys: `serving` is `server`, and `openapi` and `health` are no longer
+overtakes CMP-6's keys: `serving` is `server`, and `openapi` and `health` are no longer
 keys, so each is CMP-6's `ValueError`. A hooked `server` supplies the `server` section alone:
 `transport` is not a section, so it is read from the sources as CMP-10 says, whatever is hooked.
 
@@ -204,7 +204,9 @@ Each field's env var and flag are used exactly as written (CFG-7).
 | `host` | `str` | `"127.0.0.1"` | `HOST` | `--host` |
 | `port` | `int` | `8000` | `PORT` | `--port` |
 | `graceful_timeout` | `float`, `>= 0` | `15` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` |
+| `openapi` | `bool` | `True` | `OPENAPI` | `--openapi` |
 
+`openapi` is the document's switch (OAS-16).
 The log level is the `logging` section's (LOG-2).
 The graceful timeout is the seconds in-flight HTTP requests get to finish when the server stops
 (APP-15): a stop by signal ends listen streams at once; a programmatic stop waits up to
@@ -233,15 +235,6 @@ env='HOST', arg='--host') to keep them`.
 | `listed` | `str \| None`, a comma string | `None` | `DELIVERY_LISTED` | `--delivery-listed` |
 | `via` | `str \| None` | `None` | `DELIVERY_VIA` | `--delivery-via` |
 | `max` | `str \| int \| None`, a whole number or `all` | `None` | `DELIVERY_MAX` | `--delivery-max` |
-
-**`openapi`**, `OpenAPISettings`:
-
-| Field | Type | Default | env | arg |
-|---|---|---|---|---|
-| `enabled` | `bool` | `True` | `OPENAPI_ENABLED` | `--openapi-enabled` |
-| `title` | `str \| None` | `None`, the server's name | `OPENAPI_TITLE` | `--openapi-title` |
-| `description` | `str \| None` | `None`, the distribution's summary | `OPENAPI_DESCRIPTION` | `--openapi-description` |
-| `servers` | `list[dict]` | `[]` | `OPENAPI_SERVERS`, a JSON array | `--openapi-servers` |
 
 **`health`**, `HealthSettings`:
 

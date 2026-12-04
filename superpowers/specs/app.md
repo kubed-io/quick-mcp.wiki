@@ -104,7 +104,7 @@ the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s 
 `mcp.delivery_default(fn)` sets a client's defaults from its `clientInfo` (DLV-14).
 `mcp.instructions(fn)` writes the instructions per request (DLV-11).
 `mcp.route(method, path, ...)` serves a described route (OAS-2) and `mcp.schema(model)` registers a
-model the OpenAPI document describes (OAS-3). *(proposed)* `mcp.openapi_servers(servers)` gives the
+model the OpenAPI document describes (OAS-3). `mcp.openapi_servers(servers)` gives the
 document its `servers` (OAS-18). `mcp.store_prefix` is the base prefix of everything the server
 keeps (STO-21).
 

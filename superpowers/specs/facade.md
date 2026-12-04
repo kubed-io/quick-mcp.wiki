@@ -32,7 +32,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 
 | Module | `__all__` |
 |---|---|
-| `kubed.mcp` | `QuickMCP`, `Component`, `Config`, `Field`, `NoDecode`, `Source`, `config`, `config_schema`, `ServingSettings`, `DeliverySettings`, `StoreSettings`, `Delivery`, `TelemetrySettings`, `OpenAPISettings`, `HealthSettings`, `Readiness`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
+| `kubed.mcp` | `QuickMCP`, `Component`, `Config`, `Field`, `NoDecode`, `Source`, `config`, `config_schema`, `ServingSettings`, `DeliverySettings`, `StoreSettings`, `Delivery`, `TelemetrySettings`, `HealthSettings`, `Readiness`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
 | `kubed.mcp.protocol` | `AdvertiseLegacyExtensions` ([skills](skills.md), SKL-22), `ServerExtension`, `MethodBinding`, `Provider`, `Tool`, `PromptsAsTools`, `VersionSpec`, `MCPError`, `PARSE_ERROR`, `INVALID_REQUEST`, `METHOD_NOT_FOUND`, `INVALID_PARAMS`, `INTERNAL_ERROR`, `RequestParams`, `PaginatedRequestParams`, `client_supports_extension`, `MODERN_PROTOCOL_VERSIONS`, `AppConfig`, `ResourceCSP`, `UI_EXTENSION_ID`, `ToolAnnotations`, `PromptReference`, `ResourceTemplateReference`, `InputRequiredPromptResult`, `TaskConfig`, `TasksExtension`, `types` |
 | `kubed.mcp.auth` | `AuthProvider`, `TokenVerifier`, `JWTVerifier`, `MultiAuth`, `AccessToken`, `get_access_token` |
 | `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
@@ -81,7 +81,7 @@ does not apply to a given request, which has its own headers; it is for FAC-9's 
 
 **FAC-11.** `kubed.mcp` resolves every name in its `__all__` but `Component`, `Config`,
 `ConfigError`, `DeliverySettings`, `Field`, `HealthSettings`, `LoadedConfig`, `LoggingSettings`,
-`Logs`, `NoDecode`, `OpenAPISettings`, `Readiness`, `ServerSettings`, `Source`, `StoreSettings`,
+`Logs`, `NoDecode`, `Readiness`, `ServerSettings`, `Source`, `StoreSettings`,
 `TelemetrySettings`, `config`, `config_schema` and `load_config` on first use. Importing
 `kubed.mcp`, `kubed.mcp.telemetry`, `kubed.mcp.logs` or `kubed.mcp.components`, importing any of
 those names, writing `config_schema(...)` or calling `load_config(...)`, imports no FastMCP or MCP

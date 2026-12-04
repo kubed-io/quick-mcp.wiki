@@ -3,7 +3,7 @@
 A server's HTTP routes, described as an OpenAPI 3.1 document built from what the server declares:
 each route's path and method, its request and response models, and their schemas, which pydantic
 generates. The document is served, and written to the server's `generated/` folder with its config
-schema. This area covers `mcp.route`, `mcp.schema`, the `openapi` section and
+schema. This area covers `mcp.route`, `mcp.schema`, `server.openapi`, `mcp.openapi_servers` and
 `python -m kubed.mcp.generate`.
 
 ## Use cases
@@ -65,17 +65,15 @@ find fails the build, naming the route and the tool.
 `mcp.custom_route`, and not through `mcp.route`, is left out, and the server logs one warning per
 such route at start, on the logger `kubed.mcp.openapi`: `GET /plain is served but not described:
 declare it with mcp.route, or pass include_in_schema=False`. A path is warned once however many
-times serving starts, and with `openapi.enabled` false the server warns nothing. *(proposed)*
-OAS-16 overtakes `openapi.enabled`.
+times serving starts, and with `server.openapi` false (OAS-16) the server warns nothing.
 
 ## The document
 
 **OAS-6.** The document is OpenAPI 3.1.0:
-- `info.title` is the `openapi` section's `title`, else the server's name. `info.description` is its
-  `description`, else the distribution's summary. `info.version` is the server's version, and
+- `info.title` is the server's name and `info.description` the distribution's summary (OAS-17).
+  `info.version` is the server's version, and
   `0.0.0` in the written file (OAS-12). `info.license` is the distribution's license expression.
-- `servers` is the section's `servers`, else none. *(proposed)* OAS-17 overtakes the section's
-  `title`, `description` and `servers`.
+- `servers` is the list `mcp.openapi_servers` gave, else none (OAS-17, OAS-18).
 - `paths` has one entry per described route, sorted by path, with Starlette's path converters
   stripped (`{id:int}` is `{id}`). HEAD isn't described.
 - Each operation lists its responses: `response` as `200`, each of `responses` (a `201` is one of
@@ -95,52 +93,47 @@ arguments and a route's response both use is one component. Two that still diffe
 `schema <name> is referenced but not defined`.
 
 **OAS-8.** The document is built once, on its first request or its first write, and
-kept until the server's routes change. It is a container singleton, `Inject[OpenAPI]`.
+kept until the server's routes change or `mcp.openapi_servers` is called (OAS-18).
+It is a container singleton, `Inject[OpenAPI]`.
 
 **OAS-9.** `components.securitySchemes` is derived from `mcp.auth`: a bearer scheme for a token
 verifier, `openIdConnect` at `<issuer>/.well-known/openid-configuration` for OIDC, the union of its
 parts, as alternatives, for a `MultiAuth`, and a bearer scheme for any other provider. A route with
 `public=False` carries the server's schemes in `security`, and a public route, the probes and the
 document's own routes carry `security: []`. A server with no auth has no `securitySchemes`,
-`security: []` at the top level and no `security` on any operation. The document describes the server's auth and enforces nothing.
-
-## The section
-
-**OAS-10.** The built-in section `openapi` (`OpenAPISettings`) has:
-
-| Field | Type | Default | env | arg |
-|---|---|---|---|---|
-| `enabled` | `bool` | `True` | `OPENAPI_ENABLED` | `--openapi-enabled` |
-| `title` | `str \| None` | `None`, the server's name | `OPENAPI_TITLE` | `--openapi-title` |
-| `description` | `str \| None` | `None`, the distribution's summary | `OPENAPI_DESCRIPTION` | `--openapi-description` |
-| `servers` | `list[dict]` | `[]` | `OPENAPI_SERVERS`, a JSON array | `--openapi-servers` |
-
-With `enabled` false, the document isn't served (OAS-11), and the routes still are. *(proposed)*
-OAS-16 overtakes the section.
+`security: []` at the top level and no `security` on any operation. The document
+describes the server's auth and enforces nothing.
 
 ## The switch and what the document says
 
-**OAS-16.** *(proposed)* There is no `openapi` section. The one item is `server.openapi`, a `bool`,
+**OAS-16.** There is no `openapi` section. The one item is `server.openapi`, a `bool`,
 default `True`, env `OPENAPI`, flag `--openapi` (CMP-11). With it false, the three routes OAS-11
 names aren't served and the start warns of no route left out (OAS-5), and the routes a server
-declared are still served. It means nothing on stdio, where nothing is served.
-A server that serves its own document restates it with the default `False` (CMP-11). It overtakes
-the `openapi` section (OAS-10) and `OPENAPI_ENABLED`.
+declared are still served. It means nothing on stdio, where nothing is served. A server that
+serves its own document restates it with the default `False`, keeping `env='OPENAPI'` and
+`arg='--openapi'` (CMP-11, CFG-3). A hooked `server` supplies it (CMP-6), and `OPENAPI_ENABLED`
+fails the load (CFG-21).
 
-**OAS-17.** *(proposed)* The document's `info.title` is the server's name and its
+**OAS-17.** The document's `info.title` is the server's name and its
 `info.description` the distribution's summary (OAS-15), and no setting changes either. `servers` is
 left out, which OpenAPI reads as one server at `/`, relative to where the document is served, so it
-is right behind any host or gateway. `OPENAPI_TITLE`, `OPENAPI_DESCRIPTION` and `OPENAPI_SERVERS`
-don't exist. It overtakes OAS-6's `title`, `description` and `servers` and the rows of OAS-10.
+is right behind any host or gateway. `OPENAPI_TITLE`, `OPENAPI_DESCRIPTION` and
+`OPENAPI_SERVERS` fail the load (CFG-21).
 
-**OAS-18.** *(proposed)* A server mounted under a path gives the document its `servers` in code:
-`mcp.openapi_servers(servers)`, a list of OpenAPI server objects, called before serving starts.
-Called after, it is a `RuntimeError`. It is `QuickMCP`'s own, as `mcp.route` is (APP-12). With it,
-`servers` is the list, else none (OAS-17).
+**OAS-18.** A server mounted under a path gives the document its `servers` in code:
+`mcp.openapi_servers(servers)`, a list of OpenAPI server objects, each a mapping with a string
+`url`. It is `QuickMCP`'s own, as `mcp.route` is (APP-12). The list is copied, a second call
+replaces the first, and `[]` leaves `servers` out again. The next document has it, one built
+before the call included (OAS-8). A `str`, anything else that isn't a sequence, or an item that
+isn't a mapping is a `TypeError`, and an item without a string `url` is a `ValueError`:
+`openapi_servers: item 0 has no 'url'`. Once serving has started (`run()`,
+`mcp.server.http_app()` or the lifespan entered), it is a `RuntimeError`:
+`the OpenAPI servers are fixed once serving starts: call mcp.openapi_servers before run() or http_app()`.
+With it, `servers` is the list, else none (OAS-17).
 
 ## Serving and writing
 
-**OAS-11.** With `openapi.enabled` *(proposed: `server.openapi`, OAS-16)*, every server serves,
+**OAS-11.** With `server.openapi` (OAS-16), every server serves,
 without auth:
 - `GET /openapi.yaml`, `application/yaml`;
 - `GET /openapi.json`, `application/json`;
