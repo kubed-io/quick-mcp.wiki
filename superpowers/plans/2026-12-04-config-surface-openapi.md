@@ -1,15 +1,15 @@
 # `server.openapi` and the document in code Implementation Plan
 
-> **History.** Written on 2026-12-04 for sub-issue #153, PR #162: Task 6 of
-> [the config-surface plan](2026-12-03-config-surface.md). It includes the parent's ruling that
-> CFG-21 is built in stages across Tasks 5 to 7, the decisions in #153's notes, and what a check
-> against `issue-147`'s code after #156 to #160 found. This file is Task 6's record and overrides
-> that plan's Task 6 text where they differ. Not built yet. It builds
-> [openapi](../specs/openapi.md) OAS-16, OAS-17 and OAS-18, [components](../specs/components.md)
-> CMP-11, [app](../specs/app.md) APP-12's `mcp.openapi_servers`, and the `OPENAPI_*` entries of
-> [config](../specs/config.md) CFG-21. It also builds the `openapi` parts of CMP-9, CMP-12 and
-> CFG-20, which keep their tags until Task 7. It overtakes 0.9's `openapi` section,
-> `OpenAPISettings`, its four env vars and flags, and the hook key `openapi`.
+> **History.** Written on 2026-12-04 for sub-issue #153, PR #162: Task 6 of [the config-surface
+> plan](2026-12-03-config-surface.md). It includes the parent's ruling that CFG-21 is built in
+> stages across Tasks 5 to 7, the decisions in #153's notes, and what a check against `issue-147`'s
+> code after #156 to #160 found. This file is Task 6's record and overrides that plan's Task 6 text
+> where they differ. Built in PR #162. It builds [openapi](../specs/openapi.md) OAS-16, OAS-17 and
+> OAS-18, [components](../specs/components.md) CMP-11, [app](../specs/app.md) APP-12's
+> `mcp.openapi_servers`, and the `OPENAPI_*` entries of [config](../specs/config.md) CFG-21. It also
+> builds the `openapi` parts of CMP-9, CMP-12 and CFG-20, which keep their tags until Task 7. It
+> overtakes 0.9's `openapi` section, `OpenAPISettings`, its four env vars and flags, and the hook
+> key `openapi`.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

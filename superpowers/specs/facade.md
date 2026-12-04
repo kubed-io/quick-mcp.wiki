@@ -19,7 +19,8 @@ neither directly, and the one reader of a request's query and headers. This area
 
 **FAC-1.** `QuickMCP` is the [app](app.md)'s, `Delivery` is [delivery](delivery.md)'s (DLV-4),
 `TelemetrySettings` is the [telemetry](telemetry.md) area's, `Component`, `ServerSettings`,
-`DeliverySettings` and `StoreSettings` are [components](components.md)' (CMP), `Store`,
+`DeliverySettings` and `StoreSettings` are [components](components.md)' (CMP), `RedisSettings` and
+`Redis` are [redis](redis.md)'s (RDS), `HealthComponent` is [health](health.md)'s (HLT-9), `Store`,
 `StoreConflict` and `StoreUnavailable` are the [store](store.md)'s (STO), `Config`, `Field`,
 `NoDecode`, `Source`, `config` and `config_schema` are [config](config.md)'s (CFG), and `Inject`,
 `lookup` and `Depends`'s use are the [container](container.md)'s. The FastMCP range the names are
@@ -28,18 +29,21 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 
 ## The modules
 
-**FAC-2.** Eight modules, each with an explicit `__all__`:
+**FAC-2.** Eleven modules, each with an explicit `__all__`:
 
 | Module | `__all__` |
 |---|---|
-| `kubed.mcp` | `QuickMCP`, `Component`, `Config`, `Field`, `NoDecode`, `Source`, `config`, `config_schema`, `ServingSettings`, `DeliverySettings`, `StoreSettings`, `Delivery`, `TelemetrySettings`, `Readiness`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
+| `kubed.mcp` | `QuickMCP`, `Component`, `Readiness`, `Config`, `Field`, `NoDecode`, `Source`, `config`, `config_schema`, `load_config`, `LoadedConfig`, `ConfigError`, `ServerSettings`, `TelemetrySettings`, `DeliverySettings`, `LoggingSettings`, `RedisSettings`, `StoreSettings`, `Delivery`, `Logs`, `Cli`, `Command`, `Refused`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
 | `kubed.mcp.protocol` | `AdvertiseLegacyExtensions` ([skills](skills.md), SKL-22), `ServerExtension`, `MethodBinding`, `Provider`, `Tool`, `PromptsAsTools`, `VersionSpec`, `MCPError`, `PARSE_ERROR`, `INVALID_REQUEST`, `METHOD_NOT_FOUND`, `INVALID_PARAMS`, `INTERNAL_ERROR`, `RequestParams`, `PaginatedRequestParams`, `client_supports_extension`, `MODERN_PROTOCOL_VERSIONS`, `AppConfig`, `ResourceCSP`, `UI_EXTENSION_ID`, `ToolAnnotations`, `PromptReference`, `ResourceTemplateReference`, `InputRequiredPromptResult`, `TaskConfig`, `TasksExtension`, `types` |
 | `kubed.mcp.auth` | `AuthProvider`, `TokenVerifier`, `JWTVerifier`, `MultiAuth`, `AccessToken`, `get_access_token` |
+| `kubed.mcp.bus` | `Bus` ([bus](bus.md)) |
 | `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
+| `kubed.mcp.skills` | `Skill`, `SkillFileResource`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
 | `kubed.mcp.openapi` | `OpenAPI`, `Param`, `tool` ([openapi](openapi.md), OAS-4, OAS-8) |
-| `kubed.mcp.skills` | `Skill`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
+| `kubed.mcp.health` | `HealthComponent` ([health](health.md), HLT-9) |
+| `kubed.mcp.redis` | `Redis`, `RedisSettings` ([redis](redis.md)) |
 | `kubed.mcp.store` | `Engine`, `MemoryEngine`, `RedisEngine`, `STORES`, `Store`, `StoreConflict`, `StoreSettings`, `StoreUnavailable` |
-| `kubed.mcp.tasks` | `Docket`, `TasksComponent`, `TasksSettings`, `heartbeat` |
+| `kubed.mcp.tasks` | `Docket`, `TasksComponent`, `heartbeat` |
 
 **FAC-3.** A re-export is the same object as FastMCP's or the SDK's, so `isinstance` and pydantic
 keep working. Its repr and a traceback still name the module it came from.
@@ -57,10 +61,10 @@ naming it, and the rest of `kubed.mcp.protocol` and `kubed.mcp.tasks` imports as
 `store` extra, `kubed.mcp.store` still imports, and building a `Store`
 raises the `ImportError` that names it (STO-12).
 
-**FAC-7.** `kubed.mcp.skills` re-exports one FastMCP name, `Skill`, the snapshot a catalogue holds;
-its other names are this package's own building blocks for the plugin layer
-([skills](skills.md)). No other `fastmcp.skills` name is re-exported: FastMCP's providers and
-results stay behind them.
+**FAC-7.** `kubed.mcp.skills` re-exports two FastMCP names: `Skill`, the snapshot a catalogue holds,
+and `SkillFileResource`, the row a skill's file is served as. Its other names are this package's own
+building blocks for the plugin layer ([skills](skills.md)). No other `fastmcp.skills` name is
+re-exported: FastMCP's providers and results stay behind them.
 
 ## Reading a request
 
@@ -80,44 +84,46 @@ does not apply to a given request, which has its own headers; it is for FAC-9's 
 ## Importing
 
 **FAC-11.** `kubed.mcp` resolves every name in its `__all__` but `Component`, `Config`,
-`ConfigError`, `DeliverySettings`, `Field`, `LoadedConfig`, `LoggingSettings`,
-`Logs`, `NoDecode`, `Readiness`, `ServerSettings`, `Source`, `StoreSettings`,
-`TelemetrySettings`, `config`, `config_schema` and `load_config` on first use. Importing
-`kubed.mcp`, `kubed.mcp.telemetry`, `kubed.mcp.logs` or `kubed.mcp.components`, importing any of
-those names, writing `config_schema(...)` or calling `load_config(...)`, imports no FastMCP or MCP
-SDK module, so a server's config layer can declare its sections and components and write their
+`ConfigError`, `DeliverySettings`, `Field`, `LoadedConfig`, `LoggingSettings`, `Logs`, `NoDecode`,
+`Readiness`, `RedisSettings`, `ServerSettings`, `Source`, `StoreSettings`, `TelemetrySettings`,
+`config`, `config_schema` and `load_config` on first use. Importing `kubed.mcp`,
+`kubed.mcp.telemetry`, `kubed.mcp.logs`, `kubed.mcp.components` or `kubed.mcp.redis`, importing any
+of those names, writing `config_schema(...)` or calling `load_config(...)`, imports no FastMCP or
+MCP SDK module, so a server's config layer can declare its sections and components and write their
 schema without loading FastMCP. The first FastMCP-backed name a caller uses imports it. `__all__`
 and `dir(kubed.mcp)` name every export as before, each the same object (FAC-3), and an unknown name
 raises `AttributeError` as in any module. A submodule such as `kubed.mcp.protocol` is reached by
 importing it. At module level, `kubed.mcp.components` imports only pydantic and the standard
 library, `kubed.mcp.telemetry` and `kubed.mcp.logs` each those and the config module, and the
-built-ins' module those, the config module, `kubed.mcp.components`, `kubed.mcp.telemetry` and
-`kubed.mcp.logs`. The config module imports only pydantic, PyYAML, the standard library and
-`kubed.mcp.components`. `kubed.mcp.entrypoints` imports only the standard library at module level.
-`kubed.mcp.store` imports only the standard library, the built-ins' module and
-`kubed.mcp.entrypoints`, and no engine until a `Store` is built, so importing it loads no FastMCP,
-anyio or Redis module. `kubed.mcp.bus` imports the standard library, `kubed.mcp.store` and
-`kubed.mcp.entrypoints` only.
+built-ins' module those, the config module, `kubed.mcp.components`, `kubed.mcp.telemetry`,
+`kubed.mcp.logs` and `kubed.mcp.redis`; it imports `kubed.mcp.health`, which loads anyio, only
+inside the function that builds the built-ins. The config module imports only pydantic, PyYAML, the
+standard library and `kubed.mcp.components`. `kubed.mcp.redis` imports only the standard library,
+pydantic and the config module. `kubed.mcp.entrypoints` imports only the standard library at module
+level. `kubed.mcp.store` imports only the standard library, the built-ins' module,
+`kubed.mcp.entrypoints` and `kubed.mcp.redis`, and no engine until a `Store` is built, so importing
+it loads no FastMCP, anyio or Redis module. `kubed.mcp.bus` imports the standard library,
+`kubed.mcp.store` and `kubed.mcp.entrypoints` only.
 
-**FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict`,
-`StoreUnavailable`, and the engines: `Engine`, `MemoryEngine`, `RedisEngine` and `STORES`, and
-`kubed.mcp` exports `StoreSettings` beside the other built-ins' settings.
-`kubed.mcp.tasks` exports `TasksComponent`, `TasksSettings` and `heartbeat`, and re-exports Docket's
-`Docket` for `Inject[Docket]` (QUE-2). `kubed.mcp.bus` exports `Bus`, and `kubed.mcp.queue` exports
-`Inbox` *(proposed)* until built. Each needs its extra (PKG-23, FAC-6) only when it is used:
-importing the module never fails, and building what needs the extra raises the `ImportError` that
-names it.
+**FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict`, `StoreUnavailable`,
+and the engines: `Engine`, `MemoryEngine`, `RedisEngine` and `STORES`, and `kubed.mcp` exports
+`StoreSettings` beside the other built-ins' settings. `kubed.mcp.tasks` exports `TasksComponent` and
+`heartbeat`, and re-exports Docket's `Docket` for `Inject[Docket]` (QUE-2). `kubed.mcp.bus` exports
+`Bus`, `kubed.mcp.redis` exports `Redis` and `RedisSettings`, and `kubed.mcp.queue` exports `Inbox`
+*(proposed)* until built. Each needs its extra (PKG-23, FAC-6) only when it is used: importing the
+module never fails, and building what needs the extra raises the `ImportError` that names it.
 
 **FAC-13.** `kubed.mcp` exports `Cli`, `Command`, `ConfigError`, `Refused` ([cli](cli.md)), `Logs`
 and `LoggingSettings` ([logging](logging.md)). Importing `kubed.mcp.cli` imports no FastMCP until
 a command's stage needs it (CLI-4).
 
-**FAC-14.** *(proposed)* The names follow the built-ins' form (CMP-9). `kubed.mcp` exports
-`ServerSettings` and `RedisSettings`, and no longer `ServingSettings`, `OpenAPISettings` or
-`HealthSettings`. `kubed.mcp.tasks` exports `Docket`, `TasksComponent` and `heartbeat`, and no
-longer `TasksSettings`. `kubed.mcp.health` exports `HealthComponent` (HLT-9). `kubed.mcp.redis`
-exports `Redis` ([redis](redis.md), RDS-5). It overtakes FAC-2's tables and FAC-12's list.
+**FAC-14.** The built-ins' settings are `ServerSettings`, `TelemetrySettings`, `DeliverySettings`,
+`LoggingSettings`, `RedisSettings` and `StoreSettings`, one per section (CMP-9), and `kubed.mcp`
+exports all six. The health built-in is a component with no section, `HealthComponent`, which
+`kubed.mcp.health` exports and `kubed.mcp` does not, as `TasksComponent` is `kubed.mcp.tasks`'s.
+`Redis` is `kubed.mcp.redis`'s ([redis](redis.md), RDS-5).
 
-**FAC-15.** *(proposed)* `ServerSettings` and `RedisSettings` resolve on first use, as FAC-11 says
-of the other built-ins' settings. Importing `kubed.mcp.redis` imports only the standard library,
-pydantic and the config module, and the Redis package when a client is built (RDS-5).
+**FAC-15.** `ServerSettings` and `RedisSettings` are imported with the other built-ins' settings
+(FAC-11), so importing either loads no FastMCP or MCP SDK module. Importing `kubed.mcp.redis`,
+computing `RedisSettings.url` or building a `Redis` loads no FastMCP, MCP SDK, Redis, anyio or
+Starlette module; Redis's package is imported when a client is first asked for (RDS-5).

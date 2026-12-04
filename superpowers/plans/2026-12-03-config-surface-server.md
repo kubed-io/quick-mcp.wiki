@@ -1,15 +1,15 @@
 # Transport at the top, `serving` becomes `server` Implementation Plan
 
-> **History.** Written on 2026-12-03 for sub-issue #152, PR #160: Task 5 of
-> [the config-surface plan](2026-12-03-config-surface.md). It includes the parent's ruling that
-> CFG-21 is built in stages across Tasks 5 to 7, the decisions in #152's notes, and what a check
-> against `issue-147`'s code after #156 to #159 found. This file is Task 5's record and overrides
-> that plan's Task 5 text where they differ. Not built yet. It builds
-> [components](../specs/components.md) CMP-10, [app](../specs/app.md) APP-17 and APP-18,
-> [cli](../specs/cli.md) CLI-9 and [config](../specs/config.md) CFG-21 (for `STORE_URL` and
-> `TASKS_*`; the `OPENAPI_*` and `HEALTH_*` entries are added by Tasks 6 and 7). It also builds the
-> `transport` and `server` parts of CMP-9, CMP-11, CMP-12, CFG-20 and FAC-14. It overtakes 0.9's
-> `serving` section, `ServingSettings` and the hook key `serving`.
+> **History.** Written on 2026-12-03 for sub-issue #152, PR #160: Task 5 of [the config-surface
+> plan](2026-12-03-config-surface.md). It includes the parent's ruling that CFG-21 is built in
+> stages across Tasks 5 to 7, the decisions in #152's notes, and what a check against `issue-147`'s
+> code after #156 to #159 found. This file is Task 5's record and overrides that plan's Task 5 text
+> where they differ. Built in PR #160. It builds [components](../specs/components.md) CMP-10,
+> [app](../specs/app.md) APP-17 and APP-18, [cli](../specs/cli.md) CLI-9 and
+> [config](../specs/config.md) CFG-21 (for `STORE_URL` and `TASKS_*`; the `OPENAPI_*` and `HEALTH_*`
+> entries are added by Tasks 6 and 7). It also builds the `transport` and `server` parts of CMP-9,
+> CMP-11, CMP-12, CFG-20 and FAC-14. It overtakes 0.9's `serving` section, `ServingSettings` and the
+> hook key `serving`.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

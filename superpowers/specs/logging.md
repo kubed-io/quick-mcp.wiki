@@ -31,7 +31,7 @@ compose with this setup unchanged.
 | `levels` | `dict[str, level]` | `{}` | `LOG_LEVELS`, a JSON object | `--log-levels` |
 | `client_level` | an MCP logging level or None | `None`, FastMCP's | `LOG_CLIENT_LEVEL` | `--log-client-level` |
 
-`level` replaces `serving.log_level`, keeping `LOG_LEVEL` and `--log-level`, read case-insensitively.
+`level` is read case-insensitively.
 `client_level` is passed to FastMCP as `client_log_level`.
 
 ## The setup

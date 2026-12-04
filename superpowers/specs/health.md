@@ -61,26 +61,29 @@ answer the same on every protocol era. A route declared with `mcp.route` on one 
 fails at declaration, and one that another part serves there fails the start, with a `ValueError`
 naming it, as the built-in owns them.
 
+## The built-ins' reports
+
+**HLT-8.** The built-ins report through the same members. The telemetry built-in's `health()` is
+`{"signals": ["profiles" | "otel", ...]}`, the signals that are on, `[]` with none, typed
+`TelemetryHealth` in the OpenAPI document. The store's report is HLT-10's. Server, delivery,
+logging, openapi, health and redis report nothing. *(proposed)* `TasksComponent`'s `health()` is
+`{"concurrency", "worker": "running" | "stopped"}`.
+
 ## The health built-in
 
 **HLT-9.** There is no `health` section, and `HEALTH_READY_TIMEOUT` and `HEALTH_READY_TTL` fail the
 load (CFG-21). The health built-in is `kubed.mcp.health.HealthComponent(*, ready_timeout=5,
 ready_ttl=2)`, keyed `health`: `ready_timeout` is the seconds HLT-5 gives each `ready()`, a finite
 number `> 0`, and `ready_ttl` the seconds an answer is reused, a finite number `>= 0`. A `bool`, a
-value that isn't a number, or one outside its bound is a `ValueError` naming the argument when it is
-constructed. A server that wants others passes its own instance in `components=`, which takes the
-built-in's place: its key, start order and place in `/health`'s schema are the built-in's, and each
-probe is served once. Two `HealthComponent`s in `components=`, or one instance twice, are a
-`ValueError` from `load_config` and `QuickMCP` alike. An instance serves one server: one already
-registered on another server is a `ValueError` when it registers. The probes are unchanged (HLT-3 to
-HLT-6).
+value that isn't a number, one outside its bound, or one too large to hold is a `ValueError` naming
+the argument when it is constructed. A server that wants others passes its own instance in
+`components=`, which takes the built-in's place: its key, start order and place in `/health`'s
+schema are the built-in's, and each probe is served once. Two `HealthComponent`s in `components=`,
+or one instance twice, are a `ValueError` from `load_config` and `QuickMCP` alike. An instance
+serves one server: one already registered on another server is a `ValueError` when it registers. The
+probes are unchanged (HLT-3 to HLT-6).
 
-## The built-ins' reports
-
-**HLT-8.** *(proposed)* The built-ins report through the same members:
-- **tasks:** `health()` is `{"concurrency", "worker": "running" | "stopped"}`.
-- **telemetry:** `health()` is `{"signals": ["profiles" | "otel", ...]}`, the signals that are on,
-  `[]` with none. Server and delivery report nothing.
+## The store's report
 
 **HLT-10.** The store built-in reports at the key `store`, typed `StoreHealth` in the OpenAPI
 document: `health()` is `{"engine": <store.engine>, "prefix": <mcp.store_prefix>}` on every server,

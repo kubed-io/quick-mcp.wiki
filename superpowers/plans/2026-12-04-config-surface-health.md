@@ -1,10 +1,10 @@
 # Health in code Implementation Plan
 
-> **History.** Written on 2026-12-04 for sub-issue #154, PR #163: Task 7 of
-> [the config-surface plan](2026-12-03-config-surface.md). It includes the parent's CFG-21 ruling, the
-> five decisions in #154's notes (which the parent's checklist on #147 confirms), and what a check
-> against `issue-147`'s code after #156 to #162 found. This file is Task 7's record and overrides
-> that plan's Task 7 text where they differ. Not built yet. It builds [health](../specs/health.md)
+> **History.** Written on 2026-12-04 for sub-issue #154, PR #163: Task 7 of [the config-surface
+> plan](2026-12-03-config-surface.md). It includes the parent's CFG-21 ruling, the five decisions in
+> #154's notes (which the parent's checklist on #147 confirms), and what a check against
+> `issue-147`'s code after #156 to #162 found. This file is Task 7's record and overrides that
+> plan's Task 7 text where they differ. Built in PR #163. It builds [health](../specs/health.md)
 > HLT-9 and HLT-10, the last of [components](../specs/components.md) CMP-9 and CMP-12 and of
 > [config](../specs/config.md) CFG-20, and the `HEALTH_*` entries of CFG-21. It overtakes 0.9's
 > `health` section, `HealthSettings`, its two env vars and flags, the hook key `health`, HLT-7, and

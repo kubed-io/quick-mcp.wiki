@@ -1,12 +1,16 @@
 # The config surface Implementation Plan
 
-> **History.** Written on 2026-12-03 for [the config-surface design](2026-12-03-config-surface-design.md)
-> (D1 to D10), the plan of epic [#147](https://github.com/kubed-io/quick-mcp/issues/147). Not built
-> yet. Its eight tasks are the epic's sub-issues, in dependency order, each one pull request on the
-> epic's branch `issue-147`. Every requirement it delivers is *(proposed)* in the spec, and each loses
-> the tag in the task that makes the last clause of it true. It overtakes 0.9's `serving.transport`,
+> **History.** Written on 2026-12-03 for [the config-surface
+> design](2026-12-03-config-surface-design.md) (D1 to D10), the plan of epic
+> [#147](https://github.com/kubed-io/quick-mcp/issues/147). Built by PRs #156 to #164 on the epic's
+> branch `issue-147`, which #161 merges to main. Its eight tasks are the epic's sub-issues, in
+> dependency order, each one pull request on the epic's branch `issue-147`. Every requirement it
+> delivers was *(proposed)* in the spec and lost the tag in the task that made the last clause of it
+> true; HLT-8's tasks clause and QUE-11 keep theirs. It overtakes 0.9's `serving.transport`,
 > `store.url` and the scheme choice of the store's engine, and the `tasks`, `openapi` and `health`
 > sections.
+> **Overtaken:** its "Not buildable as written" 2 and 5: FAC-15 says the two settings import with
+> the others (Task 8), and a leftover variable fails the boot (CFG-21, Tasks 5 to 7).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

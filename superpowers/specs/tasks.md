@@ -53,10 +53,10 @@ as arguments of the component, with these defaults:
 | `encryption_key` | `SecretStr \| str \| None` | `None`, unencrypted |
 
 `TasksComponent(check_interval=1)` sets one. An argument outside its type or bound, a `bool`, a
-number that isn't finite, or an empty `encryption_key`, is a `ValueError` when the component is
-constructed. `check_interval` is TSK-4's. `encryption_key` encrypts the request snapshot a task
-keeps, which holds the caller's token and the carried values (TSK-6), and appears in no log line and
-no repr.
+number that isn't finite, a number of seconds too large to hold, or an empty `encryption_key`, is a
+`ValueError` when the component is constructed. `check_interval` is TSK-4's. `encryption_key`
+encrypts the request snapshot a task keeps, which holds the caller's token and the carried values
+(TSK-6), and appears in no log line and no repr.
 
 **TSK-14.** The backend follows the store's engine ([store](store.md), STO-15): the
 `memory` engine runs Docket on `memory://`, and the `redis` engine runs it on `redis.url`

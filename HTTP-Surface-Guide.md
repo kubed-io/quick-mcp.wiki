@@ -72,7 +72,7 @@ A config file can then name a pinned version's schema by the release asset's URL
 
 ```yaml
 $schema: https://raw.githubusercontent.com/example-org/flows-server/HEAD/generated/config.schema.json
-serving:
+server:
   port: 9000
 ```
 

@@ -21,8 +21,8 @@ another class, and the class may carry computed properties and methods of its ow
 **CFG-1.** The components that register sections and receive them at start are
 [components](components.md)' (CMP). Injection and lifetimes are the [container](container.md)'s
 (DI). Serving the server is the [app](app.md)'s (APP). Telemetry's own keys are
-[telemetry](telemetry.md)'s (TEL). Delivery's are [delivery](delivery.md)'s (DLV), and the store's
-are [store](store.md)'s (STO), and *(proposed)* Redis's are [redis](redis.md)'s (RDS).
+[telemetry](telemetry.md)'s (TEL). Delivery's are [delivery](delivery.md)'s (DLV), the store's are
+[store](store.md)'s (STO), and Redis's are [redis](redis.md)'s (RDS).
 
 ## Sections
 

@@ -1,10 +1,11 @@
 # The config surface — design
 
 > **History.** Designed with Dr K on 2026-12-03 for epic
-> [#147](https://github.com/kubed-io/quick-mcp/issues/147). Not built yet. Its requirements are in the
-> spec as *(proposed)*, and each one names what it overtakes. It overtakes 0.9's `serving.transport`,
-> `store.url`, the `tasks`, `openapi` and `health` sections, and the URL-scheme choice of the store's
-> engine.
+> [#147](https://github.com/kubed-io/quick-mcp/issues/147). Built by PRs #156 to #164 on the epic's
+> branch `issue-147`, which #161 merges to main. Its requirements are in the spec, each naming what
+> it overtakes; only HLT-8's tasks clause and QUE-11 are still *(proposed)*. It overtakes 0.9's
+> `serving.transport`, `store.url`, the `tasks`, `openapi` and `health` sections, and the URL-scheme
+> choice of the store's engine.
 
 ## The rule
 

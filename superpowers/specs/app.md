@@ -157,7 +157,7 @@ listen streams to uvicorn, which waits out the full `graceful_timeout` while one
 that stops itself in code can set `graceful_timeout` lower.
 
 **APP-16.** `run()` passes uvicorn `log_config=None` (LOG-3), and reads the level from
-`logging.level` (LOG-2), which replaces `serving.log_level`.
+`logging.level` (LOG-2).
 
 **APP-17.** `run()` reads the top-level item `transport` and logging (LOG-2), and, on
 a transport other than `stdio`, the `server` section's `host`, `port` and `graceful_timeout`
