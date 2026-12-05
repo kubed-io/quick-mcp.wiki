@@ -51,7 +51,9 @@ described in one sentence. It refuses unknown keys, so a typo inside a server's 
 stops the boot. Importing it imports no FastMCP ([facade](facade.md), FAC-11).
 
 **TEL-4.** A signal switched on whose package is missing logs one warning naming the
-`telemetry` extra, and the server serves without that signal. A signal switched off imports nothing.
+`telemetry` extra, and the server serves without that signal. A module missing from a package that
+is installed, such as an OpenTelemetry module a new release moved, is not a missing package: it is a
+failed start (TEL-6). A signal switched off imports nothing.
 
 ## Lifetime
 
@@ -67,7 +69,8 @@ OpenTelemetry runs once per process, and serves without it. Stopping waits a few
 for each provider, so a collector that's down delays a shutdown by seconds, not minutes.
 
 **TEL-6.** A signal that fails to start logs the error's type, never its text or a traceback,
-and the server serves without it. Telemetry never stops a server from serving.
+and the server serves without it. When OpenTelemetry fails to start on a missing module, it names
+that module as well: a module's name holds no secret, and it says what to fix. Telemetry never stops a server from serving.
 
 ## Profiles
 
