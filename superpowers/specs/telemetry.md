@@ -201,8 +201,8 @@ status for a push.
   or a 5xx makes the address unreachable. Any other answer, a 404 included, is reachable, since some
   hosted endpoints serve no `/ready`.
 - An address that isn't a URL, a non-numeric port included, is unreachable as `invalid address`. So
-  is one whose userinfo can't be split without guessing: an `@` after a `?` or `#`, or a userinfo
-  holding a `/` or `\`. Neither is ever probed.
+  is one whose userinfo can't be split without guessing: an `@` after a `?` or `#`, a userinfo
+  holding a `/` or `\`, or a userinfo ended by `%40`. None is ever probed.
 - The first failure logs one warning on `kubed.mcp.telemetry`,
   `profiles: pyroscope at <host> unreachable: <kind>`, and nothing more until the address is
   reachable again. Then it logs one info line, `profiles: pyroscope at <host> reachable again`.
@@ -224,10 +224,10 @@ telemetry: profiles → pyroscope.example.com:4040; otel → traces otlp (collec
 - Profiles go to the host of the `profiles` address, with its port, and never its userinfo, path or
   query. An address without `://` is read as `//<address>`, so `user:pw@pyroscope:4040` shows
   `pyroscope:4040`, and an IPv6 host is in brackets.
-- Userinfo ends at the address's last `@`, so a password holding an unencoded `/` never shows:
-  `http://admin:4321/x@host:4040` shows `host:4040`. An `@` after a `?` or `#` shows
-  `an address with no host`: the text before it may be a password holding an unencoded `?`, and
-  the text after it is the query's.
+- Userinfo ends at the address's last `@` or `%40`, so a password holding an unencoded `/` never shows:
+  `http://admin:4321/x@host:4040` shows `host:4040`. An `@` or `%40` after a `?` or `#`
+  shows `an address with no host`: the text before it may be a password holding an unencoded
+  `?`, and the text after it is the query's.
 - A host shows only when it is an IP address, or is shaped as a hostname (letters, digits, dots,
   hyphens and underscores, starting and ending with a letter, digit or underscore) and the address
   has a scheme, a valid port or a dot in the host, so a Compose service's `pyro_scope:4040` shows.

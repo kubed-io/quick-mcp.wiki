@@ -77,3 +77,10 @@ Each call takes effect at once, before or after the setup, so a component may ca
 
 **LOG-7.** A server's records never reach an MCP client. Only `ctx.log` sends to
 clients, because a server record can carry another session's data.
+
+**LOG-8.** No URL's userinfo reaches a record of FastMCP's resource errors. On
+`fastmcp.server.server`, the logger FastMCP writes `Error reading resource '<uri>'` on, a
+record's message and traceback are masked as CFG-19 masks the boot line: the userinfo, ended by
+`@` or `%40`, is written `***`. A record whose traceback was masked carries it as text only, so no
+handler renders the exception again. The filter is on from import, whether or not the setup ran,
+and it drops no record.

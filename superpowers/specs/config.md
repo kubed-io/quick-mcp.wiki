@@ -390,9 +390,10 @@ anywhere in any string value, sensitive or not, a host or none:
 `redis://***@cache.example.com:6379/2`, and `--proxy-server=http://***@proxy:3128` inside a list.
 A query value named `username` or `token`, or whose name ends in `password` (`ssl_password`),
 in any case, is written `***` too. Each `scheme://` segment runs to the next
-whitespace or the next `scheme://`, and its userinfo is everything from `://` to its last `@`, so
-`http://u@a,http://v@b` masks both, and a `/`, `?` or `#` in a password ends nothing early. An `@`
-in a path makes the host masked too: a line may be over-masked, and is never leaked. So a server
+whitespace or the next `scheme://`, and its userinfo is everything from `://` to its last `@` or
+`%40`, however the `@` is spelt, with no escape decoded, so `http://u@a,http://v@b` masks both,
+and a `/`, `?` or `#` in a password ends nothing early. An `@` or a `%40` in a path makes the host
+masked too: a line may be over-masked, and is never leaked. So a server
 needs no filter of its own to keep a URL's credentials out of its first log line. A credential with
 no scheme, such as `user:pass@proxy:3128`, is no URL: its field is marked sensitive.
 
