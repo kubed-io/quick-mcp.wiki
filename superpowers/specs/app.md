@@ -82,8 +82,24 @@ type when there is one, and serving goes on.
 
 **APP-6.** `QuickMCP` puts one middleware of its own on the server, ahead of any passed as an option
 or added later. Only the call metrics (TEL-16) come before it, when `otel` is on, so they record
-what the client received. It opens the per-call slot transients are kept in (DI-8), so every
-middleware and handler inside it sees the same call.
+what the client received. A `resources/read`'s slot opens earlier still, at FastMCP's low-level
+server (APP-19), so its teardown is outside the metrics' timing. It opens the per-call slot
+transients are kept in (DI-8), so every middleware and handler inside it sees the same call.
+
+**APP-19.** FastMCP asks every provider for a `resources/read`'s address before its middleware
+runs. So, for a `resources/read` alone, `QuickMCP` opens the request's call slot (APP-6), resolves
+its inputs (DLV-3), opens its pin (PLUG-51) and takes its gateway prefix off (GW-4), in that order,
+before FastMCP looks the address up. The middleware that does this for every other request shares
+what is open. A request made inside the read opens its own call slot, as it does anywhere else, and
+shares the rest.
+
+The scopes open in a middleware of FastMCP's low-level server, reached through the private
+`mcp.server._mcp_server`, right after FastMCP's own `FastMCPServerMiddleware`, where the request's
+HTTP request and session are bound. Without that server, its `middleware` list, or FastMCP's
+middleware in it, one warning is logged on `kubed.mcp._seam`, naming only the error's type when
+there is one. The read is then served with the scopes the middleware opens, and FastMCP's lookup
+pins and resolves on its own. A `QuickMCP` mounted on another server is reached through a provider,
+never its low-level server, and its lookup pins on its own too.
 
 **APP-13.** `mcp.websocket_route(path, endpoint, *, name=None)` serves a Starlette WebSocket endpoint
 at `path` on the HTTP app, beside the custom routes. `path` is used as given, as `custom_route`'s
