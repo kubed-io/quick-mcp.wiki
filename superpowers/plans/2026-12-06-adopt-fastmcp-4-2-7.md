@@ -4,7 +4,8 @@
 > `issue-168`, which merges into `main`. It adds [app](../specs/app.md) APP-19 and
 > [logging](../specs/logging.md) LOG-8, and edits APP-6, [config](../specs/config.md) CFG-19,
 > [telemetry](../specs/telemetry.md) TEL-19, TEL-20 and TEL-21, and [package](../specs/package.md)
-> PKG-9. TEL-14 is unchanged.
+> PKG-9. TEL-14 is unchanged. Approved on #169 (2026-12-06), with every choice marked
+> **(settled here)** standing, and the mounted-server gap of design item 6 accepted for now.
 > **Overtaken:** nothing yet.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
@@ -147,7 +148,8 @@ Where the report left a detail open, the choice made here is marked **(settled h
 - **The wiki.** Spec edits are left in the `docs/` checkout. The job commits them on the wiki branch
   `issue-168` and moves the pointer here. No git runs inside `docs/`, and the wiki's `master` is
   never pushed. Spec text is in the present tense, with no issue numbers.
-- **Release:** the pull request takes `release:patch`.
+- **Release:** a patch, but only by Dr K's own `release:patch` label on the pull request. No task
+  adds it: without it, merging releases nothing.
 
 ## Review Focus
 
