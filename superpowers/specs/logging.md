@@ -82,8 +82,10 @@ clients, because a server record can carry another session's data.
 and traceback are masked as CFG-19 masks the boot line: `fastmcp.server.server`, where FastMCP
 writes its resource errors (`Error reading resource '<uri>'`), `fastmcp.server.providers.aggregate`,
 where it writes its provider errors (`Error during get_resource('<uri>')`), and `kubed.mcp.plugins`,
-where the plugin layer writes its pin failures, whose traceback can quote the read's address. There
-only a record with a traceback is masked, so the plugin layer's other lines keep the `@` in its own
-addresses. The userinfo, ended by `@` or `%40`, is written `***`. A record whose traceback was
-masked carries it as text only, so no handler renders the exception again. The filter is on from
-import, whether or not the setup ran, and it drops no record.
+where the plugin layer writes its pin failures, whose traceback can quote the read's address. On
+the last two, only those records are masked: a provider error, a record starting `Error during `,
+and a pin failure, a record with a traceback. Their other lines name addresses with an `@` of their
+own, FastMCP's component keys (`resource:skill://lib/guide/SKILL.md@`) and the plugin layer's
+(`agent://t/review@beta.md`), and keep it. The userinfo, ended by `@` or `%40`, is written `***`. A
+record whose traceback was masked carries it as text only, so no handler renders the exception
+again. The filter is on from import, whether or not the setup ran, and it drops no record.
