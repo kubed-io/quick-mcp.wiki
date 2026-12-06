@@ -83,15 +83,18 @@ type when there is one, and serving goes on.
 **APP-6.** `QuickMCP` puts one middleware of its own on the server, ahead of any passed as an option
 or added later. Only the call metrics (TEL-16) come before it, when `otel` is on, so they record
 what the client received. A `resources/read`'s slot opens earlier still, at FastMCP's low-level
-server (APP-19), so its teardown is outside the metrics' timing. It opens the per-call slot
-transients are kept in (DI-8), so every middleware and handler inside it sees the same call.
+server (APP-19), and is torn down here, inside the metrics, as every other call's is. This
+middleware opens the per-call slot transients are kept in (DI-8), so every middleware and handler
+inside it sees the same call.
 
 **APP-19.** FastMCP asks every provider for a `resources/read`'s address before its middleware
 runs. So, for a `resources/read` alone, `QuickMCP` opens the request's call slot (APP-6), resolves
 its inputs (DLV-3), opens its pin (PLUG-51) and takes its gateway prefix off (GW-4), in that order,
 before FastMCP looks the address up. The middleware that does this for every other request shares
 what is open. A request made inside the read opens its own call slot, as it does anywhere else, and
-shares the rest.
+shares the rest. A read made inside another request, through the `read_resource` tool or
+`ctx.read_resource`, is looked up by FastMCP as sent: the middleware takes its prefix after the
+lookup, so a prefixed address misses there, and the read is still served.
 
 The scopes open in a middleware of FastMCP's low-level server, reached through the private
 `mcp.server._mcp_server`, right after FastMCP's own `FastMCPServerMiddleware`, where the request's

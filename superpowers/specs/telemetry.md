@@ -169,7 +169,9 @@ so the series stay bounded. A prompt render is labelled by the prompt's name, bo
 plugin's prefixed name (PLUG-63) included, and carries no plugin label. Because it runs first, it
 records each request as the client sent it. That includes requests a server's own middleware
 rewrites further in, such as an address it strips a prefix from, and requests that middleware
-refuses. A resource read's label is the exception: TEL-21 takes it from the URI the providers saw.
+refuses. A `resources/read` from the wire is the exception to the prefix: its prefix is taken
+before the metrics run, at FastMCP's low-level server (APP-19). A resource read's label is the
+exception too: TEL-21 takes it from the URI the providers saw.
 
 **TEL-17.** Metrics leave the server as `OTEL_METRICS_EXPORTER` says when `QuickMCP` configures the
 meter provider (TEL-13): pushed over OTLP by default, or served for scraping on a port of their own

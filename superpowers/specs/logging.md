@@ -78,9 +78,12 @@ Each call takes effect at once, before or after the setup, so a component may ca
 **LOG-7.** A server's records never reach an MCP client. Only `ctx.log` sends to
 clients, because a server record can carry another session's data.
 
-**LOG-8.** No URL's userinfo reaches a record of FastMCP's resource errors. On
-`fastmcp.server.server`, the logger FastMCP writes `Error reading resource '<uri>'` on, a
-record's message and traceback are masked as CFG-19 masks the boot line: the userinfo, ended by
-`@` or `%40`, is written `***`. A record whose traceback was masked carries it as text only, so no
-handler renders the exception again. The filter is on from import, whether or not the setup ran,
-and it drops no record.
+**LOG-8.** No URL's userinfo reaches a record of a failed read. On three loggers, a record's message
+and traceback are masked as CFG-19 masks the boot line: `fastmcp.server.server`, where FastMCP
+writes its resource errors (`Error reading resource '<uri>'`), `fastmcp.server.providers.aggregate`,
+where it writes its provider errors (`Error during get_resource('<uri>')`), and `kubed.mcp.plugins`,
+where the plugin layer writes its pin failures, whose traceback can quote the read's address. There
+only a record with a traceback is masked, so the plugin layer's other lines keep the `@` in its own
+addresses. The userinfo, ended by `@` or `%40`, is written `***`. A record whose traceback was
+masked carries it as text only, so no handler renders the exception again. The filter is on from
+import, whether or not the setup ran, and it drops no record.
