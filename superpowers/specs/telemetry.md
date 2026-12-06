@@ -286,8 +286,9 @@ labelled `mcp.resource.template`.
   a template. A successful read that matches no template is labelled by its static URI. A server's
   own resources outside those are such reads, mcp-kb's `skill://<library>/_index.md` among them,
   and are the server's to label.
-- The URI is the one the server's providers saw: never with a gateway prefix (GW-4), and never a
-  templated URI's values, so the series stay bounded.
+- The URI is the one the server's providers saw: never with a gateway prefix (GW-4), the one FastMCP
+  resolved another spelling of it to (`%73` for `s`), and never a templated URI's values, so the
+  series stay bounded.
 - A failed read keeps the layer's labels, or else the label of the template its URI matches. A
   failed read that is neither the layer's nor a template's, a static resource's included, carries
   no label, only the error attributes the other methods get. A read FastMCP counts as a routing
