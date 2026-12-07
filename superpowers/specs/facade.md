@@ -110,8 +110,9 @@ it loads no FastMCP, anyio or Redis module. `kubed.mcp.bus` imports the standard
 and the engines: `Engine`, `MemoryEngine`, `RedisEngine` and `STORES`, and `kubed.mcp` exports
 `StoreSettings` beside the other built-ins' settings. `kubed.mcp.tasks` exports `TasksComponent` and
 `heartbeat`, and re-exports Docket's `Docket` for `Inject[Docket]` (QUE-2). `kubed.mcp.bus` exports
-`Bus`, `kubed.mcp.redis` exports `Redis` and `RedisSettings`, and `kubed.mcp.queue` exports `Inbox`. Each needs its extra (PKG-23, FAC-6) only when it is used: importing the
-module never fails, and building what needs the extra raises the `ImportError` that names it.
+`Bus`, `kubed.mcp.redis` exports `Redis` and `RedisSettings`, and `kubed.mcp.queue` exports `Inbox`.
+Each needs its extra (PKG-23, FAC-6) only when it is used: importing the module never fails, and
+building what needs the extra raises the `ImportError` that names it.
 
 **FAC-13.** `kubed.mcp` exports `Cli`, `Command`, `ConfigError`, `Refused` ([cli](cli.md)), `Logs`
 and `LoggingSettings` ([logging](logging.md)). Importing `kubed.mcp.cli` imports no FastMCP until

@@ -46,7 +46,7 @@ many run at once (TSK-13); it is no fix for a task that waits on another.
 **QUE-4.** `Inbox` is a class in `kubed.mcp.queue`, a container singleton built on
 first use (QUE-11). A box is named by a string, written under the store's prefix. Its methods are
 async. A box and a reader are non-empty strings with no whitespace or control character, as a
-key is (STO-21); anything else is a `TypeError` or `ValueError`. `wait` and `idle` are seconds: a
+key is (STO-4); anything else is a `TypeError` or `ValueError`. `wait` and `idle` are seconds: a
 bool, NaN, infinite, negative or too large for a float is a `ValueError`, and an `idle` past
 2**53 milliseconds is as good as 2**53:
 
@@ -60,12 +60,13 @@ bool, NaN, infinite, negative or too large for a float is a `ValueError`, and an
 
 **QUE-5.** A box keeps at most `max_len` messages, 10,000 unless `send` is given another, and drops
 the oldest first, taken or not. Delivery is at least once: a message is given to one reader at
-a time and given again by `retake` until it is acknowledged. A take cancelled while it waits may leave its messages with that
-reader, for `retake`. A take whose box is deleted while it waits returns `[]` and does not make
-the box again; a take on a box never sent to makes it, empty.
+a time and given again by `retake` until it is acknowledged. A take cancelled while it waits may
+leave its messages with that reader, for `retake`. A take whose box is deleted while it waits
+returns `[]` and does not make the box again; a take on a box never sent to makes it, empty.
 
 **QUE-6.** On `memory://` and `redis://` a box is a stream with one consumer group. The key is
-`<prefix>:inbox:<box>` and the group is made at the first take. Both engines answer the same (STO-3, STO-14).
+`<prefix>:inbox:<box>` and the group is made at the first take. Both engines answer the same
+(STO-3, STO-14).
 
 ## Other brokers
 

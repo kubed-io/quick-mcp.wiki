@@ -92,10 +92,10 @@ between two of the server's own items has no such hint.
 Every section it reads, it reads through registration (CFG-3).
 
 **CMP-7.** The **store** built-in registers `Store`, `Bus` and `Inbox` as container singletons
-([store](store.md), [bus](bus.md), [queue](queue.md)). It starts after the other built-ins, and with the `redis`
-engine its start builds the `Store` and pings it (STO-18). It reports its engine and prefix on
-`/health`, and with the `redis` engine `/ready` pings the store (HLT-10). The **redis** built-in
-registers `Redis` as a container singleton (RDS-5) and starts nothing.
+([store](store.md), [bus](bus.md), [queue](queue.md)). It starts after the other built-ins, and with
+the `redis` engine its start builds the `Store` and pings it (STO-18). It reports its engine and
+prefix on `/health`, and with the `redis` engine `/ready` pings the store (HLT-10). The **redis**
+built-in registers `Redis` as a container singleton (RDS-5) and starts nothing.
 
 **CMP-8.** A component has an optional member, `commands`, the subcommands it adds to the CLI
 ([cli](cli.md), CLI-5).
