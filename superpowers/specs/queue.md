@@ -3,8 +3,8 @@
 Work that must be done and messages that must be read, kept until someone takes them. A server's
 work is **Docket**'s, the queue FastMCP's tasks already run on, and quick-mcp writes no queue of
 its own for it. An inbox, messages for one named reader, is a thin layer on the
-[store](store.md)'s engine. This area covers injecting Docket and `kubed.mcp.queue.Inbox`. The inbox
-is specified ahead of its first caller, and its details settle when that caller is built.
+[store](store.md)'s engine. This area covers injecting Docket and `kubed.mcp.queue.Inbox`. Hotline's
+boxes are the inbox's first caller.
 
 ## Use cases
 
@@ -43,23 +43,29 @@ many run at once (TSK-13); it is no fix for a task that waits on another.
 
 ## The inbox
 
-**QUE-4.** *(proposed)* `Inbox` is a class in `kubed.mcp.queue`, a container singleton built on
+**QUE-4.** `Inbox` is a class in `kubed.mcp.queue`, a container singleton built on
 first use (QUE-11). A box is named by a string, written under the store's prefix. Its methods are
-async:
+async. A box and a reader are non-empty strings with no whitespace or control character, as a
+key is (STO-21); anything else is a `TypeError` or `ValueError`. `wait` and `idle` are seconds: a
+bool, NaN, infinite, negative or too large for a float is a `ValueError`, and an `idle` past
+2**53 milliseconds is as good as 2**53:
 
 | Method | Does |
 |---|---|
-| `send(box, message)` | appends `message`, a JSON value, and returns its id |
+| `send(box, message, *, max_len=10_000)` | appends `message`, a JSON value that is not None, and returns its id; the box then keeps at most `max_len` messages (QUE-5) |
 | `take(box, *, reader, count=10, wait=0)` | up to `count` messages not yet given to any reader, waiting up to `wait` seconds for one; each `(id, message)` |
-| `ack(box, ids)` | marks them handled; they are never given again |
+| `ack(box, ids)` | removes them for good, whether or not they were taken; how many it removed. `ids` is an iterable of `str`, and a bare `str` or `bytes` is a `TypeError` |
 | `retake(box, *, reader, idle, count=10)` | messages given to a reader more than `idle` seconds ago and not acknowledged, now given to `reader` |
+| `delete(box)` | removes the box and its messages; True when it existed |
 
-**QUE-5.** *(proposed)* A box keeps at most `max_len` messages, 10,000 unless a box is opened with
-another, and drops the oldest first. Delivery is at least once: a message is given to one reader at
-a time and given again by `retake` until it is acknowledged.
+**QUE-5.** A box keeps at most `max_len` messages, 10,000 unless `send` is given another, and drops
+the oldest first, taken or not. Delivery is at least once: a message is given to one reader at
+a time and given again by `retake` until it is acknowledged. A take cancelled while it waits may leave its messages with that
+reader, for `retake`. A take whose box is deleted while it waits returns `[]` and does not make
+the box again; a take on a box never sent to makes it, empty.
 
-**QUE-6.** *(proposed)* On `memory://` and `redis://` a box is a stream with one consumer group.
-Both engines answer the same (STO-3, STO-14).
+**QUE-6.** On `memory://` and `redis://` a box is a stream with one consumer group. The key is
+`<prefix>:inbox:<box>` and the group is made at the first take. Both engines answer the same (STO-3, STO-14).
 
 ## Other brokers
 
@@ -79,7 +85,7 @@ the built-in ones (STO-14), run against that broker.
 
 ## Following the store
 
-**QUE-11.** *(proposed)* The inbox follows the store, as the bus does (BUS-8): it is built on first
+**QUE-11.** The inbox follows the store, as the bus does (BUS-8): it is built on first
 use with the store's engine, which it gets from `Implementations[Engine]`
 ([entry points](entrypoints.md), ENT-13), and the store's built-in registers `Inbox` as a container
 singleton beside `Store` and `Bus` ([components](components.md), CMP-7). The `redis` engine gives it

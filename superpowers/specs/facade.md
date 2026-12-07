@@ -29,7 +29,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 
 ## The modules
 
-**FAC-2.** Eleven modules, each with an explicit `__all__`:
+**FAC-2.** Twelve modules, each with an explicit `__all__`:
 
 | Module | `__all__` |
 |---|---|
@@ -41,6 +41,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 | `kubed.mcp.skills` | `Skill`, `SkillFileResource`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
 | `kubed.mcp.openapi` | `OpenAPI`, `Param`, `tool` ([openapi](openapi.md), OAS-4, OAS-8) |
 | `kubed.mcp.health` | `HealthComponent` ([health](health.md), HLT-9) |
+| `kubed.mcp.queue` | `Inbox` ([queue](queue.md)) |
 | `kubed.mcp.redis` | `Redis`, `RedisSettings` ([redis](redis.md)) |
 | `kubed.mcp.store` | `Engine`, `MemoryEngine`, `RedisEngine`, `STORES`, `Store`, `StoreConflict`, `StoreSettings`, `StoreUnavailable` |
 | `kubed.mcp.tasks` | `Docket`, `TasksComponent`, `heartbeat` |
@@ -103,14 +104,13 @@ pydantic and the config module. `kubed.mcp.entrypoints` imports only the standar
 level. `kubed.mcp.store` imports only the standard library, the built-ins' module,
 `kubed.mcp.entrypoints` and `kubed.mcp.redis`, and no engine until a `Store` is built, so importing
 it loads no FastMCP, anyio or Redis module. `kubed.mcp.bus` imports the standard library,
-`kubed.mcp.store` and `kubed.mcp.entrypoints` only.
+`kubed.mcp.store` and `kubed.mcp.entrypoints` only, and so does `kubed.mcp.queue`.
 
 **FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict`, `StoreUnavailable`,
 and the engines: `Engine`, `MemoryEngine`, `RedisEngine` and `STORES`, and `kubed.mcp` exports
 `StoreSettings` beside the other built-ins' settings. `kubed.mcp.tasks` exports `TasksComponent` and
 `heartbeat`, and re-exports Docket's `Docket` for `Inject[Docket]` (QUE-2). `kubed.mcp.bus` exports
-`Bus`, `kubed.mcp.redis` exports `Redis` and `RedisSettings`, and `kubed.mcp.queue` exports `Inbox`
-*(proposed)* until built. Each needs its extra (PKG-23, FAC-6) only when it is used: importing the
+`Bus`, `kubed.mcp.redis` exports `Redis` and `RedisSettings`, and `kubed.mcp.queue` exports `Inbox`. Each needs its extra (PKG-23, FAC-6) only when it is used: importing the
 module never fails, and building what needs the extra raises the `ImportError` that names it.
 
 **FAC-13.** `kubed.mcp` exports `Cli`, `Command`, `ConfigError`, `Refused` ([cli](cli.md)), `Logs`
