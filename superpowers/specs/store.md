@@ -130,8 +130,9 @@ Docket's pool.
 **STO-21.** `store.prefix`, else the server's name, is the base for every key the
 server keeps in Redis or in memory: `mcp.store_prefix`, a read-only string, is it. What keeps keys
 appends its own suffix to the base, and takes no prefix setting of its own: the store writes under
-`<prefix>:` (STO-4), the bus under `<prefix>:bus:` (BUS-2), and Docket is named `<prefix>-tasks`
-(TSK-15). A server's own component does the same: it reads `mcp.store_prefix` and appends a suffix
+`<prefix>:` (STO-4), the bus under `<prefix>:bus:` (BUS-2), the inbox under `<prefix>:inbox:`
+(QUE-6), and Docket is named `<prefix>-tasks` (TSK-15). No `Store` key may start with
+`inbox:`. A server's own component does the same: it reads `mcp.store_prefix` and appends a suffix
 its code chooses, such as `<prefix>:workspace:`. That suffix is a name no key the server writes
 with `Store` starts with, so the two never meet. No section has a prefix item of its own, `redis`
 included (RDS-2).

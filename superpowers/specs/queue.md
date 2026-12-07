@@ -43,18 +43,20 @@ many run at once (TSK-13); it is no fix for a task that waits on another.
 
 ## The inbox
 
-**QUE-4.** `Inbox` is a class in `kubed.mcp.queue`, a container singleton built on
-first use (QUE-11). A box is named by a string, written under the store's prefix. Its methods are
-async. A box and a reader are non-empty strings with no whitespace or control character, as a
-key is (STO-4); anything else is a `TypeError` or `ValueError`. `wait` and `idle` are seconds: a
-bool, NaN, infinite, negative or too large for a float is a `ValueError`, and an `idle` past
-2**53 milliseconds is as good as 2**53:
+**QUE-4.** `Inbox` is a class in `kubed.mcp.queue`, a container singleton built on first use
+(QUE-11). A box is named by a string, written under the store's prefix. Its methods are async. A box
+and a reader are non-empty strings with no whitespace or control character, as a key is (STO-4);
+anything else is a `TypeError` or `ValueError`. `wait` and `idle` are seconds: a bool, NaN,
+infinite, negative or too large for a float is a `ValueError`, and an `idle` past 2**53
+milliseconds is as good as 2**53. An id is a message id as `send` and `take` return it, and
+anything else is a `ValueError`:
 
 | Method | Does |
 |---|---|
 | `send(box, message, *, max_len=10_000)` | appends `message`, a JSON value that is not None, and returns its id; the box then keeps at most `max_len` messages (QUE-5) |
 | `take(box, *, reader, count=10, wait=0)` | up to `count` messages not yet given to any reader, waiting up to `wait` seconds for one; each `(id, message)` |
 | `ack(box, ids)` | removes them for good, whether or not they were taken; how many it removed. `ids` is an iterable of `str`, and a bare `str` or `bytes` is a `TypeError` |
+| `size(box)` | how many messages the box holds that are not acknowledged, taken or not; 0 for a box that doesn't exist. It makes nothing |
 | `retake(box, *, reader, idle, count=10)` | messages given to a reader more than `idle` seconds ago and not acknowledged, now given to `reader` |
 | `delete(box)` | removes the box and its messages; True when it existed |
 
@@ -62,11 +64,12 @@ bool, NaN, infinite, negative or too large for a float is a `ValueError`, and an
 the oldest first, taken or not. Delivery is at least once: a message is given to one reader at
 a time and given again by `retake` until it is acknowledged. A take cancelled while it waits may
 leave its messages with that reader, for `retake`. A take whose box is deleted while it waits
-returns `[]` and does not make the box again; a take on a box never sent to makes it, empty.
+returns `[]` and does not make the box again; a take or retake on a box never sent to makes it,
+empty.
 
 **QUE-6.** On `memory://` and `redis://` a box is a stream with one consumer group. The key is
-`<prefix>:inbox:<box>` and the group is made at the first take. Both engines answer the same
-(STO-3, STO-14).
+`<prefix>:inbox:<box>` and the group is made at the first take or retake. Both engines answer the
+same (STO-3, STO-14).
 
 ## Other brokers
 
@@ -78,7 +81,7 @@ an object with `Inbox`'s four methods, and a distribution adds one as an entry i
 `STORE_URL` stays the store's. The inbox then reads its own URL from `queue.inbox_url`, which is
 the store's URL when unset.
 
-**QUE-8.** *(proposed)* Docket runs only on the `memory` and `redis` engines (TSK-14), so MCP
+**QUE-8.** Docket runs only on the `memory` and `redis` engines (TSK-14), so MCP
 tasks and server work stay there whatever broker the inbox uses.
 
 **QUE-9.** *(proposed)* An inbox backend for another broker meets the same conformance suite as
@@ -86,12 +89,11 @@ the built-in ones (STO-14), run against that broker.
 
 ## Following the store
 
-**QUE-11.** The inbox follows the store, as the bus does (BUS-8): it is built on first
-use with the store's engine, which it gets from `Implementations[Engine]`
-([entry points](entrypoints.md), ENT-13), and the store's built-in registers `Inbox` as a container
-singleton beside `Store` and `Bus` ([components](components.md), CMP-7). The `redis` engine gives it
-the `Redis` resource's async client, and its subscriber for the inbox's waits ([redis](redis.md),
-RDS-5). It has no URL, no `queue.inbox_url` and no scheme choice of its own. A box is written under
-the store's base prefix with a suffix that is code (STO-21). It overtakes QUE-7: another
-broker's inbox is left until a caller needs one.
-QUE-6's `memory://` and `redis://` are the `memory` and `redis` engines.
+**QUE-11.** The inbox follows the store, as the bus does (BUS-8): it is built on first use with the
+store's engine, which it gets from `Implementations[Engine]` ([entry points](entrypoints.md),
+ENT-13), and the store's built-in registers `Inbox` as a container singleton beside `Store` and
+`Bus` ([components](components.md), CMP-7). The `redis` engine gives it the `Redis` resource's async
+client, and its subscriber for the inbox's waits ([redis](redis.md), RDS-5). It has no URL, no
+`queue.inbox_url` and no scheme choice of its own. A box is written under the store's base prefix
+with a suffix that is code (STO-21). It overtakes QUE-7: another broker's inbox is left until a
+caller needs one. QUE-6's `memory://` and `redis://` are the `memory` and `redis` engines.
