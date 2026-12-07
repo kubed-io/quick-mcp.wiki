@@ -53,7 +53,7 @@ anything else is a `ValueError`:
 
 | Method | Does |
 |---|---|
-| `send(box, message, *, max_len=10_000)` | appends `message`, a JSON value that is not None, and returns its id; the box then keeps at most `max_len` messages (QUE-5) |
+| `send(box, message, *, max_len=10_000, ttl=None)` | appends `message`, a JSON value that is not None, and returns its id; the box then keeps at most `max_len` messages (QUE-5) and, with a `ttl`, expires after it (QUE-12) |
 | `take(box, *, reader, count=10, wait=0)` | up to `count` messages not yet given to any reader, waiting up to `wait` seconds for one; each `(id, message)` |
 | `ack(box, ids)` | removes them for good, whether or not they were taken; how many it removed. `ids` is an iterable of `str`, and a bare `str` or `bytes` is a `TypeError` |
 | `size(box)` | how many messages the box holds that are not acknowledged, taken or not; 0 for a box that doesn't exist. It makes nothing |
@@ -64,12 +64,21 @@ anything else is a `ValueError`:
 the oldest first, taken or not. Delivery is at least once: a message is given to one reader at
 a time and given again by `retake` until it is acknowledged. A take cancelled while it waits may
 leave its messages with that reader, for `retake`. A take whose box is deleted while it waits
-returns `[]` and does not make the box again; a take or retake on a box never sent to makes it,
-empty.
+returns `[]` and does not make the box again. A take or retake never makes a box: on a box that
+doesn't exist it returns `[]`, and a take that waits keeps waiting, making nothing, until a send
+makes the box or its `wait` ends.
 
 **QUE-6.** On `memory://` and `redis://` a box is a stream with one consumer group. The key is
-`<prefix>:inbox:<box>` and the group is made at the first take or retake. Both engines answer the
-same (STO-3, STO-14).
+`<prefix>:inbox:<box>` and the group is made at the first take or retake of a box that exists.
+Both engines answer the same (STO-3, STO-14).
+
+**QUE-12.** A box expires. `send` takes a `ttl` as the store's `put` does (STO-8): a number of
+seconds above 0, or None; rounded up to whole seconds, at least 1, at most 2**53; a bool, NaN,
+infinite or too large for a float is a `ValueError`, before any call. With a `ttl` the box expires
+that many seconds after its latest send, and every send with one starts it again. A send with no
+`ttl` leaves the box's expiry as it is. A box with no expiry never expires, and Redis never evicts
+it for memory (`volatile-lru`). `size`, `delete` and `ack` are as before, and `ack` on a box that
+is gone counts 0.
 
 ## Other brokers
 
