@@ -98,15 +98,16 @@ raises `AttributeError` as in any module. A submodule such as `kubed.mcp.protoco
 importing it. `kubed.mcp.resources.resource_link` imports the MCP SDK when it is called, never at
 import, so importing `kubed.mcp.resources` loads no MCP SDK module. At module level,
 `kubed.mcp.components` imports only pydantic and the standard library, `kubed.mcp.telemetry` and
-`kubed.mcp.logs` each those and the config module, and the built-ins' module those, the config module, `kubed.mcp.components`, `kubed.mcp.telemetry`,
-`kubed.mcp.logs` and `kubed.mcp.redis`; it imports `kubed.mcp.health`, which loads anyio, only
-inside the function that builds the built-ins. The config module imports only pydantic, PyYAML, the
-standard library and `kubed.mcp.components`. `kubed.mcp.redis` imports only the standard library,
-pydantic and the config module. `kubed.mcp.entrypoints` imports only the standard library at module
-level. `kubed.mcp.store` imports only the standard library, the built-ins' module,
-`kubed.mcp.entrypoints` and `kubed.mcp.redis`, and no engine until a `Store` is built, so importing
-it loads no FastMCP, anyio or Redis module. `kubed.mcp.bus` imports the standard library,
-`kubed.mcp.store` and `kubed.mcp.entrypoints` only, and so does `kubed.mcp.queue`. `kubed.mcp.resources` imports only the standard library and
+`kubed.mcp.logs` each those and the config module, and the built-ins' module those, the config
+module, `kubed.mcp.components`, `kubed.mcp.telemetry`, `kubed.mcp.logs` and `kubed.mcp.redis`; it
+imports `kubed.mcp.health`, which loads anyio, only inside the function that builds the built-ins.
+The config module imports only pydantic, PyYAML, the standard library and `kubed.mcp.components`.
+`kubed.mcp.redis` imports only the standard library, pydantic and the config module.
+`kubed.mcp.entrypoints` imports only the standard library at module level. `kubed.mcp.store` imports
+only the standard library, the built-ins' module, `kubed.mcp.entrypoints` and `kubed.mcp.redis`, and
+no engine until a `Store` is built, so importing it loads no FastMCP, anyio or Redis module.
+`kubed.mcp.bus` imports the standard library, `kubed.mcp.store` and `kubed.mcp.entrypoints` only,
+and so does `kubed.mcp.queue`. `kubed.mcp.resources` imports only the standard library and
 `kubed.mcp.entrypoints` at module level, so importing it and declaring a library loads no FastMCP,
 MCP SDK or Redis module, and a library written against it needs none (RES-2).
 
