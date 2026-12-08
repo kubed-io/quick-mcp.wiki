@@ -606,7 +606,7 @@ and the file.
 server's first plugin, whatever its plugins serve. Whichever of the agents extension (PLUG-27) and
 the Skills extension (PLUG-20, or a server's own `serve()`, SKL-4) is registered first binds
 `resources/directory/read`, and the other does not bind it again, so it is bound once in every
-order. Either answers from every provider (SKL-21). Only the Skills extension declares it
+order; a library's extension, registered first, may bind it too (RES-8). Either answers from every provider (SKL-21). Only the Skills extension declares it
 (`directoryRead`, SKL-20).
 A server whose plugins serve no skill answers it without declaring it, and its indexes read with
 plain `resources/read` (SKL-15).

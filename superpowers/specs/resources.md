@@ -39,15 +39,17 @@ keeps messages for a reader uses [queue](queue.md)'s `Inbox`. The Resources page
 **RES-2.** A **library** is a `Library` subclass that declares one scheme it owns and the tree under
 it. Its decorated methods declare the tree and are its hooks:
 - `collection(path)`: a folder, such as `a2a://agents`, whose hook lists its entries (its address
-  reads as a folder by RES-8; until then it is a miss);
+  is a folder, RES-8);
 - `item(path)`: a template, such as `a2a://tasks/{task_id}`, whose hook reads one;
 - `special(path)`: a `_`-named entry with its own meaning, such as `a2a://inbox/_next`.
 
 A path may hold `{name}`, one segment, and `{+name}`, the rest of the path. An item need not sit in
 a declared collection. Of the templates that match an address, the one with more literal
 characters (those outside the `{...}` variables) is read, then the one declared first; a node with
-no variable wins over any template, so a special beats any item template. A literal `_` segment is a special's alone, and the names `_index.md`,
-`_index.json` and `_manifest` are kubed-mcp's in every folder (RES-8): no library declares them. A
+no variable wins over any template, so a special beats any item template. That order covers every
+node, a collection's included. A literal `_` segment is a special's alone, and the names
+`_index.md`, `_index.json` and `_manifest` are kubed-mcp's in every folder (RES-8): no library
+declares them, and none is ever a template's value. A
 scheme follows RFC 3986 in lowercase and has no `+`, which the gateway's prefix uses (GW-13).
 
 **RES-3.** A library's code is a per-request hook, `(self, caller, <each path variable, by its name>)`. It lists a
@@ -98,16 +100,35 @@ hint a tool returns name the same address. The two resource tools, `list_resourc
 
 ## Folders
 
-**RES-8.** *(proposed)* Every collection is a directory resource, and beside it are
-`_index.md`, for a model to read, and `_index.json`, structured. Both are rendered from the
-library's hook listing for the request, as a skill folder's are (SKL-15): `_index.md` has one
-`<uri>: <description>` line per child, and `_index.json` has the same children as wire resources.
-A collection's `_index.md` names its item template, such as `a2a://tasks/{task_id}`, so a
-client that reads only through tools learns the pattern. A library's folders are served by
-`resources/directory/read` as a skill's are: whichever layer bound the method serves them, and the
-library layer binds it when no plugin extension has. A read of a folder's own URI fails as a
-missing one and names the index (SKL-18). The names `_index.md`, `_index.json` and `_manifest`
-are kubed-mcp's in every folder (RES-2).
+**RES-8.** Every collection is a directory resource, and beside it are `_index.md`, for a model to
+read, and `_index.json`, structured. Both are rendered from the collection hook's listing for the
+request, as a skill folder's are (SKL-15), and the hook runs when an index or the folder is read,
+never at a lookup, and nothing is kept between reads.
+- A folder's rows are the hook's entries in the hook's order (an inbox is oldest first), a repeated
+  address dropped, then the collection's own nodes with no variable left once the folder's
+  variables are filled in from its address (a listed special, a fixed item, a sub-collection), in
+  declaration order. An unlisted special is never a row (RES-10).
+- `_index.md` has one `<uri>: <description>` line per row, then one line per template of the
+  collection's nodes that keep a variable, such as `a2a://tasks/{task_id}` or `flow://{path*}` (a
+  rest-of-path variable is spelled `{path*}`), so a client that reads only through tools learns
+  the pattern. `_index.json` has the rows as wire resources, and no templates.
+- A node belongs to the collection whose path is the longest proper prefix of its own, segment by
+  segment as written; a node under no collection belongs to none.
+- An `Entry`'s path is relative to the scheme: it is not empty, has no `://`, no leading or
+  trailing `/`, no empty segment, and its last segment is not `_index.md`, `_index.json` or
+  `_manifest`. A hook that returns one fails its read.
+- A hook that raises anything but `NotFound` is logged, and the read answers `Internal server
+  error`, never the hook's text. A hook that raises `NotFound` or returns `None` has no folder
+  there.
+
+A library's folders are served by `resources/directory/read` as a skill's are. With its first
+library the server registers the extension `io.kubed/resources`, whose setting is `directoryRead:
+true`, and it binds the method unless an extension registered before it has (SKL-20, PLUG-68). A
+library added after serving starts is still served, its indexes and folder miss too, with one
+warning, `resources/directory/read is not bound for library <module.Class>: it was added after
+serving started`, and the method stays as it was. A read of a folder's own URI fails as a missing
+one, names its `_index.md`, and runs the collection hook once (SKL-18). The names `_index.md`,
+`_index.json` and `_manifest` are kubed-mcp's in every folder (RES-2).
 
 ## Delivery
 
@@ -119,10 +140,11 @@ not listed one by one: they come through the collection's index (RES-8) or its t
 A read of any of them is `resources/read`, and `read_resource` when the tools stand in. Folders
 and indexes are not listed (DLV-8).
 
-**RES-10.** *(proposed)* A special may be marked unlisted: it is reachable by its exact address
-and never appears in a listing, a template listing or an index. That is for a read that has an
-effect, such as a cursor that hands a reader its next message (`a2a://inbox/_next`). A listing
-that consumes nothing reads without taking (QUE-13).
+**RES-10.** A special may be marked unlisted, `special(path, ..., listed=False)`: it is reachable
+by its exact address and never appears in a listing, a template listing or an index; a collection
+and an item are always listed. That is for a read that has an effect, such as a cursor that hands
+a reader its next message (`a2a://inbox/_next`). A listing that consumes nothing reads without
+taking (QUE-13).
 
 **RES-11.** *(proposed)* A tool result may carry a link to a library address. A helper builds it
 from the address with the request's prefix already applied (RES-14), with annotations, and adds

@@ -125,9 +125,10 @@ resources, sorted by URI. The manifest and the indexes are never children.
 
 **SKL-13.** `Folders` is the contract a provider meets to have folders: an async
 `children(uri) -> list[dict] | None`, the children of the folder at `uri` as wire `Resource`
-dicts, or None when the provider has no folder there. `EntryOnlySkillProvider` meets it. The
-extension (SKL-21) and `NameTheIndex` (SKL-18) ask every provider in `server.providers` that has
-one, per request, and take the first answer that is not None.
+dicts, or None when the provider has no folder there. `EntryOnlySkillProvider` meets it, and so
+does a library's `LibraryProvider` (RES-8). The extension (SKL-21) and `NameTheIndex` (SKL-18) ask
+every provider in `server.providers` that has one, per request, and take the first answer that is
+not None.
 
 **SKL-14.** `resources/directory/read` takes a required, non-empty `uri` and an optional `cursor`,
 and returns `{"resultType": "complete", "resources": [...]}`, a page of at most 100 children, with
@@ -167,8 +168,8 @@ file, a folder miss or `skills/list`.
 **SKL-20.** `SkillsExtension` is FastMCP's Skills extension (`io.modelcontextprotocol/skills`) with
 only what it lacks. It declares `{"directoryRead": true}`, binds FastMCP's own `skills/list` and
 `skills/get` handlers for every protocol version, and adds `resources/directory/read`, unless an
-extension registered on the server before it binds it already (the plugin layer's agents extension,
-PLUG-68). Its
+extension registered on the server before it binds it already (the plugin layer's agents
+extension, PLUG-68, or the library layer's `io.kubed/resources`, RES-8). Its
 `clone()` is the same class, so a server that mounts one serving skills registers this extension,
 not FastMCP's. Each addition goes when FastMCP ships it (SEP-2640: *Capability Declaration*).
 

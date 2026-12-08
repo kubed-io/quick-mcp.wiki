@@ -8,7 +8,13 @@
 > ([2026-12-08-resource-libraries-interface](2026-12-08-resource-libraries-interface.md), *What is
 > left for the next sub-issues*). Hotline's `a2a://` library is the acceptance test.
 >
-> **Proposed; not built.** The controller's rulings are folded in before Task 1 starts.
+> Built in #178: RES-8 and RES-10 are no longer *(proposed)*; RES-9 stays for #180. A library-only
+> server binds directory read with `io.kubed/resources`, not FastMCP's Skills extension; a library
+> added after serving starts is served with one warning and directory read left as it was; a
+> folder's rows keep the hook's order; `_index.md` spells templates `{path*}`; and only
+> `_index.md`, `_index.json` and `_manifest` are barred as a template's value.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > skill://superpowers/subagent-driven-development/SKILL.md (recommended) or
