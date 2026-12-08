@@ -151,9 +151,10 @@ destructive and closed-world.
   tool error `<uri> is an app for a host to draw, not to read.` An MCP Apps resource is for a host
   to draw, not for a model.
 - A miss is a tool error with the message `resources/read` gives for `uri`.
-- *(proposed)* A [resource library](resources.md)'s resources are served by `read_resource` and
-  listed by `list_resources` by these same rules (RES-9): its collections and its listed specials
-  are the rows, and its items are reached through a collection's index or its template. A special
+- A [resource library](resources.md)'s resources are served by `read_resource` and
+  listed by `list_resources` by these same rules (RES-9): its collections, its listed specials and
+  its fixed items are the rows, and its items with a variable are reached through a collection's
+  index or its template. A special
   marked unlisted reads by its address and is in no listing (RES-10).
 - Behind a gateway prefix, `read_resource` takes its `uri` as `resources/read` takes one (GW-4).
   Each `list_resources` row's `uri` is written with the prefix as GW-5 writes an address, since a
@@ -177,10 +178,11 @@ server serves with `skills.serve` alike; for `prompts`, one row per prompt, its 
 for `agents`, one row per agent, its `agent://` file. A prompt's or agent's row is the row its
 folder lists it by (PLUG-68), its description and `_meta` included. Folders and indexes are never
 listed. The server's other own resources, those no plugin serves and no `skills.serve` catalogue
-holds, are always listed. *(proposed)* A library's collections and listed specials are among them,
-and its item templates are in `resources/templates/list` (RES-9); its items are not listed one by
-one, an unlisted special is not listed (RES-10), and `X-MCP-Listed`, `X-MCP-Via` and `X-MCP-Max`
-do not apply to a library. `prompts/list`, `skills/list` and `agents/list` do not change with it:
+holds, are always listed. A library's collections, listed specials and fixed items are among them,
+and its templates are in `resources/templates/list` (RES-9); its items with a variable are not
+listed one by one, an unlisted special is not listed (RES-10), `X-MCP-Listed`, `X-MCP-Via` and
+`X-MCP-Max` do not apply to a library, and the cap of DLV-17 never counts a library row.
+`prompts/list`, `skills/list` and `agents/list` do not change with it:
 they follow `X-MCP-Via` (DLV-9, DLV-10). An explicit `X-MCP-Listed` that names a kind its
 `X-MCP-Via` lists elsewhere lists that kind twice, as the operator chose (DLV-9).
 `resources/list`'s skill rows are capped as DLV-17 says.

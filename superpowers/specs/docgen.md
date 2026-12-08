@@ -22,13 +22,14 @@ schema is CFG-15's. The routes are the OpenAPI document's ([openapi](openapi.md)
 **DOC-2.** `python -m kubed.mcp.docs APP --write --wiki <dir>` writes:
 - `Tools.md`: every tool the server registered, named by FastMCP's provider listing and read with
   `get_tool`, or as listed when it is disabled; never listed with `list_tools`, which is shaped per
-  caller: its name, description and each argument's type, default and description;
+  caller: its name, description and each argument's type, default and description, the resource
+  tools of a plugin or a library among them;
 - `Configuration.md`: every config item at any depth: its path, env var, flag, type, default,
   whether it is sensitive, and its description;
 - `Endpoints.md`: every described route: its method and path, summary, a curl line, its responses,
   and a section per schema.
 
-- *(proposed)* `Resources.md`, for a server that has a [resource library](resources.md): each
+- `Resources.md`, for a server that has a [resource library](resources.md): each
   library's scheme, collections, items and specials, with what each does (RES-15).
 
 `APP` and `--config` are OAS-12's.
@@ -46,6 +47,8 @@ what `--write` would write, and 0 otherwise.
 are written, checked and followed by their notes like the others. A page named like a built-in
 page, or like another writer's, and a writer that raises, exit 2.
 
-**DOC-6.** *(proposed)* A server with a resource library gets the `Resources.md` page of DOC-2, and
-one with none gets no such page. The page is written, checked and followed by its notes as the
-others are (DOC-3, DOC-4).
+**DOC-6.** A server with a resource library gets the `Resources.md` page of DOC-2, and one with
+none gets no such page. The resource tools are on `Tools.md` with a plugin or a library. The page
+opens with the source `the server's resource libraries` (DOC-3), and is written, checked and
+followed by its notes as the others are (DOC-3, DOC-4). A `--pages` writer that returns
+`Resources.md` beside a library exits 2 (DOC-5).

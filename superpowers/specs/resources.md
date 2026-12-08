@@ -78,7 +78,10 @@ a `TypeError`.
 - a server that already has a resource or template of its own under a library's scheme cannot
   add that library: it is refused with a `LibraryError` (a `ValueError`) naming the scheme and the
   resource;
-- the schemes `skill`, `prompt`, `agent`, `rule` and `ui` are never a library's (`RESERVED_SCHEMES`).
+- the schemes `skill`, `prompt`, `agent`, `rule` and `ui` are never a library's
+  (`RESERVED_SCHEMES`);
+- a library whose `resources/directory/read` cannot be bound, before serving starts, is refused
+  with a `LibraryError` and adds nothing: it is not recorded and serves no provider.
 
 A library that cannot be added raises a `LibraryError` saying `library <module.Class> is not added:`
 and then one of:
@@ -117,9 +120,9 @@ never at a lookup, and nothing is kept between reads.
 - An `Entry`'s path is relative to the scheme: it is not empty, has no `://`, no leading or
   trailing `/`, no empty segment, and its last segment is not `_index.md`, `_index.json` or
   `_manifest`. A hook that returns one fails its read.
-- A hook that raises anything but `NotFound` is logged, and the read answers `Internal server
-  error`, never the hook's text. A hook that raises `NotFound` or returns `None` has no folder
-  there.
+- A hook that raises anything but `NotFound` is logged at error, and the read answers
+  `Internal server error`, never the hook's text. A hook that raises `NotFound` or returns `None`
+  has no folder there, and a library's miss, an index's included, is logged at debug.
 
 A library's folders are served by `resources/directory/read` as a skill's are. With its first
 library the server registers the extension `io.kubed/resources`, whose setting is `directoryRead:
@@ -133,13 +136,22 @@ one, names its `_index.md`, and runs the collection hook once (SKL-18). The name
 
 ## Delivery
 
-**RES-9.** *(proposed)* A library's resources are served and listed by DLV's rules for the
-server's own resources (DLV-6, DLV-8): its collections and its listed specials are its rows in
-`resources/list`, and in `list_resources` when the request's resources are `off`. Its items are
-not listed one by one: they come through the collection's index (RES-8) or its template in
-`resources/templates/list`. `X-MCP-Listed`, `X-MCP-Via` and `X-MCP-Max` do not apply to a library.
-A read of any of them is `resources/read`, and `read_resource` when the tools stand in. Folders
-and indexes are not listed (DLV-8).
+**RES-9.** A library's resources are served and listed by DLV's rules for the server's own
+resources (DLV-6, DLV-8). Every listed node with no variable is a row of `resources/list`, and so
+of `list_resources`: each collection, each listed special, and each fixed item, one with no
+variable and no collection (`flow://schema`), so that it is findable. A collection's row is
+spelled as a folder's child row is in a folder read or index (SKL-18): the folder's URI with no
+trailing slash, `mail://inbox`, with `inode/directory`; a plugin folder is never a row of its own,
+and a read of a collection's bare address is the folder miss that names its `_index.md`. A row's
+media type is the one its node declares, and a node that declares none lists none. Every listed
+node with a variable is a row of `resources/templates/list`, in FastMCP's spelling of its address
+(`{+path}` for `{path*}`), a collection with a variable (`mail://{owner}/files`) included, with
+`inode/directory`. Items are not listed one by one: they come through the collection's index
+(RES-8) or their template. Rows and templates are made from the declarations alone, in the order
+the libraries were added and then declared: no hook runs for a listing. `X-MCP-Listed`,
+`X-MCP-Via` and `X-MCP-Max` do not apply to a library, and the cap never counts a library row. A
+collection's indexes are not listed (DLV-8). A read of any of them is `resources/read`, and
+`read_resource` when the tools stand in.
 
 **RES-10.** A special may be marked unlisted, `special(path, ..., listed=False)`: it is reachable
 by its exact address and never appears in a listing, a template listing or an index; a collection
@@ -156,8 +168,17 @@ defaults to the plain address less its `<scheme>://`; `annotations` is a mapping
 `Annotations`. The prefix is written once, never twice, and off a request `uri` is as given. The
 function imports the MCP SDK when it is called (FAC-11).
 
-**RES-12.** *(proposed)* A library answers completion of its templates' values
-(`completion/complete`) from its hook, for the request's caller (RES-3).
+**RES-12.** A library answers completion of its templates' values (`completion/complete`) for
+the request's caller (RES-3). A template's values come from the folder of its nearest collection
+(RES-8), the rows that match the template, read for the caller, with the template's other
+variables filled in from the request's other values and each value kept only when it starts with
+what is typed so far, in the folder's order, none repeated. Only that collection's hook runs: no
+item or special hook does, so completion consumes nothing and shows nothing the listing hides. An
+unlisted special, a template under no collection (`a2a://tasks/{task_id}`), an argument the
+template does not have, and a collection whose own variables are not all given complete nothing:
+the answer is empty. A `ref.uri` carrying a gateway prefix is taken as GW-4 takes an address. A
+reference that is not a library's template goes to the server's own completion handler, which
+keeps every other reference, set before or after the first library.
 
 ## The gateway
 
@@ -190,6 +211,9 @@ plugin scheme.
 
 ## Docs
 
-**RES-15.** *(proposed)* `python -m kubed.mcp.docs` writes a `Resources.md` page beside `Tools.md`
-for a server that has a library (DOC-6): each library's scheme, its collections, items and
-specials, with what each does.
+**RES-15.** `python -m kubed.mcp.docs` writes a `Resources.md` page beside `Tools.md` for a server
+that has a library (DOC-6): a table of each library's scheme, class and first docstring line, then
+a section per scheme with the class's own docstring, never a base's, and a table of every node, an
+unlisted special included and marked so, with its address in the listing's spelling, its kind, its
+media type and what it does. Library completion is answered by kubed-mcp's middleware, with the
+request's caller, before FastMCP's one completion handler (RES-12).

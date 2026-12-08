@@ -8,6 +8,9 @@
 > DOC-6. A review the same day settled who writes the prefix (kubed-mcp: RES-13, RES-14), the two
 > delivery tools for a library-only server (DLV-6, DLV-7), the reserved schemes (RES-5), what a
 > library lists (RES-9) and how its folders are read (RES-8).
+> Epic 11 is built (#177 to #181). It left a `task=True` tool's result text under a prefix, the
+> server's own `mcp.prompt` and `mcp.resource` text under a prefix, the plugin layer's half-added
+> `add_extension`, resource subscriptions (§5), and `a2a://tasks/{task_id}` completing nothing.
 > Hotline's side is its own design, `2026-12-08-resources-first-design` in Hotline's wiki.
 
 ## 1. Intent

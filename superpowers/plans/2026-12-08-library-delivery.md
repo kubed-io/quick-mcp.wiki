@@ -12,7 +12,15 @@
 > (#177 M-4), the listed media type (#177 M-6) and a library left half-added by `add_extension`
 > (#178).
 >
-> **Proposed; not built.**
+> **Built in #180:** RES-9, RES-12 and RES-15, the library clauses of DLV-6 and DLV-8, DOC-2's
+> `Resources.md` and DOC-6 are no longer *(proposed)*. The controller's rulings settled the
+> Questions: a fixed item is a row; a collection with a variable is a template with
+> `inode/directory`; completion comes from the nearest collection's hook; the `_Complete`
+> middleware answers it with the request's caller; a miss logs at DEBUG; the page shows unlisted
+> specials, marked; a collection's row is spelled as a folder's child row. The plugin layer's
+> half-added `add_extension` stayed a follow-up.
+>
+> **Do not execute: this plan is history.**
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > skill://superpowers/subagent-driven-development/SKILL.md (recommended) or
@@ -651,7 +659,13 @@ For Hotline #64 and #65, which consume this:
 - Completion of `a2a://agents/{namespace}/{name}` honours the tenant and the agent selection,
   because it is the `agents` hook's own listing.
 
-For kubed-mcp, after the epic: the items of Decided 11.
+For kubed-mcp, after the epic: the items of Decided 11, and:
+- The plugin layer's `add_extension` can still leave a plugin half-added when it fails; the
+  library layer is fixed, the plugin's is a follow-up.
+- `a2a://tasks/{task_id}` completes nothing, since no collection lists tasks; a hook on `Library`
+  for an item in no collection is a later choice.
+- A `task=True` tool's result text stays plain under a prefix (RES-14).
+- The server's own `mcp.prompt` and `mcp.resource` text stays plain under a prefix (RES-14).
 
 ## Questions for the controller
 
