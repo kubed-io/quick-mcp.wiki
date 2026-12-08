@@ -642,6 +642,8 @@ the namespace's folders from `agent://<namespace>/_index.json`.
   its first plugin: `add_plugin` and `staging.add` refuse it (PLUG-3), and so does
   `mcp.serve(staging)`, with the reason
   `the server has its own resource at <uri>, and prompt://, agent:// and rule:// are the plugins'`.
+- *(proposed)* `mcp.add_library` refuses a library under any of the plugin schemes, `skill://`
+  too, and under `ui://` (RES-5).
 
 The first plugin's check reads the server's own resources and templates, those added on
 `mcp.server` directly included. Resources that a server brings through `add_provider`, or adds on

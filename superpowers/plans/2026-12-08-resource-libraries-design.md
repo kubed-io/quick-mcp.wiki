@@ -3,8 +3,11 @@
 > **History.** A design talk with Dr K on 2026-12-08, held while Hotline's #15 was being finished.
 > It started from Hotline's tools and grew into how every kubed-mcp server should serve what it
 > serves. It is Epic 11, kubed-io/quick-mcp#176. Its requirements go into the spec as *(proposed)*:
-> the new [Resources](resources) area (RES-1 to RES-15), GW-4, GW-5, GW-10 and GW-11, DLV-6 and
-> DLV-8, QUE-4's `peek` and `pending` (QUE-13, QUE-14), and DOC-2 and DOC-6.
+> the new [Resources](../specs/resources.md) area (RES-1 to RES-15), GW-4, GW-5, GW-10 and GW-11,
+> DLV-6 to DLV-8, PLUG-72's pointer, QUE-13 and QUE-14 (`peek` and `pending`), and DOC-2 and
+> DOC-6. A review the same day settled who writes the prefix (kubed-mcp: RES-13, RES-14), the two
+> delivery tools for a library-only server (DLV-6, DLV-7), the reserved schemes (RES-5), what a
+> library lists (RES-9) and how its folders are read (RES-8).
 > Hotline's side is its own design, `2026-12-08-resources-first-design` in Hotline's wiki.
 
 ## 1. Intent
@@ -17,7 +20,8 @@ Dr K's words, condensed:
   both lean on kubed-mcp's `list_resources` and `read_resource` (DLV-6).
 - A server should only have to register "resources". kubed-mcp does the bulk of the work, as it
   already does for plugins: registering, delivering, and showing or hiding the two resource tools
-  by header, parameter, client and config, "the same rules as skills".
+  by header, parameter, client and config. That is the resources mode and the two delivery tools
+  (DLV-6, DLV-7); what a library lists is its own (RES-9).
 - The "server part" of an address, which took real effort to get right for mcp-kb and
   selenium-flow, must hold for these resources too.
 - One clear alignment across all four projects: each handles resources the same way.
@@ -72,20 +76,30 @@ Dr K's words, condensed:
   rule for pluggable interfaces), and built-ins register the same way. `mcp.add_library(...)` is
   the in-code form, the way `add_plugin` is for folders.
 - A library's scheme is reserved as the plugin schemes are: `mcp.resource` refuses it, and two
-  libraries can't share a scheme.
+  libraries can't share a scheme. A library may not take `skill`, `prompt`, `agent`, `rule` or
+  `ui` (RES-5, PLUG-72).
+- `mcp.add_library(library)` takes an instance; one found through the group is a class that the
+  container builds (RES-4).
 
 ### 3.2 kubed-mcp does the heavy lifting (Dr K)
 
 For a library, kubed-mcp provides:
 - **Folders:** a collection's `_index.md` (for a model to read) and `_index.json` (structured),
   rendered from the hook's listing, as SKL-11 to SKL-18 render a skill folder's.
-- **Delivery:** the library's resources appear in `resources/list` and `resources/templates/list`,
-  and in `list_resources` when resources are `off`, under the same DLV rules as plugins. A special
-  may be marked unlisted: reachable, never listed. That's for a read with an effect, such as a
-  cursor.
-- **The gateway:** GW-4 and GW-5 cover a library's scheme as they cover the plugin schemes, so a
-  read arrives unprefixed and every address the server writes, in tool results, hints,
-  instructions and indexes, carries the request's prefix.
+- **Delivery:** the same resources mode and the same two delivery tools as plugins (DLV-6,
+  DLV-7), so a client that cannot read resources still reads a library. A library lists its
+  collections and its listed specials in `resources/list`, and in `list_resources` when resources
+  are `off`. Its items are not listed one by one: they come through a collection's index, which
+  names the item template (`a2a://tasks/{task_id}`), or `resources/templates/list`. `Listed`,
+  `Via` and `Max` do not apply to a library (RES-9). A special may be marked unlisted: reachable,
+  never listed. That's for a read with an effect, such as a cursor.
+- **Directory reads:** a library's folders answer `resources/directory/read`, bound by the
+  library layer when no plugin extension has bound it (RES-8).
+- **The gateway:** kubed-mcp writes the prefix, not the library's author. GW-4 takes it off a read
+  (RES-13), GW-5's rule covers the text the plugin layer builds, and one rewriter writes it into
+  every library address in a tool result's text, a `resource_link`'s `uri`, a `list_resources`
+  row, a tool's description and the instructions, because a gateway rewrites no tool result
+  (RES-14, DLV-6). A structured address in a protocol result is the gateway's own (GW-8).
 - **`resource_link`:** a helper that builds a tool-result link from a library address, prefixed
   for the request, with annotations, and the same address as text for clients that ignore links.
 - **Completion** of template values (`completion/complete`) from the hook.

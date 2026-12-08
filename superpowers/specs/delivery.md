@@ -125,9 +125,10 @@ server's self-description names both spellings of each input's header (DLV-12).
 
 ## Resources off
 
-**DLV-6.** A server with a plugin serves two tools, `list_resources()` and `read_resource(uri)`,
-over every resource it has, the plugins' and its own. With `X-MCP-Resources: off` they are in
-`tools/list`; with `on` they are left out of it and stay callable. Both are titled ("List
+**DLV-6.** A server with a plugin or a *(proposed)* resource library serves two tools,
+`list_resources()` and `read_resource(uri)`,
+over every resource it has, the plugins', a library's and its own. With `X-MCP-Resources: off` they
+are in `tools/list`; with `on` they are left out of it and stay callable. Both are titled ("List
 resources", "Read a resource"), in their annotations too, and annotated read-only, idempotent, not
 destructive and closed-world.
 
@@ -151,17 +152,20 @@ destructive and closed-world.
   to draw, not for a model.
 - A miss is a tool error with the message `resources/read` gives for `uri`.
 - *(proposed)* A [resource library](resources.md)'s resources are served by `read_resource` and
-  listed by `list_resources` by these same rules (RES-9). A special marked unlisted reads by its
-  address and is in no listing (RES-10).
+  listed by `list_resources` by these same rules (RES-9): its collections and its listed specials
+  are the rows, and its items are reached through a collection's index or its template. A special
+  marked unlisted reads by its address and is in no listing (RES-10).
 - Behind a gateway prefix, `read_resource` takes its `uri` as `resources/read` takes one (GW-4).
   Each `list_resources` row's `uri` is written with the prefix as GW-5 writes an address, since a
   gateway rewrites no tool result. The rest of both results is what the request's build serves,
-  prefixed already (GW-5), or the server's own, which is not rewritten (GW-10).
+  prefixed already (GW-5), or the server's own, which is not rewritten (GW-10). *(proposed)* A
+  library's addresses in them are prefixed as RES-14 says.
 
 **DLV-7.** A server that has its own tool named `list_resources` or `read_resource` is refused at
-its first `add_plugin`, or its first `serve`, with a `PluginError` naming the tool and saying the
-plugin layer serves it over every resource (DLV-6). Once it has a plugin, `mcp.tool` refuses either
-name with a `ValueError` that says the same. A tool added past `mcp.tool`, through `mcp.server` or
+its first `add_plugin`, its first `add_library` *(proposed)*, or its first `serve`, with a
+`PluginError` naming the tool and saying the plugin layer serves it over every resource (DLV-6).
+Once it has a plugin or a library, `mcp.tool` refuses either name with a `ValueError` that says
+the same. A tool added past `mcp.tool`, through `mcp.server` or
 a provider (`add_provider`), is not checked.
 
 ## Listing
@@ -172,9 +176,10 @@ server serves with `skills.serve` alike; for `prompts`, one row per prompt, its 
 for `agents`, one row per agent, its `agent://` file. A prompt's or agent's row is the row its
 folder lists it by (PLUG-68), its description and `_meta` included. Folders and indexes are never
 listed. The server's other own resources, those no plugin serves and no `skills.serve` catalogue
-holds, are always listed. *(proposed)* A library's resources are among them, and
-its item templates are in `resources/templates/list` (RES-9); an unlisted special is not listed
-(RES-10). `prompts/list`, `skills/list` and `agents/list` do not change with it:
+holds, are always listed. *(proposed)* A library's collections and listed specials are among them,
+and its item templates are in `resources/templates/list` (RES-9); its items are not listed one by
+one, an unlisted special is not listed (RES-10), and `X-MCP-Listed`, `X-MCP-Via` and `X-MCP-Max`
+do not apply to a library. `prompts/list`, `skills/list` and `agents/list` do not change with it:
 they follow `X-MCP-Via` (DLV-9, DLV-10). An explicit `X-MCP-Listed` that names a kind its
 `X-MCP-Via` lists elsewhere lists that kind twice, as the operator chose (DLV-9).
 `resources/list`'s skill rows are capped as DLV-17 says.
