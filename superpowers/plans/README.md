@@ -117,3 +117,7 @@ A line is the file's title, the version it shipped in, and how it was overtaken,
 ### 2026-12-08
 
 - [The Resolved Client Implementation Plan](2026-12-08-resolved-client.md): plan, built on `issue-175`; not released yet.
+
+### 2026-12-09
+
+- [Caller boundary audit](2026-12-09-caller-boundary-audit.md): design note, built in #190 (into `issue-176`); not released yet.

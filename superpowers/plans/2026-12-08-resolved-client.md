@@ -490,3 +490,12 @@ the part to cut if the section is not wanted (Questions 2).
    the real `clientInfo` arrives. The plan builds it anyway (CLT-6): it costs one list entry.
 8. **AGENTS.md has no venv recipe.** The one in Global Constraints is what worked; a line in
    AGENTS.md would save the next agent the search.
+
+## Open questions for Dr K
+
+- **Weak User-Agent guesses only without `clientInfo` (CLT-7).** Ruled overnight on your "when in
+  doubt" rule, and built: the `Go-http-client` (antigravity) and `node` (gemini) rows answer only
+  when the request carried no `clientInfo` at all, as behind a gateway that keeps no session. The
+  final review found Claude Desktop through `mcp-remote` (`clientInfo` `claude-ai`, User-Agent
+  `node`) resolving as `gemini` when the rows answered whatever `clientInfo` said. Antigravity and
+  the Gemini CLI send their own known `clientInfo`, so nothing is lost. Reverse it, or keep it?

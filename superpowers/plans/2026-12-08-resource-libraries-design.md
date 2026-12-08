@@ -146,3 +146,36 @@ interface comes from real use.
 
 - Resource subscriptions. They pair with Hotline's wakes, and come after both.
 - Writes through resources. A change is always a tool.
+
+## Open questions for Dr K
+
+Epic 11 is built. A second caller that serves images wanted three more things of it, and the
+2-user rule asks which of what is built has a second user.
+
+- **A per-read media type.** A node declares one `mime_type`. An item hook that returns a
+  `ResourceContent` or `ResourceResult` could pass through with its own type, so a library that
+  serves images reads as `image/png` and not `application/octet-stream`. Add it?
+- **A reason in the miss.** A hook's `NotFound("reason")` today answers the standard miss,
+  `Resource not found: '<uri>'`, and drops the text (RES-8). Should the reason reach the caller?
+- **A query on a library address.** `notes://entries/{entry_id}?x=1` drops the query without a
+  word. Make it a miss?
+
+### The 2-user rule, by feature
+
+Which of Epic 11's features have two callers today. Hotline is the first caller of the library
+interface, and selenium-flow is adopting it.
+
+| Feature | Used by |
+|---|---|
+| the library interface, `add_library`, the reserved schemes | Hotline, selenium-flow |
+| folders and `_index.md` / `_index.json` | Hotline, selenium-flow (if it takes folders for its listings) |
+| the listing, templates and completion | Hotline, selenium-flow (completion if it takes folders) |
+| the gateway prefix (GW-4, GW-5, tool-text prefix), `unprefixed` and `prefix()` | Hotline, selenium-flow |
+| `special(listed=False)`, unlisted specials | Hotline only |
+| `resource_link` | Hotline only |
+| `Inbox.peek` and `Inbox.pending` | Hotline only |
+| the entry-point group `resources.<project>.kubed.io` | Hotline only (selenium-flow uses `add_library`) |
+| the generated Resources page (RES-15) | neither (both write their own docs) |
+
+Trim the single-user features out of quick-mcp before selenium-flow's adoption merges, or keep
+them?

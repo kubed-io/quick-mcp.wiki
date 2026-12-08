@@ -828,3 +828,12 @@ The seams, so their planners know where #177 stops:
    in `X-MCP-Listed`)? Not planned.
 6. **The changelog line.** I add one in #177, as the inbox plan did. If the epic is to carry one
    line at its end, drop Step 7 and label the PR `no changelog`.
+
+## Decisions since
+
+- A declaration is checked when the class is described: a segment that mixes literal text with a
+  variable, a variable used twice, a `_`-led segment in a collection or an item, two nodes of one
+  shape and a hook whose parameters are not `(self, caller, <variables in path order>)` are each a
+  `LibraryError` (RES-2).
+- Any `_x` value that is not `_index.md`, `_index.json` or `_manifest` reaches a template's hook,
+  which answers `NotFound` for a typo (RES-2, from #178).

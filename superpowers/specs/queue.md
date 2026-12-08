@@ -62,7 +62,9 @@ makes the box or its `wait` ends.
 
 **QUE-6.** On the `memory` and `redis` engines a box is a stream with one consumer group. The key is
 `<prefix>:inbox:<box>` and the group is made at the first take or retake of a box that exists.
-Both engines answer the same (STO-3, STO-14).
+Both engines answer the same (STO-3, STO-14). A take that waits blocks in slices of at most one
+second on the `redis` engine and polls every 50 ms on `memory`, whose blocking read would keep a
+cancelled waiter and give it the next message.
 
 ## Docket's engines
 
@@ -99,12 +101,14 @@ is gone counts 0.
 **QUE-13.** `peek(box, count)` changes nothing: it takes no message, gives none to a
 reader, and returns `[]` for a box that doesn't exist, without making it (QUE-5). `count` is checked
 as `take`'s is. It never waits, and returns up to `count` messages oldest first, taken or not. It
-is for a listing that consumes nothing (RES-10). An entry that holds no message is skipped and left
-in place, and `count` messages are returned whenever the box holds that many.
+is for a listing that consumes nothing (RES-10). An entry that holds no message is skipped, left in
+place and not logged, and `count` messages are returned whenever the box holds that many. It has
+no cursor past `count`.
 
 **QUE-14.** `pending(box, reader)` returns the ids, as `send` and `take` return them,
 of the messages given to `reader` and not acknowledged, and `[]` for a reader with none or a box
-that doesn't exist. It makes no box and takes no message. A caller acknowledges what it last gave a
+that doesn't exist, all of them however many, with no `count`. It makes no box and takes no
+message. A caller acknowledges what it last gave a
 reader with `ack` before it takes the next one. A message another reader retook is listed under that
 reader and no longer under this one, and one `max_len` pushed out stays listed until it is
 acknowledged.

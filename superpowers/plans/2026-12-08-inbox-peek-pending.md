@@ -340,3 +340,10 @@ Build Decided 6 to 9.
    is wanted.
 4. **Does a `peek` need a way to continue past `count`** (an `after` id)? Hotline's `a2a://inbox`
    is a listing of the next few; the rows say nothing about paging. The plan adds none.
+
+## Decisions since
+
+- `pending` takes no `count` and pages inside, and `peek` has no cursor past `count`; add either
+  when a caller needs it (QUE-13, QUE-14).
+- `peek` is silent about an entry that holds no message: it removes nothing and logs nothing
+  (QUE-13).

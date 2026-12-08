@@ -49,8 +49,15 @@ characters (those outside the `{...}` variables) is read, then the one declared 
 no variable wins over any template, so a special beats any item template. That order covers every
 node, a collection's included. A literal `_` segment is a special's alone, and the names
 `_index.md`, `_index.json` and `_manifest` are kubed-mcp's in every folder (RES-8): no library
-declares them, and none is ever a template's value. A
+declares them, and none is ever a template's value; any other `_x` value reaches the hook, which
+answers `NotFound` for one it does not know. A
 scheme follows RFC 3986 in lowercase and has no `+`, which the gateway's prefix uses (GW-13).
+
+A declaration that is wrong is a `LibraryError`: an empty path, or one with a scheme, a leading
+or trailing `/`, an empty segment, a query or a fragment; a segment that mixes literal text with a
+variable (`id-{n}`); a variable used twice in one path; a `_`-led segment in a collection or an item, or a special whose last segment is
+not `_`-led; two nodes of one shape (`{a}` and `{b}` in the same place); and a hook that is not
+`(self, caller, <the path's variables, in path order>)`.
 
 **RES-3.** A library's code is a per-request hook, `(self, caller, <each path variable, by its name>)`. It lists a
 collection, and reads an item or a special, for a `Caller`, which holds `delivery` (the resolved
