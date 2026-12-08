@@ -431,7 +431,7 @@ are `prompt://` and `agent://`.
 
 ## The client
 
-**TEL-29.** *(proposed, with [CLT-13](client.md))* The request's SERVER span carries the client
+**TEL-29.** The request's SERVER span carries the client
 resolved for it (CLT-2), set once the request has resolved it, with `otel` on or whenever a recording
 tracer provider is set (TEL-13). An attribute whose value is None is left off.
 

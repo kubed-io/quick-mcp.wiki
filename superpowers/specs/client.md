@@ -25,7 +25,7 @@ span attributes.
 
 ## Neighbours
 
-**CLT-1.** *(proposed)* The delivery inputs, their walk of sources, the server's `header_prefix`
+**CLT-1.** The delivery inputs, their walk of sources, the server's `header_prefix`
 and how `delivery_default` is given a `clientInfo` are [delivery](delivery.md)'s (DLV-3, DLV-14,
 DLV-16). Where the request's values are read from is the [facade](facade.md)'s `request_values()`
 (FAC-8). A recipe's lifetime and `Inject[T]` are the [container](container.md)'s (DI-8, DI-13).
@@ -34,7 +34,7 @@ self-asserted: what a deployment trusts is its gateway's.
 
 ## The Client
 
-**CLT-2.** *(proposed)* `kubed.mcp.client.Client` is a frozen dataclass, the answer for one request.
+**CLT-2.** `kubed.mcp.client.Client` is a frozen dataclass, the answer for one request.
 It has five read-only attributes and is never None: a request that names no client has a `Client`
 whose `name` is None.
 
@@ -52,7 +52,7 @@ answered, so a client that is not in the table still has its own name and versio
 
 ## The cascade
 
-**CLT-3.** *(proposed)* `name` and `source` come from the first of these steps that answers, in this
+**CLT-3.** `name` and `source` come from the first of these steps that answers, in this
 order:
 
 1. **explicit:** the request names its client (CLT-4);
@@ -69,7 +69,7 @@ goes on: `raw_name` and `version` keep what it said, and a later step may still 
 Off HTTP there is no header, no query and no `User-Agent`, so steps 1 and 4 do not answer; the
 others answer as on HTTP.
 
-**CLT-4.** *(proposed)* The explicit input is read as the delivery inputs are (DLV-2, DLV-3): the
+**CLT-4.** The explicit input is read as the delivery inputs are (DLV-2, DLV-3): the
 server's own header `<Prefix>-Client` when it names a `header_prefix` (DLV-16), then the shared
 header `X-MCP-Client`, then the query parameter `client`. A route injects it as a header, only when
 the request carries neither spelling. The value is trimmed and lower-cased, and is a token of
@@ -80,68 +80,61 @@ that is not a token is ignored, the next source answers, and it is logged once a
 its source (`header X-MCP-Client`, `query parameter client`) and the value cut to 64 characters. A
 background task's worker has its request's headers and not its query, so it reads only a header.
 
-**CLT-5.** *(proposed)* The `clientInfo` of steps 2 and 3 is read as DLV-14 reads it: on
+**CLT-5.** The `clientInfo` of steps 2 and 3 is read as DLV-14 reads it: on
 `initialize` from its `params.clientInfo`, on any other request from its `_meta` first and then from
 the session's `initialize`. Step 2 is the request's own, and step 3 the session's: on `initialize`
 and on a legacy session whose later requests carry no `_meta`, the same `clientInfo` is the
 session's. A lookup that fails, or a value that is not a `clientInfo`, counts as none.
 
-**CLT-6.** *(proposed)* A `clientInfo` whose name starts with a gateway's own name, matched
+**CLT-6.** A `clientInfo` whose name starts with a gateway's own name, matched
 case-insensitively, is the gateway's and never the client's: no step answers with it, and its name
 and version are in no attribute. A gateway puts its own `clientInfo` in a request when it fronts a
-backend that keeps no session. The names ignored are `agentgateway` and any a server adds (CLT-9,
-CLT-10).
+backend that keeps no session. The names ignored are `agentgateway` and any a server adds (CLT-9).
 
 ## Known clients
 
-**CLT-7.** *(proposed)* kubed-mcp carries a table of known clients: each row a short name, the
+**CLT-7.** kubed-mcp carries a table of known clients: each row a short name, the
 prefixes of `clientInfo.name` that mean it, and the `User-Agent` products that mean it.
 
 | `name` | `clientInfo.name` starts with | `User-Agent` product |
 |---|---|---|
 | `claude` | `claude-code` | `claude-code` |
-| `antigravity` | `antigravity-client` | |
+| `antigravity` | `antigravity-client` | `Go-http-client` (a guess) |
 | `codex` | `codex-mcp-client` | `codex-mcp-client` |
-| `gemini` | `gemini-cli-mcp-client` | |
+| `gemini` | `gemini-cli-mcp-client` | `node` (a guess) |
 | `vscode` | `Visual Studio Code` | |
 | `cursor` | `cursor-vscode` | |
 
-A product that names a language's HTTP library, and not a client, has no row: Antigravity sends
-`Go-http-client` and the Gemini CLI `node`, which any other program in those languages sends too. So
-those two are named by `clientInfo` alone.
+`Go-http-client` and `node` name a language's HTTP library, not a client: Antigravity sends the
+first and the Gemini CLI the second, and any other program in those languages sends them too. Their
+rows are guesses, and are used only at the `user_agent` step (CLT-3), when no step before it named
+the client. `source` is `user_agent`, which is what tells a caller the name is a guess, and the
+`Client` keeps the whole `user_agent`, so two clients that are not in the table still differ. A
+server that knows better replaces them with `mcp.add_client` (CLT-9).
 
-**CLT-8.** *(proposed)* A `clientInfo` name matches a row by a prefix, matched case-sensitively as
+**CLT-8.** A `clientInfo` name matches a row by a prefix, matched case-sensitively as
 DLV-15 matches, so `Visual Studio Code - Insiders` is `vscode`. A `User-Agent` matches by its
 product, the text before its first `/` or space, compared whole and case-insensitively:
 `claude-code/2.1.337 (claude-vscode, agent-sdk/0.3.337)` is `claude`. When several prefixes match,
 the longest wins. A row a server adds (CLT-9) beats a built-in row of the same prefix or product.
 
-**CLT-9.** *(proposed)* `mcp.add_client(name, *, client_info=(), user_agent=())` adds a row: `name`
+**CLT-9.** `mcp.add_client(name, *, client_info=(), user_agent=())` adds a row: `name`
 is the short name, a token as CLT-4's, `client_info` the prefixes of `clientInfo.name` that mean it,
 and `user_agent` the products that mean it, each a non-empty string. A `name` already in the table
 gains the new matches. `mcp.ignore_client(*names)` adds names a gateway puts in `clientInfo`
 (CLT-6). A value that is not as described is a `ValueError`, and nothing is added. Neither changes
 a request already being resolved.
 
-**CLT-10.** *(proposed)* The built-in `client` section, `ClientSettings` (CMP-9), is the config's
-way to add the same rows: `known`, a mapping from a `clientInfo.name` prefix to its short name,
-from `CLIENT_KNOWN` or `--client-known`; `user_agents`, a mapping from a `User-Agent` product to
-its short name, from `CLIENT_USER_AGENTS` or `--client-user-agents`; and `ignored`, a list of
-gateway names, from `CLIENT_IGNORED` or `--client-ignored`. All three are empty by default. An
-entry that is not as CLT-9 describes is dropped with one warning naming `config client.<field>`
-when `QuickMCP` is built. The config's rows beat the built-in ones, and rows added in code beat
-both.
-
 ## One resolution
 
-**CLT-11.** *(proposed)* A request resolves its `Client` once, in the same step and by the same
+**CLT-11.** A request resolves its `Client` once, in the same step and by the same
 resolver as its delivery inputs, and keeps it for the request (DLV-13): `Resolved.client`, a
 `Client`, is the eighth attribute of the `Resolved` an instructions fn is given (DLV-11), and
 nothing in the request reads the headers or the `clientInfo` for the client again. A request made
 inside another shares its resolution. The handshake's `_meta["io.kubed/delivery"]` does not echo
 it: the client sent it.
 
-**CLT-12.** *(proposed)* Every part of a server reads the one resolution:
+**CLT-12.** Every part of a server reads the one resolution:
 - `kubed.mcp.client.current()` returns the current request's `Client`, never None. Off a request,
   as in a custom route or a background task's worker, it resolves afresh from what the context
   and the carried headers kept, as `kubed.mcp.gateway.prefix()` does (GW-11); with nothing it is
@@ -152,18 +145,19 @@ it: the client sent it.
   transient is refused (DI-18), call `current()`.
 - A fn given a `Resolved`, such as the instructions fn, reads it as `resolved.client`.
 
-**CLT-13.** *(proposed)* The request's span carries the client, as the other attributes a server
-adds are (TEL-29). The client is never a metric label: an explicit name is the sender's own, and
-the series would not be bounded.
+**CLT-13.** The request's span carries the client (TEL-29): `mcp.client.name`,
+`mcp.client.raw_name`, `mcp.client.version` and `kubed.client.source`, each only when set. Neither
+the `User-Agent` nor any header is put on the span. The client is never a metric label: an explicit
+name is the sender's own, and the series would not be bounded.
 
-**CLT-14.** *(proposed)* A `Client` is a hint, never an identity. Every source of it is the client's
+**CLT-14.** A `Client` is a hint, never an identity. Every source of it is the client's
 own word, set by anything that sends the request. A server never grants access, picks a tenant or
 trusts a caller on it. A deployment that must tell callers apart has its gateway set a verified
 claim.
 
 ## Delivery
 
-**CLT-15.** *(proposed)* Delivery's per-client defaults key off the resolved client. DLV-14 is
+**CLT-15.** Delivery's per-client defaults key off the resolved client. DLV-14 is
 unchanged: `delivery_default(fn)` is given the request's `clientInfo` as before, a gateway's
 included. DLV-15's table, level 6 of DLV-3, is keyed by the short name of CLT-7, matched
 against `Client.name`, so a client named by any step gets its row. Its one row today is `vscode`:
@@ -177,9 +171,9 @@ Why the table has the rows it has, as captured from each client:
 | Client | `clientInfo.name` | HTTP `User-Agent` |
 |---|---|---|
 | Claude Code | `claude-code` | `claude-code/<version> (<entrypoint>, ...)` |
-| Antigravity | `antigravity-client` | `Go-http-client/1.1` |
+| Antigravity | `antigravity-client` | `Go-http-client/1.1` (a guess) |
 | Codex CLI | `codex-mcp-client` | `codex-mcp-client/<version>` |
-| Gemini CLI | `gemini-cli-mcp-client` | `node` |
+| Gemini CLI | `gemini-cli-mcp-client` | `node` (a guess) |
 | VS Code | `Visual Studio Code` | not captured |
 | Cursor | `cursor-vscode` | not captured |
 
@@ -191,7 +185,7 @@ Why the table has the rows it has, as captured from each client:
 
 ## Importing
 
-**CLT-16.** *(proposed)* `kubed.mcp.client` exports `Client` and `current`, and imports only the
+**CLT-16.** `kubed.mcp.client` exports `Client` and `current`, and imports only the
 standard library at module level, so importing it loads no FastMCP, as FAC-11 asks of the modules
 that need none. `Client` is not re-exported from `kubed.mcp`, whose names are FastMCP's and a
 server's own, and which a server imports beside FastMCP's own `Client`, a different class.
@@ -201,6 +195,6 @@ server's own, and which a server imports beside FastMCP's own `Client`, a differ
 - **A metric label for the client.** Unbounded by an explicit name (CLT-13).
 - **Telling Claude Code's modes apart.** Nothing a client sends says whether a session is
   interactive (DLV-15).
-- **A `User-Agent` row for a language's HTTP library.** It names a program's language, not a
-  client (CLT-7).
+- **A sure `User-Agent` row for a language's HTTP library.** It names a program's language, not a
+  client: the two rows there are guesses (CLT-7).
 - **Trusting a client on its name.** CLT-14.

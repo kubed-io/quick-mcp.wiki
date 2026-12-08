@@ -274,7 +274,7 @@ as `Resolved.skills` (DLV-11), to say the list was cut and point at the rest.
 
 **DLV-11.** `mcp.instructions(fn)` sets the server's instructions, and returns `fn`.
 `fn(delivery)` is called once per `initialize` and once per `server/discover`. `delivery` is a
-`kubed.mcp.delivery.Resolved`, what the request resolved, with seven read-only attributes:
+`kubed.mcp.delivery.Resolved`, what the request resolved, with eight read-only attributes:
 
 - `resources`, `"on"` or `"off"`;
 - `listed`, a `frozenset` of kinds;
@@ -285,6 +285,7 @@ as `Resolved.skills` (DLV-11), to say the list was cut and point at the rest.
   `capabilities.extensions`, and on any other request from where FastMCP's
   `client_supports_extension` reads it. Instructions key on `via`, not on it: no declaration
   chooses a mode (DLV-9);
+- `client`, the resolved `kubed.mcp.client.Client` (CLT-2), never None;
 - `max`, the cap the request took (DLV-17): a whole number, or None for no cap;
 - `skills`, a `kubed.mcp.delivery.SkillCount`, a frozen dataclass of `listed`, how many skills the
   request lists, the server's own included, in the listing its mode lists skills in: under `mcp`
@@ -330,21 +331,17 @@ with anything but a partial `Delivery` or None, is logged at error and gives not
 replaces the first.
 
 **DLV-15.** kubed-mcp carries a table of known clients' defaults, each a partial
-`Delivery` keyed by a prefix of `clientInfo.name` (DLV-14's source), matched case-sensitively, so
-`Visual Studio Code` also matches `Visual Studio Code - Insiders`. When several rows match, the
-longest prefix wins. The table is level 6 of DLV-3: a server's own settings always win. It has a row
-only where a server needs one today:
+`Delivery` keyed by the short name of the request's resolved client (CLT-2, [CLT-15](client.md)).
+A client named by any step of CLT-3 gets its row, so `Visual Studio Code - Insiders` (CLT-8) and
+`?client=vscode` alike get the `vscode` row. The table is level 6 of DLV-3: a server's own settings
+always win. It has a row only where a server needs one today:
 
-| `clientInfo.name` starts with | Default | Needed by |
+| `Client.name` | Default | Needed by |
 |---|---|---|
-| `Visual Studio Code` | `resources` `off` | selenium-flow: VS Code reads no resources |
+| `vscode` | `resources` `off` | selenium-flow: VS Code reads no resources |
 
-A client with no `clientInfo` matches no row.
-
-*(proposed, with [CLT-15](client.md))* The table is keyed by the short name of the request's
-resolved client (CLT-2), not by a prefix of its `clientInfo.name`: `vscode` in place of
-`Visual Studio Code`. A client named by any step of CLT-3 gets its row, `Visual Studio Code -
-Insiders` and `?client=vscode` alike. DLV-14 is unchanged: `fn` is still given the `clientInfo`.
+A client that is not named matches no row. DLV-14 is unchanged: `fn` is still given the
+`clientInfo`.
 
 ### What clients declare
 

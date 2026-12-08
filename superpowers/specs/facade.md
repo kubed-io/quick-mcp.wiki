@@ -29,7 +29,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 
 ## The modules
 
-**FAC-2.** Twelve modules, each with an explicit `__all__`:
+**FAC-2.** Thirteen modules, each with an explicit `__all__`:
 
 | Module | `__all__` |
 |---|---|
@@ -45,6 +45,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 | `kubed.mcp.redis` | `Redis`, `RedisSettings` ([redis](redis.md)) |
 | `kubed.mcp.store` | `Engine`, `MemoryEngine`, `RedisEngine`, `STORES`, `Store`, `StoreConflict`, `StoreSettings`, `StoreUnavailable` |
 | `kubed.mcp.tasks` | `Docket`, `TasksComponent`, `heartbeat` |
+| `kubed.mcp.client` | `Client`, `current` ([client](client.md), CLT-16) |
 
 **FAC-3.** A re-export is the same object as FastMCP's or the SDK's, so `isinstance` and pydantic
 keep working. Its repr and a traceback still name the module it came from.
@@ -88,8 +89,8 @@ does not apply to a given request, which has its own headers; it is for FAC-9's 
 `ConfigError`, `DeliverySettings`, `Field`, `LoadedConfig`, `LoggingSettings`, `Logs`, `NoDecode`,
 `Readiness`, `RedisSettings`, `ServerSettings`, `Source`, `StoreSettings`, `TelemetrySettings`,
 `config`, `config_schema` and `load_config` on first use. Importing `kubed.mcp`,
-`kubed.mcp.telemetry`, `kubed.mcp.logs`, `kubed.mcp.components` or `kubed.mcp.redis`, importing any
-of those names, writing `config_schema(...)` or calling `load_config(...)`, imports no FastMCP or
+`kubed.mcp.telemetry`, `kubed.mcp.logs`, `kubed.mcp.components`, `kubed.mcp.client` or
+`kubed.mcp.redis`, importing any of those names, writing `config_schema(...)` or calling `load_config(...)`, imports no FastMCP or
 MCP SDK module, so a server's config layer can declare its sections and components and write their
 schema without loading FastMCP. The first FastMCP-backed name a caller uses imports it. `__all__`
 and `dir(kubed.mcp)` name every export as before, each the same object (FAC-3), and an unknown name

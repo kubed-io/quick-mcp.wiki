@@ -1,9 +1,14 @@
 # The Resolved Client Implementation Plan
 
 > **History.** Plan for #175, written 2026-12-08 from the issue's cascade and the maintainer's
-> captured client identities. **Proposed; not built.** It builds CLT-2 to CLT-16 of
-> [client](../specs/client.md), TEL-29 of [telemetry](../specs/telemetry.md) and the amended DLV-15
-> of [delivery](../specs/delivery.md). Task 6 sets the version it shipped in.
+> captured client identities. **Built in #175; not released yet.** It built CLT-2 to CLT-9 and
+> CLT-11 to CLT-16 of [client](../specs/client.md), TEL-29 of [telemetry](../specs/telemetry.md) and
+> the amended DLV-15 of [delivery](../specs/delivery.md). The `client` config section (Part B,
+> CLT-10, and its rows in [components](../specs/components.md)) was cut: `mcp.add_client` and
+> `mcp.ignore_client` cover a server's own code. `Go-http-client` and `node` were given weak
+> `User-Agent` rows, `antigravity` and `gemini`, which the plan had left out. An unknown
+> `clientInfo` gives `name` None and keeps its `raw_name`. The release notes the version it
+> shipped in.
 >
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development
 > (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use
