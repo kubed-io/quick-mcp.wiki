@@ -257,6 +257,31 @@ stops answers every wait at once, before it drains. The prefix is taken off firs
 waiting read behaves the same under a gateway prefix, and the answer's text is written as any
 library's is.
 
+## Library gaps
+
+**RES-22.** *(proposed)* An `Entry` takes `meta`, a dict of extra data for its row:
+`Entry(path, ..., meta={...})`. A row in `_index.json` and in `resources/directory/read` carries it
+as the resource's `_meta`; `_index.md` never does (RES-8). Each key is namespaced by the library
+that writes it, a reverse-domain name with the library's own key, as `io.kubed/agent` is for
+agents, so a key never clashes with kubed-mcp's own. A key not so namespaced, or a `meta` that is
+not JSON-serializable, fails the hook's read as an `Entry` with a bad path does.
+
+**RES-23.** *(proposed)* An item hook may return a `ResourceContent` or a `ResourceResult`, and
+kubed-mcp serves it as given: its own media type, not the node's declared one. A `bytes` or `str`
+return is still served with the node's type. A text content has its addresses prefixed as every
+library's text does (RES-13).
+
+**RES-24.** *(proposed)* `NotFound("reason")` raised by a collection or an item hook answers the
+read as a miss that carries the reason: `Resource not found: '<uri>': <reason>`. `NotFound()` with
+no message answers `Resource not found: '<uri>'` as before. Any other exception is unchanged
+(RES-8). A reason is written for the caller, as it is returned to them.
+
+**RES-25.** *(proposed)* A read of a library address that carries a query is a miss naming the
+address: `Resource not found: '<uri>': a library address takes no query`, and no hook runs. A
+query the item declares is not a miss: `?wait=` on a waiting item (RES-16 to RES-21) is read as
+those rows say. The check is made after the prefix is taken off (RES-13), so a prefixed address
+and a plain one answer alike.
+
 ## Docs
 
 **RES-15.** `python -m kubed.mcp.docs` writes a `Resources.md` page beside `Tools.md` for a server

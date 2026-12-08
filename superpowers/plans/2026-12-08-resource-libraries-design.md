@@ -147,35 +147,39 @@ interface comes from real use.
 - Resource subscriptions. They pair with Hotline's wakes, and come after both.
 - Writes through resources. A change is always a tool.
 
-## Open questions for Dr K
+## Decided (Dr K, 12-09)
 
-Epic 11 is built. A second caller that serves images wanted three more things of it, and the
-2-user rule asks which of what is built has a second user.
+Epic 11 is built. A second caller that serves images (selenium-flow, #280) wanted four more
+things of it. Spec rows: RES-22 to RES-25, *(proposed)*; issue: see Epic 11 (#176).
 
-- **A per-read media type.** A node declares one `mime_type`. An item hook that returns a
-  `ResourceContent` or `ResourceResult` could pass through with its own type, so a library that
-  serves images reads as `image/png` and not `application/octet-stream`. Add it?
-- **A reason in the miss.** A hook's `NotFound("reason")` today answers the standard miss,
-  `Resource not found: '<uri>'`, and drops the text (RES-8). Should the reason reach the caller?
-- **A query on a library address.** `notes://entries/{entry_id}?x=1` drops the query without a
-  word. Make it a miss?
+- **Rich folder rows.** `Entry` gains extra data, `meta`, that lands in each `_index.json` row's
+  `_meta` (and in `resources/directory/read`), not in `_index.md`, so a row carries detail beyond
+  its description: a flow's parameters, a file's size and link. Two users: selenium-flow's folders,
+  and Hotline's planned `a2a://agents` folder. The keys are namespaced by the library's own key,
+  as `io.kubed/agent` is for agents (RES-22).
+- **A per-read media type.** An item hook may return a `ResourceContent` or `ResourceResult`,
+  passed through as given, so a library that serves images reads as `image/png` and not
+  `application/octet-stream`. Its text is still prefixed by RES-13 (RES-23).
+- **A reason in the miss.** `NotFound("reason")` from a collection or item hook carries its message
+  into the miss, in place of `Internal server error` (RES-24).
+- **A query on a library address.** A miss naming the address, for every library, except a query
+  the item declares, as `?wait=` (RES-16 to RES-21, #192) (RES-25).
 
 ### The 2-user rule, by feature
 
-Which of Epic 11's features have two callers today. Hotline is the first caller of the library
-interface, and selenium-flow is adopting it.
+Which of Epic 11's features have two callers. Hotline is the first caller of the library
+interface, and selenium-flow is adopting it. The trim question (single-user features) was not
+answered on 12-09: the table stays as the record.
 
 | Feature | Used by |
 |---|---|
 | the library interface, `add_library`, the reserved schemes | Hotline, selenium-flow |
-| folders and `_index.md` / `_index.json` | Hotline, selenium-flow (if it takes folders for its listings) |
-| the listing, templates and completion | Hotline, selenium-flow (completion if it takes folders) |
+| folders and `_index.md` / `_index.json` | Hotline, selenium-flow (its six listings) |
+| rich folder rows, `Entry` `meta` into `_meta` | Hotline (`a2a://agents`), selenium-flow |
+| the listing, templates and completion | Hotline, selenium-flow |
 | the gateway prefix (GW-4, GW-5, tool-text prefix), `unprefixed` and `prefix()` | Hotline, selenium-flow |
 | `special(listed=False)`, unlisted specials | Hotline only |
 | `resource_link` | Hotline only |
 | `Inbox.peek` and `Inbox.pending` | Hotline only |
 | the entry-point group `resources.<project>.kubed.io` | Hotline only (selenium-flow uses `add_library`) |
 | the generated Resources page (RES-15) | neither (both write their own docs) |
-
-Trim the single-user features out of quick-mcp before selenium-flow's adoption merges, or keep
-them?
