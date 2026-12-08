@@ -28,6 +28,9 @@ schema is CFG-15's. The routes are the OpenAPI document's ([openapi](openapi.md)
 - `Endpoints.md`: every described route: its method and path, summary, a curl line, its responses,
   and a section per schema.
 
+- *(proposed)* `Resources.md`, for a server that has a [resource library](resources.md): each
+  library's scheme, collections, items and specials, with what each does (RES-15).
+
 `APP` and `--config` are OAS-12's.
 
 **DOC-3.** Each page, a `--pages` writer's too, opens with a line naming its source and the
@@ -42,3 +45,7 @@ what `--write` would write, and 0 otherwise.
 `(server, document) -> {filename: text}`, given the server and its OpenAPI document. Their pages
 are written, checked and followed by their notes like the others. A page named like a built-in
 page, or like another writer's, and a writer that raises, exit 2.
+
+**DOC-6.** *(proposed)* A server with a resource library gets the `Resources.md` page of DOC-2, and
+one with none gets no such page. The page is written, checked and followed by its notes as the
+others are (DOC-3, DOC-4).

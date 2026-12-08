@@ -51,7 +51,7 @@ invalid header falls to the query parameter, then to no prefix.
 ## Incoming addresses
 
 **GW-4.** An address of a scheme the plugins serve (`skill://`, `prompt://`,
-`agent://`, `rule://`) in `resources/read`, `skills/get`, `rules/get` and
+`agent://`, `rule://`), or *(proposed)* of a [resource library](resources.md)'s scheme (RES-13), in `resources/read`, `skills/get`, `rules/get` and
 `resources/directory/read` is taken before any provider is asked, in this order, so every
 provider sees the plain address:
 
@@ -74,7 +74,7 @@ entry or children, whose URIs are structured (GW-8).
 ## Outgoing text
 
 **GW-5.** With a prefix, every address of a scheme the plugins serve (`skill://`,
-`prompt://`, `agent://`, `rule://`) in text a client reads is written in the gateway's form
+`prompt://`, `agent://`, `rule://`), or *(proposed)* of a resource library's scheme (RES-13), in text a client reads is written in the gateway's form
 (GW-13), except where the scheme follows a letter, digit, `+`, `-` or `.`, so `myskill://` and
 another target's `n8n+prompt://` stay as they are. It is the last rewriter of every build (PLUG-56), so it runs after the
 server's own and sees their addresses, and no rewriter of the server's sees its output. It runs
@@ -106,7 +106,8 @@ says.
 
 **GW-10.** The server's own resources, tools and prompts, those no plugin serves, are
 not rewritten. A server whose own text names its own addresses behind a gateway prefixes them itself
-(GW-11).
+(GW-11). *(proposed)* A resource library's scheme is not one of those: it is written as GW-5 says
+(RES-13).
 
 ## For a server's own text
 
@@ -114,7 +115,8 @@ not rewritten. A server whose own text names its own addresses behind a gateway 
 as GW-2 and GW-3 say, or None, and None outside a request. `kubed.mcp.gateway.prefixed(text,
 prefix)` returns `text` written by GW-5's rule under `prefix`, and `text` unchanged when `prefix` is
 None. `kubed.mcp.gateway.unprefixed(uri, prefix=None)` is its inverse for one address: the plain
-address when `uri` is one of a scheme the plugins serve in either of `prefix`'s forms (GW-13), and
+address when `uri` is one of a scheme the plugins serve, *(proposed)* or a library's (RES-13), in
+either of `prefix`'s forms (GW-13), and
 `uri` unchanged otherwise or when `prefix` is None. It resolves no dot segment and refuses no `%2F`, which are GW-4's other
 steps, and GW-4 takes the request's prefix off with it. A `prefix` GW-3 refuses raises `ValueError`
 in either.

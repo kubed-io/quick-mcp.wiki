@@ -58,6 +58,8 @@ anything else is a `ValueError`:
 | `ack(box, ids)` | removes them for good, whether or not they were taken; how many it removed. `ids` is an iterable of `str`, and a bare `str` or `bytes` is a `TypeError` |
 | `size(box)` | how many messages the box holds that are not acknowledged, taken or not; 0 for a box that doesn't exist. It makes nothing |
 | `retake(box, *, reader, idle, count=10)` | messages given to a reader more than `idle` seconds ago and not acknowledged, now given to `reader` |
+| `peek(box, count)` | *(proposed)* up to `count` messages from the box, oldest first, each `(id, message)`, without taking them (QUE-13) |
+| `pending(box, reader)` | *(proposed)* the ids of the messages `reader` holds: taken and not yet acknowledged (QUE-14) |
 | `delete(box)` | removes the box and its messages; True when it existed |
 
 **QUE-5.** A box keeps at most `max_len` messages, 10,000 unless `send` is given another, and drops
@@ -79,6 +81,15 @@ that many seconds after its latest send, and every send with one starts it again
 `ttl` leaves the box's expiry as it is. A box with no expiry never expires, and Redis never evicts
 it for memory (`volatile-lru`). `size`, `delete` and `ack` are as before, and `ack` on a box that
 is gone counts 0.
+
+**QUE-13.** *(proposed)* `peek(box, count)` changes nothing: it takes no message, gives none to a
+reader, and returns `[]` for a box that doesn't exist, without making it (QUE-5). `count` is checked
+as `take`'s is. It is for a listing that consumes nothing (RES-10).
+
+**QUE-14.** *(proposed)* `pending(box, reader)` returns the ids, as `send` and `take` return them,
+of the messages given to `reader` and not acknowledged, and `[]` for a reader with none or a box
+that doesn't exist. It makes no box and takes no message. A caller acknowledges what it last gave a
+reader with `ack` before it takes the next one.
 
 ## Other brokers
 
