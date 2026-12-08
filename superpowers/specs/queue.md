@@ -3,8 +3,7 @@
 Work that must be done and messages that must be read, kept until someone takes them. A server's
 work is **Docket**'s, the queue FastMCP's tasks already run on, and quick-mcp writes no queue of
 its own for it. An inbox, messages for one named reader, is a thin layer on the
-[store](store.md)'s engine. This area covers injecting Docket and `kubed.mcp.queue.Inbox`. Hotline's
-boxes are the inbox's first caller.
+[store](store.md)'s engine. This area covers injecting Docket and `kubed.mcp.queue.Inbox`.
 
 ## Use cases
 

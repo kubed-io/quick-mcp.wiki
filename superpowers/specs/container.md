@@ -13,8 +13,8 @@ teardown, and `Inject[T]`, which hands what it builds to a tool. This area cover
   and hands that object to the container as a singleton instance.
 - A server reads a value that changes under it, a catalogue that a refresh swaps, fresh on every
   call, as a transient over a singleton.
-- A server keeps per-workspace state in memory, as a session keyed by the workspace's name, ended
-  when the workspace's browser ends or when it goes unused.
+- A server keeps per-owner state in memory, as a session keyed by the owner's name, ended when the
+  owner's work ends or when it goes unused.
 - A test overrides a type with a fake and calls the tool through a real `Client`.
 - A test calls a tool function directly with explicit arguments, and no container is involved.
 

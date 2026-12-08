@@ -10,10 +10,10 @@ span attributes.
 
 ## Use cases
 
-- Hotline names a caller's default member `claude` or `codex` when the client sends no name of its
+- A server names a caller's default name `claude` or `codex` when the client sends no name of its
   own, and shapes a hook's behaviour per client.
-- selenium-flow names a client's default workspace after the client, when no `Sf-Workspace` is sent.
-- mcp-kb lists a different set of skills to one client than to another.
+- A server names a client's default session after the client, when the request names none.
+- A server lists a different set of skills to one client than to another.
 - A client behind a gateway that puts its own name in `clientInfo`, as a gateway does for a
   backend that keeps no session, is still told apart by its `User-Agent`.
 - A client that cannot be told apart by anything it sends is named by the operator: the
@@ -157,7 +157,7 @@ the `User-Agent` nor any header is put on the span. The client is never a metric
 name is the sender's own, and the series would not be bounded.
 
 **CLT-14.** A `Client` is a hint, never an identity. Every source of it is the client's
-own word, set by anything that sends the request. A server never grants access, picks a tenant or
+own word, set by anything that sends the request. A server never grants access, picks an owner or
 trusts a caller on it. A deployment that must tell callers apart has its gateway set a verified
 claim.
 

@@ -10,7 +10,7 @@ BUS-5).
 
 - A request waits up to 30 seconds for a task record to change, and returns the moment another
   request changes it.
-- An admin page follows a workspace's changes as they happen.
+- An admin page follows a record's changes as they happen.
 - Two replicas behind one Redis each hear a change made on the other.
 - A waiter on a record that expires ends at its timeout: an expiry publishes nothing.
 

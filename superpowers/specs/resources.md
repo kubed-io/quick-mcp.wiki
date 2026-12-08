@@ -9,13 +9,13 @@ completion and the generated Resources page.
 
 ## Use cases
 
-- Hotline serves `a2a://` as a library: its agents, its tasks and its inbox are collections, and
-  `a2a://inbox/_next` is a special that hands a reader its next message. A model reads the
+- A server serves `notes://` as a library: its shelves, its entries and its queue are collections,
+  and `notes://queue/_next` is a special that hands a reader its next note. A model reads the
   listings and the cards and acts only through the one tool that sends.
-- selenium-flow's `workspace://`, `session://`, `flow://` and `secret://` are libraries, each a
-  collection and an item template, and the hints a tool returns name addresses that carry the
-  request's gateway prefix.
-- A hint behind a gateway prefix, such as `flow://flows/{name}: read it for the steps`, names the
+- A server serves several libraries, `notes://` and `files://` among them, each a collection and an
+  item template, and the hints a tool returns name addresses that carry the request's gateway
+  prefix.
+- A hint behind a gateway prefix, such as `notes://shelves/{name}: read it for the steps`, names the
   address the gateway routes back, because the server writes it through the library's form and
   not as plain text.
 - A project that ships a plugin and a library registers both, and a skill that names a library's
@@ -38,10 +38,10 @@ keeps messages for a reader uses [queue](queue.md)'s `Inbox`. The Resources page
 
 **RES-2.** A **library** is a `Library` subclass that declares one scheme it owns and the tree under
 it. Its decorated methods declare the tree and are its hooks:
-- `collection(path)`: a folder, such as `a2a://agents`, whose hook lists its entries (its address
+- `collection(path)`: a folder, such as `notes://shelves`, whose hook lists its entries (its address
   is a folder, RES-8);
-- `item(path)`: a template, such as `a2a://tasks/{task_id}`, whose hook reads one;
-- `special(path)`: a `_`-named entry with its own meaning, such as `a2a://inbox/_next`.
+- `item(path)`: a template, such as `notes://entries/{entry_id}`, whose hook reads one;
+- `special(path)`: a `_`-named entry with its own meaning, such as `notes://queue/_next`.
 
 A path may hold `{name}`, one segment, and `{+name}`, the rest of the path. An item need not sit in
 a declared collection. Of the templates that match an address, the one with more literal
@@ -57,14 +57,14 @@ collection, and reads an item or a special, for a `Caller`, which holds `deliver
 delivery inputs, DLV-3), `query` and `headers` (the raw values, empty off HTTP, header names
 lowercased, no `header_prefix` alias applied), `client_info` (the raw clientInfo) and `prefix` (the
 gateway prefix, GW-2). The resolved client is a field #175 may add. A library filters what it lists
-and reads by its own rules, such as a tenant or a selection, and a second request resolved
+and reads by its own rules, such as the caller's own header, and a second request resolved
 differently may see a different listing. A hook raises `NotFound`, or returns `None`, for a URI it
 has nothing at. Variables are passed by keyword, named exactly as in the path.
 
 **RES-4.** Libraries are the entry-point group `resources.<project>.kubed.io` (ENT-2), where
 `<project>` is the server's own name, lowercased, with each run of characters outside `a-z`, `0-9`,
 `.`, `_` and `-` made a `-`, and trimmed of `-` and `.` at either end; a name with nothing left has
-no group (`resources.hotline.kubed.io` for `Hotline`), so two servers in one environment never load
+no group (`resources.notes.kubed.io` for `Notes`), so two servers in one environment never load
 each other's libraries. An entry's name is
 its scheme. Installed libraries load at construction: the class is imported then, and the
 container builds it (ENT-1, ENT-10) on its first read, never at start. `mcp.add_library(library)`
@@ -107,14 +107,14 @@ hint a tool returns name the same address. The two resource tools, `list_resourc
 read, and `_index.json`, structured. Both are rendered from the collection hook's listing for the
 request, as a skill folder's are (SKL-15), and the hook runs when an index or the folder is read,
 never at a lookup, and nothing is kept between reads.
-- A folder's rows are the hook's entries in the hook's order (an inbox is oldest first), a repeated
+- A folder's rows are the hook's entries in the hook's order (a queue is oldest first), a repeated
   address dropped, then the collection's own nodes with no variable left once the folder's
   variables are filled in from its address (a listed special, a fixed item, a sub-collection), in
   declaration order. An unlisted special is never a row (RES-10).
 - `_index.md` has one `<uri>: <description>` line per row, then one line per template of the
-  collection's nodes that keep a variable, such as `a2a://tasks/{task_id}` or `flow://{path*}` (a
-  rest-of-path variable is spelled `{path*}`), so a client that reads only through tools learns
-  the pattern. `_index.json` has the rows as wire resources, and no templates.
+  collection's nodes that keep a variable, such as `notes://entries/{entry_id}` or
+  `notes://{path*}` (a rest-of-path variable is spelled `{path*}`), so a client that reads only
+  through tools learns the pattern. `_index.json` has the rows as wire resources, and no templates.
 - A node belongs to the collection whose path is the longest proper prefix of its own, segment by
   segment as written; a node under no collection belongs to none.
 - An `Entry`'s path is relative to the scheme: it is not empty, has no `://`, no leading or
@@ -139,13 +139,13 @@ one, names its `_index.md`, and runs the collection hook once (SKL-18). The name
 **RES-9.** A library's resources are served and listed by DLV's rules for the server's own
 resources (DLV-6, DLV-8). Every listed node with no variable is a row of `resources/list`, and so
 of `list_resources`: each collection, each listed special, and each item with no variable
-(`flow://schema`), under a collection or not, so that it is findable. A collection's row is
+(`notes://schema`), under a collection or not, so that it is findable. A collection's row is
 spelled as a folder's child row is in a folder read or index (SKL-18): the folder's URI with no
-trailing slash, `mail://inbox`, with `inode/directory`; a plugin folder is never a row of its own,
+trailing slash, `notes://queue`, with `inode/directory`; a plugin folder is never a row of its own,
 and a read of a collection's bare address is the folder miss that names its `_index.md`. A row's
 media type is the one its node declares, and a node that declares none lists none. Every listed
 node with a variable is a row of `resources/templates/list`, in FastMCP's spelling of its address
-(`{path*}` for `{+path}`), a collection with a variable (`mail://{owner}/files`) included, with
+(`{path*}` for `{+path}`), a collection with a variable (`notes://{owner}/files`) included, with
 `inode/directory`. Items are not listed one by one: they come through the collection's index
 (RES-8) or their template. Rows and templates are made from the declarations alone, in the order
 the libraries were added and then declared: no hook runs for a listing. `X-MCP-Listed`,
@@ -156,7 +156,7 @@ collection's indexes are not listed (DLV-8). A read of any of them is `resources
 **RES-10.** A special may be marked unlisted, `special(path, ..., listed=False)`: it is reachable
 by its exact address and never appears in a listing, a template listing or an index; a collection
 and an item are always listed. That is for a read that has an effect, such as a cursor that hands
-a reader its next message (`a2a://inbox/_next`). A listing that consumes nothing reads without
+a reader its next message (`notes://queue/_next`). A listing that consumes nothing reads without
 taking (QUE-13).
 
 **RES-11.** A tool result may carry a link to a library address.
@@ -176,7 +176,7 @@ what is typed so far, in the folder's order, none repeated, at most 100 of them 
 `hasMore` when there are more. Only that collection's hook runs: no
 item or special hook does, so completion consumes nothing, and it shows nothing the listing hides: a template FastMCP's
 visibility hides for the caller completes nothing, as in FastMCP's own handler. An
-unlisted special, a template under no collection (`a2a://tasks/{task_id}`), an argument the
+unlisted special, a template under no collection (`notes://entries/{entry_id}`), an argument the
 template does not have, and a collection whose own variables are not all given complete nothing:
 the answer is empty. A `ref.uri` carrying a gateway prefix is taken as GW-4 takes an address. A
 reference that is not a library's template goes to the server's own completion handler, which
