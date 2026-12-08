@@ -84,7 +84,8 @@ is gone counts 0.
 
 **QUE-13.** *(proposed)* `peek(box, count)` changes nothing: it takes no message, gives none to a
 reader, and returns `[]` for a box that doesn't exist, without making it (QUE-5). `count` is checked
-as `take`'s is. It is for a listing that consumes nothing (RES-10).
+as `take`'s is. It never waits, and returns up to `count` messages oldest first, taken or not. It
+is for a listing that consumes nothing (RES-10).
 
 **QUE-14.** *(proposed)* `pending(box, reader)` returns the ids, as `send` and `take` return them,
 of the messages given to `reader` and not acknowledged, and `[]` for a reader with none or a box
