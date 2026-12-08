@@ -17,6 +17,7 @@
 - [Telemetry](telemetry)
 - [Rules](rules)
 - [Delivery](delivery)
+- [Client](client)
 - [Bundles](bundles)
 - [Config](config)
 - [Components](components)

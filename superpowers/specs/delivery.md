@@ -341,6 +341,11 @@ only where a server needs one today:
 
 A client with no `clientInfo` matches no row.
 
+*(proposed, with [CLT-15](client.md))* The table is keyed by the short name of the request's
+resolved client (CLT-2), not by a prefix of its `clientInfo.name`: `vscode` in place of
+`Visual Studio Code`. A client named by any step of CLT-3 gets its row, `Visual Studio Code -
+Insiders` and `?client=vscode` alike. DLV-14 is unchanged: `fn` is still given the `clientInfo`.
+
 ### What clients declare
 
 Why the table has no row for Claude Code: neither its `clientInfo` nor its declarations say which

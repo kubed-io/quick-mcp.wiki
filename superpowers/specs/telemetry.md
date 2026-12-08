@@ -429,6 +429,21 @@ rules' templates.
 A rule's plugin labels its read as a prompt's does. With PLUG-77, the prompt and agent templates
 are `prompt://` and `agent://`.
 
+## The client
+
+**TEL-29.** *(proposed, with [CLT-13](client.md))* The request's SERVER span carries the client
+resolved for it (CLT-2), set once the request has resolved it, with `otel` on or whenever a recording
+tracer provider is set (TEL-13). An attribute whose value is None is left off.
+
+| Attribute | Type | What it holds |
+|---|---|---|
+| `mcp.client.name` | string | the short name (CLT-2): `claude`, `codex`, or an explicit one |
+| `mcp.client.raw_name` | string | the `clientInfo.name` as sent |
+| `mcp.client.version` | string | the client's version |
+| `kubed.client.source` | string | the step that gave the name (CLT-3): `explicit`, `request`, `session` or `user_agent` |
+
+A client is never a metric label (CLT-13), so TEL-16's series stay bounded by method and name.
+
 ## Not now
 
 - **The build's commit on traces and metrics.** `vcs.repository.url.full` and
