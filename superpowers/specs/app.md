@@ -60,7 +60,7 @@ signature and passes what it is given through to `mcp.server.resource`, except t
 `prompt://`, `agent://` and `rule://` once the server has a plugin (PLUG-72), and any scheme a
 registered library serves (RES-5). `mcp.tool` has FastMCP's
 signature and passes what it is given through to `mcp.server.tool`, except that it refuses
-`list_resources` and `read_resource` once the server has a plugin (DLV-7).
+`list_resources` and `read_resource` once the server has a plugin or a library (DLV-7).
 
 **APP-5.** The lifespan `QuickMCP` gives FastMCP does this on every entry:
 1. marks serving as started (APP-2);

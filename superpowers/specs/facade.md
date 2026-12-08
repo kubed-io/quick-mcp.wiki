@@ -105,7 +105,9 @@ pydantic and the config module. `kubed.mcp.entrypoints` imports only the standar
 level. `kubed.mcp.store` imports only the standard library, the built-ins' module,
 `kubed.mcp.entrypoints` and `kubed.mcp.redis`, and no engine until a `Store` is built, so importing
 it loads no FastMCP, anyio or Redis module. `kubed.mcp.bus` imports the standard library,
-`kubed.mcp.store` and `kubed.mcp.entrypoints` only, and so does `kubed.mcp.queue`.
+`kubed.mcp.store` and `kubed.mcp.entrypoints` only, and so does `kubed.mcp.queue`. `kubed.mcp.resources` imports only the standard library and
+`kubed.mcp.entrypoints` at module level, so importing it and declaring a library loads no FastMCP,
+MCP SDK or Redis module, and a library written against it needs none (RES-2).
 
 **FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict`, `StoreUnavailable`,
 and the engines: `Engine`, `MemoryEngine`, `RedisEngine` and `STORES`, and `kubed.mcp` exports

@@ -118,7 +118,7 @@ with `base=Library` and the entry's name its scheme (RES-4). The inbox's engines
 ## Not here
 
 **ENT-12.** Installing a distribution never adds a component, a tool or a route to a
-server (a library adds a resource, RES-4): a server names its components. Telemetry exporters are OpenTelemetry's own entry-point
+server (an installed library adds its resources and, through DLV-6, the two resource tools, RES-4): a server names its components. Telemetry exporters are OpenTelemetry's own entry-point
 groups, read by OpenTelemetry. A filesystem picked by URL is fsspec's (`fsspec.specs`), and
 kubed-mcp defines no filesystem interface of its own.
 

@@ -38,27 +38,32 @@ keeps messages for a reader uses [queue](queue.md)'s `Inbox`. The Resources page
 
 **RES-2.** A **library** is a `Library` subclass that declares one scheme it owns and the tree under
 it. Its decorated methods declare the tree and are its hooks:
-- `collection(path)`: a folder, such as `a2a://agents`, whose hook lists its entries;
+- `collection(path)`: a folder, such as `a2a://agents`, whose hook lists its entries (its address
+  reads as a folder by RES-8; until then it is a miss);
 - `item(path)`: a template, such as `a2a://tasks/{task_id}`, whose hook reads one;
 - `special(path)`: a `_`-named entry with its own meaning, such as `a2a://inbox/_next`.
 
 A path may hold `{name}`, one segment, and `{+name}`, the rest of the path. An item need not sit in
-a declared collection. A literal `_` segment is a special's alone, and the names `_index.md`,
+a declared collection. Of the templates that match an address, the one with more literal
+characters (those outside the `{...}` variables) is read, then the one declared first; a node with
+no variable wins over any template, so a special beats any item template. A literal `_` segment is a special's alone, and the names `_index.md`,
 `_index.json` and `_manifest` are kubed-mcp's in every folder (RES-8): no library declares them. A
 scheme follows RFC 3986 in lowercase and has no `+`, which the gateway's prefix uses (GW-13).
 
-**RES-3.** A library's code is a per-request hook, `(self, caller, *variables)`. It lists a
+**RES-3.** A library's code is a per-request hook, `(self, caller, <each path variable, by its name>)`. It lists a
 collection, and reads an item or a special, for a `Caller`, which holds `delivery` (the resolved
 delivery inputs, DLV-3), `query` and `headers` (the raw values, empty off HTTP, header names
 lowercased, no `header_prefix` alias applied), `client_info` (the raw clientInfo) and `prefix` (the
 gateway prefix, GW-2). The resolved client is a field #175 may add. A library filters what it lists
 and reads by its own rules, such as a tenant or a selection, and a second request resolved
 differently may see a different listing. A hook raises `NotFound`, or returns `None`, for a URI it
-has nothing at.
+has nothing at. Variables are passed by keyword, named exactly as in the path.
 
 **RES-4.** Libraries are the entry-point group `resources.<project>.kubed.io` (ENT-2), where
-`<project>` is the server's own name, lowercased, with each run of other characters made a `-`
-(`resources.hotline.kubed.io` for `Hotline`), so two servers in one environment never load each other's libraries. An entry's name is
+`<project>` is the server's own name, lowercased, with each run of characters outside `a-z`, `0-9`,
+`.`, `_` and `-` made a `-`, and trimmed of `-` and `.` at either end; a name with nothing left has
+no group (`resources.hotline.kubed.io` for `Hotline`), so two servers in one environment never load
+each other's libraries. An entry's name is
 its scheme. Installed libraries load at construction: the class is imported then, and the
 container builds it (ENT-1, ENT-10) on its first read, never at start. `mcp.add_library(library)`
 takes an instance and returns it, as `add_plugin` adds a plugin folder (APP-12) in code, and the

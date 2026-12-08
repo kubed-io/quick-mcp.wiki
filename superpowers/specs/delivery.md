@@ -163,7 +163,8 @@ destructive and closed-world.
 
 **DLV-7.** A server that has its own tool named `list_resources` or `read_resource` is refused at
 its first `add_plugin`, its first `add_library`, or its first `serve`, with a
-`PluginError` naming the tool and saying the plugin layer serves it over every resource (DLV-6).
+`PluginError` (a `LibraryError` at `add_library`) naming the tool and saying the plugin layer
+serves it over every resource (DLV-6).
 Once it has a plugin or a library, `mcp.tool` refuses either name with a `ValueError` that says
 the same. A tool added past `mcp.tool`, through `mcp.server` or
 a provider (`add_provider`), is not checked.
