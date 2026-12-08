@@ -25,7 +25,7 @@ completion and the generated Resources page.
 
 ## Neighbours
 
-**RES-1.** *(proposed)* Delivery of what a library serves, the resource tools and the
+**RES-1.** Delivery of what a library serves, the resource tools and the
 listing rules are [delivery](delivery.md)'s (DLV-6, DLV-8). The gateway prefix is
 [gateway](gateway.md)'s (GW-4, GW-5, GW-13). Folders and indexes for a skill are
 [skills](skills.md)'s (SKL-11 to SKL-18), and a library's are rendered the same way (RES-8). The
@@ -36,43 +36,60 @@ keeps messages for a reader uses [queue](queue.md)'s `Inbox`. The Resources page
 
 ## The library
 
-**RES-2.** *(proposed)* A **library** declares one scheme it owns and the tree under it:
-- **collections**: folders, each a directory resource;
-- **items**: templates under a collection, such as `a2a://tasks/{task_id}`;
-- **specials**: `_`-named entries with their own meaning, such as `a2a://inbox/_next`. The names
-  `_index.md`, `_index.json` and `_manifest` are kubed-mcp's in every folder (RES-8), and no
-  library declares them.
+**RES-2.** A **library** is a `Library` subclass that declares one scheme it owns and the tree under
+it. Its decorated methods declare the tree and are its hooks:
+- `collection(path)`: a folder, such as `a2a://agents`, whose hook lists its entries;
+- `item(path)`: a template, such as `a2a://tasks/{task_id}`, whose hook reads one;
+- `special(path)`: a `_`-named entry with its own meaning, such as `a2a://inbox/_next`.
 
-A scheme follows RFC 3986.
+A path may hold `{name}`, one segment, and `{+name}`, the rest of the path. An item need not sit in
+a declared collection. A literal `_` segment is a special's alone, and the names `_index.md`,
+`_index.json` and `_manifest` are kubed-mcp's in every folder (RES-8): no library declares them. A
+scheme follows RFC 3986 in lowercase and has no `+`, which the gateway's prefix uses (GW-13).
 
-**RES-3.** *(proposed)* A library's code is a per-request hook. It lists a collection, and reads
-an item or a special, for the request's resolved caller: the delivery inputs (DLV-3), the gateway
-prefix (GW-2), and *(proposed, with the resolved client)* the client, once the server resolves
-one. A library filters what it lists and reads by its own rules, such as a tenant or a selection,
-and a second request resolved differently may see a different listing.
+**RES-3.** A library's code is a per-request hook, `(self, caller, *variables)`. It lists a
+collection, and reads an item or a special, for a `Caller`, which holds `delivery` (the resolved
+delivery inputs, DLV-3), `query` and `headers` (the raw values, empty off HTTP, header names
+lowercased, no `header_prefix` alias applied), `client_info` (the raw clientInfo) and `prefix` (the
+gateway prefix, GW-2). The resolved client is a field #175 may add. A library filters what it lists
+and reads by its own rules, such as a tenant or a selection, and a second request resolved
+differently may see a different listing. A hook raises `NotFound`, or returns `None`, for a URI it
+has nothing at.
 
-**RES-4.** *(proposed)* Libraries are the entry-point group `resources.<project>.kubed.io`
-(ENT-2), and a server's built-in libraries register in it as an installed one does. A library
-found through the group is a class, and the container builds it (ENT-1, ENT-10).
-`mcp.add_library(library)` takes an instance and returns it, as `add_plugin` adds a plugin folder
-(APP-12) in code. The server uses the instance as given.
+**RES-4.** Libraries are the entry-point group `resources.<project>.kubed.io` (ENT-2), where
+`<project>` is the server's own name, lowercased, with each run of other characters made a `-`
+(`resources.hotline.kubed.io` for `Hotline`), so two servers in one environment never load each other's libraries. An entry's name is
+its scheme. Installed libraries load at construction: the class is imported then, and the
+container builds it (ENT-1, ENT-10) on its first read, never at start. `mcp.add_library(library)`
+takes an instance and returns it, as `add_plugin` adds a plugin folder (APP-12) in code, and the
+server uses the instance as given; a class is an entry point's, and `add_library` refuses it with
+a `TypeError`.
 
-**RES-5.** *(proposed)* A library's scheme is reserved, as the plugin schemes are (PLUG-72):
+**RES-5.** A library's scheme is reserved, as the plugin schemes are (PLUG-72):
 - once the server has a library, `mcp.resource` refuses a resource or template under its scheme,
   compared in lowercase, with a `ValueError`;
 - a server that already has a resource or template of its own under a library's scheme cannot
-  add that library: `mcp.add_library` refuses it with a `ValueError` naming the scheme and the
+  add that library: it is refused with a `LibraryError` (a `ValueError`) naming the scheme and the
   resource;
-- a library may not declare `skill`, `prompt`, `agent`, `rule` or `ui`: `mcp.add_library` refuses
-  it with a `ValueError` naming the scheme and its owner, the plugins or MCP Apps.
+- the schemes `skill`, `prompt`, `agent`, `rule` and `ui` are never a library's (`RESERVED_SCHEMES`).
 
-**RES-6.** *(proposed)* Two libraries cannot share a scheme: a second library on a scheme is a
-`ValueError` at `mcp.add_library`, naming both, whether either came from an entry point or from
-code.
+A library that cannot be added raises a `LibraryError` saying `library <module.Class> is not added:`
+and then one of:
+- `it declares no scheme`;
+- `scheme '<s>' is not a lowercase RFC 3986 scheme without "+": a letter, then letters, digits, "."
+  or "-"`;
+- `scheme '<s>' belongs to <owner>`, the owner being the plugins (`skill://`, `prompt://`,
+  `agent://` and `rule://` are theirs) or MCP Apps (`ui://` is for a host to draw).
 
-**RES-7.** *(proposed)* A server that has a plugin and a library loads both (APP-12, RES-4). They
+**RES-6.** Two libraries cannot share a scheme. A second library on a scheme added in code is a
+`LibraryError` that says `<scheme>:// is already served by library <other>`, naming the
+distribution when the other came from an entry point. An installed twin is ENT-5's `TypeError`
+naming both distributions, because the entry's name is its scheme.
+
+**RES-7.** A server that has a plugin and a library loads both (APP-12, RES-4). They
 share the request's delivery and its gateway form, so a skill that names a library's address and a
-hint a tool returns name the same address.
+hint a tool returns name the same address. The two resource tools, `list_resources` and
+`read_resource`, are served for a library as for a plugin (DLV-6).
 
 ## Folders
 

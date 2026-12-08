@@ -57,7 +57,8 @@ from (CFG-12). `loaded` is a config `load_config()` loaded, and the server is bu
 `mcp.add_transform` and `mcp.custom_route` are FastMCP's own methods of `mcp.server`, so each takes
 what FastMCP takes and a decorator returns the function it was given. `mcp.resource` has FastMCP's
 signature and passes what it is given through to `mcp.server.resource`, except that it refuses
-`prompt://`, `agent://` and `rule://` once the server has a plugin (PLUG-72). `mcp.tool` has FastMCP's
+`prompt://`, `agent://` and `rule://` once the server has a plugin (PLUG-72), and any scheme a
+registered library serves (RES-5). `mcp.tool` has FastMCP's
 signature and passes what it is given through to `mcp.server.tool`, except that it refuses
 `list_resources` and `read_resource` once the server has a plugin (DLV-7).
 
@@ -119,7 +120,9 @@ which is shaped per caller. An injected parameter is not in its schema (DI-14).
 **APP-12.** `mcp.add_plugin(address, *, namespace=None)` serves a plugin and returns it (PLUG-2,
 PLUG-3), `mcp.add_loader(loader)` registers a loader for its schemes (PLUG-9), and `mcp.plugins` is
 the tuple of plugins served, in the order added (PLUG-4). They are `QuickMCP`'s own, not FastMCP's.
-`mcp.binary_pointer(fn)` says where a binary's link is listed (DLV-6).
+`mcp.add_library(library)` serves a resource library instance and returns it, and `mcp.libraries` is
+the tuple of the library classes served, in the order added (RES-4). `mcp.binary_pointer(fn)` says where a
+binary's link is listed (DLV-6).
 `mcp.delivery_default(fn)` sets a client's defaults from its `clientInfo` (DLV-14).
 `mcp.instructions(fn)` writes the instructions per request (DLV-11).
 `mcp.route(method, path, ...)` serves a described route (OAS-2) and `mcp.schema(model)` registers a

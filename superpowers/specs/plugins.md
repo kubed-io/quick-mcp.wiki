@@ -631,7 +631,8 @@ the namespace's folders from `agent://<namespace>/_index.json`.
 **PLUG-71.** The extensions are unchanged by these resources: `agents/list`,
 `agents/get` and `prompts/get` answer as before, from the same files.
 
-**PLUG-72.** `prompt://`, `agent://` and `rule://` are reserved in a server that has a plugin:
+**PLUG-72.** A library's scheme is reserved the same way (RES-5), and `skill://` is no library's.
+`prompt://`, `agent://` and `rule://` are reserved in a server that has a plugin:
 - once the server has a plugin, `mcp.resource` refuses a resource or template under any of
   them, compared in lowercase, with a `ValueError`;
 - a server that already has a resource or template of its own under any of them cannot serve

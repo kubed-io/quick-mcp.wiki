@@ -112,12 +112,13 @@ engine takes what it needs by annotation (ENT-1, ENT-13). Plugin loaders are the
 group has no `base`, because `PluginLoader` is a protocol. A loader is built when an address first
 needs it, with no event loop, so its parameters are values, singletons already built, or sync
 factories; a parameter that needs the loop, such as `Store`, is refused with the group and the
-distribution named. The inbox's engines are not a group: the inbox follows the store's engine (QUE-11).
+distribution named. A server's resource libraries are the group `resources.<project>.kubed.io`, one group per server,
+with `base=Library` and the entry's name its scheme (RES-4). The inbox's engines are not a group: the inbox follows the store's engine (QUE-11).
 
 ## Not here
 
 **ENT-12.** Installing a distribution never adds a component, a tool or a route to a
-server: a server names its components. Telemetry exporters are OpenTelemetry's own entry-point
+server (a library adds a resource, RES-4): a server names its components. Telemetry exporters are OpenTelemetry's own entry-point
 groups, read by OpenTelemetry. A filesystem picked by URL is fsspec's (`fsspec.specs`), and
 kubed-mcp defines no filesystem interface of its own.
 

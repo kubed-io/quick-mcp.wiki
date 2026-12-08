@@ -125,7 +125,7 @@ server's self-description names both spellings of each input's header (DLV-12).
 
 ## Resources off
 
-**DLV-6.** A server with a plugin or a *(proposed)* resource library serves two tools,
+**DLV-6.** A server with a plugin or a resource library serves two tools,
 `list_resources()` and `read_resource(uri)`,
 over every resource it has, the plugins', a library's and its own. With `X-MCP-Resources: off` they
 are in `tools/list`; with `on` they are left out of it and stay callable. Both are titled ("List
@@ -162,7 +162,7 @@ destructive and closed-world.
   library's addresses in them are prefixed as RES-14 says.
 
 **DLV-7.** A server that has its own tool named `list_resources` or `read_resource` is refused at
-its first `add_plugin`, its first `add_library` *(proposed)*, or its first `serve`, with a
+its first `add_plugin`, its first `add_library`, or its first `serve`, with a
 `PluginError` naming the tool and saying the plugin layer serves it over every resource (DLV-6).
 Once it has a plugin or a library, `mcp.tool` refuses either name with a `ValueError` that says
 the same. A tool added past `mcp.tool`, through `mcp.server` or

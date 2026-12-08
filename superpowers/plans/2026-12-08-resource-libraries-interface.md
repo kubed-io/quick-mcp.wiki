@@ -7,6 +7,12 @@
 > same day are folded in: `add_library` takes an instance; a library may not declare `skill`,
 > `prompt`, `agent`, `rule` or `ui`; the resolved client (#175) is a seam only; and DLV-6 and
 > DLV-7 become "a server with a plugin or a library". RES-8 to RES-15 are #178 to #180.
+>
+> Built in #177: RES-1 to RES-7 are no longer *(proposed)*. RES-6's twin check is ENT-5's `TypeError`
+> for an installed library, because an entry's name is its scheme. A collection's URI reads as a
+> miss until #178.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md
 > (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task.
