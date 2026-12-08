@@ -96,9 +96,9 @@ schema without loading FastMCP. The first FastMCP-backed name a caller uses impo
 and `dir(kubed.mcp)` name every export as before, each the same object (FAC-3), and an unknown name
 raises `AttributeError` as in any module. A submodule such as `kubed.mcp.protocol` is reached by
 importing it. `kubed.mcp.resources.resource_link` imports the MCP SDK when it is called, never at
-import, so importing `kubed.mcp.resources` loads no MCP SDK module. At module level, `kubed.mcp.components` imports only pydantic and the standard
-library, `kubed.mcp.telemetry` and `kubed.mcp.logs` each those and the config module, and the
-built-ins' module those, the config module, `kubed.mcp.components`, `kubed.mcp.telemetry`,
+import, so importing `kubed.mcp.resources` loads no MCP SDK module. At module level,
+`kubed.mcp.components` imports only pydantic and the standard library, `kubed.mcp.telemetry` and
+`kubed.mcp.logs` each those and the config module, and the built-ins' module those, the config module, `kubed.mcp.components`, `kubed.mcp.telemetry`,
 `kubed.mcp.logs` and `kubed.mcp.redis`; it imports `kubed.mcp.health`, which loads anyio, only
 inside the function that builds the built-ins. The config module imports only pydantic, PyYAML, the
 standard library and `kubed.mcp.components`. `kubed.mcp.redis` imports only the standard library,

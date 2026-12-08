@@ -623,6 +623,9 @@ and an instructions fn naming `box://inbox/_index.md`, over HTTP with `X-MCP-Res
 - **The library miss ERROR log** of #177's final review is still #180's.
 - **The server's own prompt and resource text.** A library address in an `mcp.prompt`'s or an
   `mcp.resource`'s text stays plain under a prefix (R5): RES-14 lists neither, and GW-10 holds.
+- **A background task's result text.** A `task=True` tool run as a task returns its result through
+  the tasks extension (`tasks/result`), not the tool middleware, so a library address in it stays
+  plain under a prefix (RES-14 says so). Writing it in the result path is a follow-up.
 
 ## Questions for the controller
 

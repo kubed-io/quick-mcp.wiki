@@ -112,10 +112,13 @@ says.
 **GW-10.** The server's own resources, tools and prompts, those no plugin serves, are
 not rewritten. A server whose own text names its own addresses behind a gateway prefixes them itself
 (GW-11). That holds for the server's own resources registered with plain `mcp.resource`, and for
-the text of its own `mcp.prompt` and `mcp.resource`. A resource library's scheme is not one of
-those: kubed-mcp writes a library's addresses, and only those, into a tool result's text, a
-`resource_link`'s `uri` and a tool's description (RES-14), beside what the plugin layer builds as
-GW-5 says (RES-13), so a plugin address in the server's own tool stays as written.
+the text of its own `mcp.prompt` and `mcp.resource`, as `prompts/get` and `resources/read` serve it
+(through the `read_resource` tool it is a tool result, and RES-14 writes it, DLV-6). A resource
+library's scheme is not one of those: kubed-mcp writes a library's addresses, and only those, into a
+tool result's text, the `uri` of a `ResourceLink` block a tool builds itself and a tool's
+description (RES-14), beside what the plugin layer builds as GW-5 says (RES-13), so a plugin address
+in the server's own tool stays as written. The `resource_link` helper (RES-11) writes every served
+scheme.
 
 ## For a server's own text
 
@@ -124,11 +127,10 @@ as GW-2 and GW-3 say, or None, and None outside a request. `kubed.mcp.gateway.pr
 prefix)` returns `text` written by GW-5's rule under `prefix`, and `text` unchanged when `prefix` is
 None. Both helpers take the library schemes of the current request's server, and off a request the
 plugins' alone. `kubed.mcp.gateway.unprefixed(uri, prefix=None)` is its inverse for one address:
-the plain
-address when `uri` is one of a scheme the plugins serve or a library's (RES-13), in
+the plain address when `uri` is one of a scheme the plugins serve or a library's (RES-13), in
 either of `prefix`'s forms (GW-13), and `uri` unchanged otherwise or when `prefix` is None. It
-resolves no dot segment and refuses no `%2F`, which are GW-4's other
-steps, and GW-4 takes the request's prefix off with it. A `prefix` GW-3 refuses raises `ValueError`
+resolves no dot segment and refuses no `%2F`, which are GW-4's other steps, and GW-4 takes the
+request's prefix off with it. A `prefix` GW-3 refuses raises `ValueError`
 in either.
 
 ## Rules

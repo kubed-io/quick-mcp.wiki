@@ -173,15 +173,20 @@ and kubed-mcp, not the library's author, writes the prefix:
 sends, by GW-5's matching rule (an address is rewritten only where its scheme doesn't follow a
 letter, digit, `+`, `-` or `.`, and one already prefixed is not prefixed again, GW-13), because a
 gateway rewrites no tool result (DLV-6). Library schemes only, in what the tools send:
-- in a tool result's text content and in a `resource_link`'s `uri`;
+- in a tool result's text content and in the `uri` of a `ResourceLink` block a tool builds itself
+  (the `resource_link` helper writes every served scheme, RES-11);
 - in a tool's description, on the copy `tools/list` serves.
 
 `list_resources` rows and the server's instructions are written by DLV-6 and DLV-11. A result's
-`structured_content` is not written, and neither are the server's own `mcp.prompt` and
-`mcp.resource` text. A structured address in a protocol result (`resources/list`,
-`resources/templates/list`, `resources/read`'s `uri`, `skills/get` and the rows of
-`resources/directory/read`) is never prefixed, since the gateway writes it itself (GW-8). `kubed.mcp.gateway.prefixed`, `unprefixed` and `prefix()` (GW-11) treat a library's
-scheme as a plugin scheme.
+`structured_content` is not written, and neither is the server's own `mcp.prompt` and
+`mcp.resource` text as `prompts/get` and `resources/read` serve it (through the `read_resource`
+tool it is a tool result, and is written, DLV-6). A `task=True` tool's result, when it runs as a
+task, is not written either: it returns through the tasks extension and not through the tool
+middleware, so its text stays plain under a prefix. A structured address in a protocol result
+(`resources/list`, `resources/templates/list`, `resources/read`'s `uri`, `skills/get` and the rows
+of `resources/directory/read`) is never prefixed, since the gateway writes it itself (GW-8).
+`kubed.mcp.gateway.prefixed`, `unprefixed` and `prefix()` (GW-11) treat a library's scheme as a
+plugin scheme.
 
 ## Docs
 
