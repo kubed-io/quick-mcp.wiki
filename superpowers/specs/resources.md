@@ -124,9 +124,10 @@ never at a lookup, and nothing is kept between reads.
 A library's folders are served by `resources/directory/read` as a skill's are. With its first
 library the server registers the extension `io.kubed/resources`, whose setting is `directoryRead:
 true`, and it binds the method unless an extension registered before it has (SKL-20, PLUG-68). A
-library added after serving starts is still served, its indexes and folder miss too, with one
-warning, `resources/directory/read is not bound for library <module.Class>: it was added after
-serving started`, and the method stays as it was. A read of a folder's own URI fails as a missing
+library added after serving starts is still served, its indexes and folder miss too. It warns,
+`resources/directory/read is not bound for library <module.Class>: it was added after serving
+started`, only when no extension holds the method; one that does (a plugin's) already answers the
+library's folders, and the method stays as it was. A read of a folder's own URI fails as a missing
 one, names its `_index.md`, and runs the collection hook once (SKL-18). The names `_index.md`,
 `_index.json` and `_manifest` are kubed-mcp's in every folder (RES-2).
 
