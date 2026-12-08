@@ -109,16 +109,19 @@ file's `uri` itself, from 1.8 on, in GW-13's form.
 **GW-9.** The resolved prefix is reported in `_meta["io.kubed/delivery"]` as DLV-12
 says.
 
-**GW-10.** The server's own resources, tools and prompts, those no plugin serves, are
-not rewritten. A server whose own text names its own addresses behind a gateway prefixes them itself
-(GW-11). That holds for the server's own resources registered with plain `mcp.resource`, and for
-the text of its own `mcp.prompt` and `mcp.resource`, as `prompts/get` and `resources/read` serve it
-(through the `read_resource` tool it is a tool result, and RES-14 writes it, DLV-6). A resource
-library's scheme is not one of those: kubed-mcp writes a library's addresses, and only those, into a
-tool result's text, the `uri` of a `ResourceLink` block a tool builds itself and a tool's
-description (RES-14), beside what the plugin layer builds as GW-5 says (RES-13), so a plugin address
-in the server's own tool stays as written. The `resource_link` helper (RES-11) writes every served
-scheme.
+**GW-10.** The server's own resources and prompts, those no plugin serves, are not rewritten. A
+server whose own text names its own addresses behind a gateway prefixes them itself (GW-11). That
+holds for the server's own resources registered with plain `mcp.resource`, and for the text of its
+own `mcp.prompt` and `mcp.resource`, as `prompts/get` and `resources/read` serve it. What its tools
+send is written by kubed-mcp, since a gateway rewrites no tool result (DLV-6): in a server with a
+plugin or a library, every address of a scheme it serves, the plugins' and its libraries', is
+written in GW-13's form into a tool result's text, the `uri` of a `ResourceLink` block a tool builds
+itself and a tool's description (RES-14). So under `sf+` a tool's hint `skill://lib/guide/SKILL.md`
+is sent as `skill://sf/lib/guide/SKILL.md`, and `prompt://lib/ask.md` as `sf+prompt://lib/ask.md`,
+the addresses the gateway routes back. Through the `read_resource` tool the server's own text is a
+tool result too, and is written. A result's `structured_content` is not written, and a server with
+neither a plugin nor a library has nothing written into what its tools send. The `resource_link`
+helper (RES-11) writes every served scheme.
 
 ## For a server's own text
 

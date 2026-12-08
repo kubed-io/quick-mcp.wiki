@@ -204,9 +204,10 @@ and kubed-mcp, not the library's author, writes the prefix:
 **RES-14.** kubed-mcp writes the request's prefix into every library address in what the server
 sends, by GW-5's matching rule (an address is rewritten only where its scheme doesn't follow a
 letter, digit, `+`, `-` or `.`, and one already prefixed is not prefixed again, GW-13), because a
-gateway rewrites no tool result (DLV-6). Library schemes only, in what the tools send:
+gateway rewrites no tool result (DLV-6). In what the tools send it writes every served scheme, the
+plugins' too (GW-10), in GW-13's form:
 - in a tool result's text content and in the `uri` of a `ResourceLink` block a tool builds itself
-  (the `resource_link` helper writes every served scheme, RES-11);
+  (the `resource_link` helper writes the same, RES-11);
 - in a tool's description, on the copy `tools/list` serves.
 
 `list_resources` rows and the server's instructions are written by DLV-6 and DLV-11. A result's
