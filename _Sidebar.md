@@ -18,6 +18,7 @@
 - [Rules](rules)
 - [Delivery](delivery)
 - [Resources](resources)
+- [Client](client)
 - [Bundles](bundles)
 - [Config](config)
 - [Components](components)
