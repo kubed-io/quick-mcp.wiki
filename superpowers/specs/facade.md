@@ -91,21 +91,21 @@ does not apply to a given request, which has its own headers; it is for FAC-9's 
 `config`, `config_schema` and `load_config` on first use. Importing `kubed.mcp`,
 `kubed.mcp.telemetry`, `kubed.mcp.logs`, `kubed.mcp.components`, `kubed.mcp.client` or
 `kubed.mcp.redis`, importing any of those names, writing `config_schema(...)` or calling
-`load_config(...)`, imports no FastMCP or MCP SDK module, so a server's config layer can declare its sections and components and write their
-schema without loading FastMCP. The first FastMCP-backed name a caller uses imports it. `__all__`
-and `dir(kubed.mcp)` name every export as before, each the same object (FAC-3), and an unknown name
-raises `AttributeError` as in any module. A submodule such as `kubed.mcp.protocol` is reached by
-importing it. At module level, `kubed.mcp.components` imports only pydantic and the standard
-library, `kubed.mcp.telemetry` and `kubed.mcp.logs` each those and the config module, and the
-built-ins' module those, the config module, `kubed.mcp.components`, `kubed.mcp.telemetry`,
-`kubed.mcp.logs` and `kubed.mcp.redis`; it imports `kubed.mcp.health`, which loads anyio, only
-inside the function that builds the built-ins. The config module imports only pydantic, PyYAML, the
-standard library and `kubed.mcp.components`. `kubed.mcp.redis` imports only the standard library,
-pydantic and the config module. `kubed.mcp.entrypoints` imports only the standard library at module
-level. `kubed.mcp.store` imports only the standard library, the built-ins' module,
-`kubed.mcp.entrypoints` and `kubed.mcp.redis`, and no engine until a `Store` is built, so importing
-it loads no FastMCP, anyio or Redis module. `kubed.mcp.bus` imports the standard library,
-`kubed.mcp.store` and `kubed.mcp.entrypoints` only, and so does `kubed.mcp.queue`.
+`load_config(...)`, imports no FastMCP or MCP SDK module, so a server's config layer can declare its
+sections and components and write their schema without loading FastMCP. The first FastMCP-backed
+name a caller uses imports it. `__all__` and `dir(kubed.mcp)` name every export as before, each the
+same object (FAC-3), and an unknown name raises `AttributeError` as in any module. A submodule such
+as `kubed.mcp.protocol` is reached by importing it. At module level, `kubed.mcp.components` imports
+only pydantic and the standard library, `kubed.mcp.telemetry` and `kubed.mcp.logs` each those and
+the config module, and the built-ins' module those, the config module, `kubed.mcp.components`,
+`kubed.mcp.telemetry`, `kubed.mcp.logs` and `kubed.mcp.redis`; it imports `kubed.mcp.health`, which
+loads anyio, only inside the function that builds the built-ins. The config module imports only
+pydantic, PyYAML, the standard library and `kubed.mcp.components`. `kubed.mcp.redis` imports only
+the standard library, pydantic and the config module. `kubed.mcp.entrypoints` imports only the
+standard library at module level. `kubed.mcp.store` imports only the standard library, the
+built-ins' module, `kubed.mcp.entrypoints` and `kubed.mcp.redis`, and no engine until a `Store` is
+built, so importing it loads no FastMCP, anyio or Redis module. `kubed.mcp.bus` imports the standard
+library, `kubed.mcp.store` and `kubed.mcp.entrypoints` only, and so does `kubed.mcp.queue`.
 
 **FAC-12.** `kubed.mcp.store` exports `Store`, `StoreSettings`, `StoreConflict`, `StoreUnavailable`,
 and the engines: `Engine`, `MemoryEngine`, `RedisEngine` and `STORES`, and `kubed.mcp` exports

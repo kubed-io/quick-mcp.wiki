@@ -41,8 +41,8 @@ whose `name` is None.
 | Attribute | Type | What it holds |
 |---|---|---|
 | `name` | `str \| None` | the short name: a known one (CLT-7) such as `claude`, or the explicit input's value (CLT-4); None when no step answered |
-| `raw_name` | `str \| None` | the `clientInfo.name` the client sent, as sent, whether or not it is in the table; None when none was read or it is a gateway's (CLT-6) |
-| `version` | `str \| None` | the `clientInfo.version`, or, when the `User-Agent` answered and no `clientInfo` gave one, the version after the `/` of its product; else None |
+| `raw_name` | `str \| None` | the `clientInfo.name` the client sent, as sent, cut to 256 characters, whether or not it is in the table; None when none was read or it is a gateway's (CLT-6) |
+| `version` | `str \| None` | the `clientInfo.version`, cut to 256 characters, or, when the `User-Agent` answered and no `clientInfo` gave one, the version after the `/` of its product; else None |
 | `user_agent` | `str \| None` | the request's `User-Agent` header, whole, cut to 256 characters; None when the request has none or is off HTTP |
 | `source` | `"explicit"`, `"request"`, `"session"`, `"user_agent"` or `"none"` | which step of the cascade gave `name` (CLT-3); `"none"` when `name` is None |
 
@@ -80,11 +80,12 @@ that is not a token is ignored, the next source answers, and it is logged once a
 its source (`header X-MCP-Client`, `query parameter client`) and the value cut to 64 characters. A
 background task's worker has its request's headers and not its query, so it reads only a header.
 
-**CLT-5.** The `clientInfo` of steps 2 and 3 is read as DLV-14 reads it: on
-`initialize` from its `params.clientInfo`, on any other request from its `_meta` first and then from
-the session's `initialize`. Step 2 is the request's own, and step 3 the session's: on `initialize`
-and on a legacy session whose later requests carry no `_meta`, the same `clientInfo` is the
-session's. A lookup that fails, or a value that is not a `clientInfo`, counts as none.
+**CLT-5.** The `clientInfo` of steps 2 and 3 is read as DLV-14 reads it: on `initialize` from its
+`params.clientInfo`, on any other request from its `_meta` first and then from the session's
+`initialize`. Step 2 is the request's own, and step 3 the session's: on `initialize` its
+`params.clientInfo` answers at step 2, and on a legacy session whose later requests carry no `_meta`
+the session's `clientInfo` answers at step 3. A lookup that fails, or a value that is not a
+`clientInfo`, counts as none.
 
 **CLT-6.** A `clientInfo` whose name starts with a gateway's own name, matched
 case-insensitively, is the gateway's and never the client's: no step answers with it, and its name
@@ -107,16 +108,21 @@ prefixes of `clientInfo.name` that mean it, and the `User-Agent` products that m
 
 `Go-http-client` and `node` name a language's HTTP library, not a client: Antigravity sends the
 first and the Gemini CLI the second, and any other program in those languages sends them too. Their
-rows are guesses, and are used only at the `user_agent` step (CLT-3), when no step before it named
-the client. `source` is `user_agent`, which is what tells a caller the name is a guess, and the
+rows are guesses, and answer only at the `user_agent` step (CLT-3), and only when no `clientInfo`
+was read at all, a gateway's excepted (CLT-6), as when the client sits behind a gateway that keeps
+no session. A client that sent its own `clientInfo`, in the table or not, is never guessed: a
+`clientInfo` of `claude-ai` with the User-Agent `node` has no `name`, and `raw_name` keeps
+`claude-ai`. `source` is `user_agent`, which is what tells a caller the name is a guess, and the
 `Client` keeps the whole `user_agent`, so two clients that are not in the table still differ. A
-server that knows better replaces them with `mcp.add_client` (CLT-9).
+server that knows better replaces them with `mcp.add_client` (CLT-9), and a `User-Agent` product
+added there is no guess and answers whatever `clientInfo` was read.
 
 **CLT-8.** A `clientInfo` name matches a row by a prefix, matched case-sensitively as
 DLV-15 matches, so `Visual Studio Code - Insiders` is `vscode`. A `User-Agent` matches by its
 product, the text before its first `/` or space, compared whole and case-insensitively:
 `claude-code/2.1.337 (claude-vscode, agent-sdk/0.3.337)` is `claude`. When several prefixes match,
-the longest wins. A row a server adds (CLT-9) beats a built-in row of the same prefix or product.
+the longest wins. Of rows of the same prefix or product the later one wins: a row a server adds
+(CLT-9) beats a built-in row, and of two added rows the one added last.
 
 **CLT-9.** `mcp.add_client(name, *, client_info=(), user_agent=())` adds a row: `name`
 is the short name, a token as CLT-4's, `client_info` the prefixes of `clientInfo.name` that mean it,
