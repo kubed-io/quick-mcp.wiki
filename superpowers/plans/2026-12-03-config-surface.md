@@ -1,18 +1,14 @@
 # The config surface Implementation Plan
 
 > **History.** Written on 2026-12-03 for [the config-surface
-> design](2026-12-03-config-surface-design.md) (D1 to D10), the plan of epic
-> [#147](https://github.com/kubed-io/quick-mcp/issues/147). Built by PRs #156 to #164 on the epic's
-> branch `issue-147`, which #161 merges to main. Its eight tasks are the epic's sub-issues, in
-> dependency order, each one pull request on the epic's branch `issue-147`. Every requirement it
-> delivers was *(proposed)* in the spec and lost the tag in the task that made the last clause of it
-> true; HLT-8's tasks clause and QUE-11 keep theirs. It overtakes 0.9's `serving.transport`,
-> `store.url` and the scheme choice of the store's engine, and the `tasks`, `openapi` and `health`
-> sections.
-> **Overtaken:** its "Not buildable as written" 2 and 5: FAC-15 says the two settings import with
-> the others (Task 8), and a leftover variable fails the boot (CFG-21, Tasks 5 to 7).
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> design](2026-12-03-config-surface-design.md) (D1 to D10), the plan of epic #147. Shipped in 0.10.0
+> (PRs #156 to #164, merged by #161). Its eight tasks were the epic's sub-issues; each requirement
+> it delivers is built and untagged in the spec. It overtook 0.9's `serving.transport`, `store.url`
+> and the scheme choice of the store's engine, and the `tasks`, `openapi` and `health` sections. Its
+> "Not buildable as written" 2 and 5 are overtaken: FAC-15 says the two settings import with the
+> others, and a leftover variable fails the boot (CFG-21).
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** A server's config says only what a caller chooses: one `redis` section, the store by engine
 name, a top-level `transport`, a `server` section for HTTP, and nothing for what code can decide

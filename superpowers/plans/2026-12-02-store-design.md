@@ -1,8 +1,9 @@
 # The store, the bus and the queue: design
 
-> **History.** Designed for Epic 8. What it asks for lives in the living spec as *(proposed)* rows:
-> [store](../specs/store.md) (STO-1 to STO-14), [bus](../specs/bus.md) (BUS-1 to BUS-7),
-> [queue](../specs/queue.md) (QUE-1 to QUE-9), [tasks](../specs/tasks.md) (TSK-1 to TSK-12),
+> **History.** Designed for Epic 8 (#109). Shipped in 0.9.0 (PR #125), and reshaped by 0.10.0's
+> [config surface](2026-12-03-config-surface-design.md). Its requirements live in
+> [store](../specs/store.md) (STO-1 to STO-21; STO-2 and STO-11 were withdrawn),
+> [bus](../specs/bus.md), [queue](../specs/queue.md), [tasks](../specs/tasks.md),
 > [components](../specs/components.md) (CMP-7), [package](../specs/package.md) (PKG-23) and
 > [facade](../specs/facade.md) (FAC-12). The plan is [2026-12-02-store.md](2026-12-02-store.md).
 

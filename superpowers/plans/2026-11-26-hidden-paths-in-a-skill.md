@@ -1,10 +1,10 @@
 # A skill's hidden paths are left out Implementation Plan
 
-> **History.** Written 2026-11-26 for #72 (quick-mcp#74). What it changes is in the living spec:
+> **History.** Shipped in 0.5.2. Written 2026-11-26 for #72 (quick-mcp#74). What it changes is in the living spec:
 > [skills](../specs/skills.md) SKL-5, SKL-6 and SKL-7 reworded, a new SKL-24, and
 > [plugins](../specs/plugins.md) PLUG-20 points to it, all in Task 3.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** A skill's hidden paths (any segment below the skill's root whose name starts with `.`) are
 never served, and never cause the skill to be dropped. The rest of the skill is served as usual.

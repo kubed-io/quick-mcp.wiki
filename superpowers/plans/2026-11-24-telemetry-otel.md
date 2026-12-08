@@ -1,14 +1,17 @@
 # Telemetry: OpenTelemetry, traces and log correlation: plan
 
-> **History.** Plan of record for #14, built in #30 (on #13's base, merged in #25). What it builds is
+> **History.** Shipped in 0.3.0. Plan of record for #14, built in #30 (on #13's base, merged in #25). What it builds is
 > in the living spec: [telemetry](../specs/telemetry.md) TEL-11 to TEL-15, with TEL-3, TEL-5, TEL-6,
 > TEL-12, TEL-13 and TEL-15 edited. The research and Dr K's rulings are in
 > [the design](2026-11-24-telemetry-design.md).
 > **Overtaken:** Row 11's handler rule is accepted (Dr K, 2026-11-24), and TEL-15 now states it.
+> Since then: `serving` is `server`, `store.url` is `store.engine` beside the `redis` section, and
+> the `tasks`, `openapi` and `health` sections are code arguments or `server.openapi` (0.10.0,
+> CFG-21). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 # Telemetry: OpenTelemetry Implementation Plan
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** With `telemetry.otel` on, a `QuickMCP` server runs OpenTelemetry's standard configuration,
 exports FastMCP's spans, links them to its profiles, and puts trace ids on its log records. A server

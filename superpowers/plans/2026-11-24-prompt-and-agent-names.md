@@ -1,11 +1,12 @@
 # Prompt and agent names Implementation Plan
 
-> **History.** Written 2026-11-24 for #19 (quick-mcp#33), step 3 of
-> [material delivery](2026-11-24-material-delivery-design.md). What it builds is in the living spec:
-> [plugins](../specs/plugins.md) (PLUG-62 to PLUG-65, PLUG-73, PLUG-74), *(proposed)* until the task
-> that builds each row drops the tag.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **History.** Written 2026-11-24 for #19 (PR #33), step 3 of [material
+> delivery](2026-11-24-material-delivery-design.md). Shipped in 0.2.0. What it built lives in
+> [plugins](../specs/plugins.md) (PLUG-62 to PLUG-65, PLUG-73, PLUG-74).
+> Since then: a `skill://` address behind a gateway prefix is `skill://<target>/...`, not
+> `kb+skill://` (0.9.0, GW-13). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** A server reads commands in its own dialects (`mcp.command_reader`), prompt and agent names
 take only the namespace's first segment as their prefix, a second plugin's same-named agent is served

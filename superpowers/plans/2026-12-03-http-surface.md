@@ -1,14 +1,15 @@
 # The HTTP surface Implementation Plan
 
-> **History.** Written for Epic 9: the four parts of [the design](2026-12-03-http-surface-design.md),
-> one quick-mcp sub-issue each, run in that order. What it builds is in the living spec as
-> *(proposed)* rows until the task that builds each drops the tag: [openapi](../specs/openapi.md)
-> (OAS-1 to OAS-14), [health](../specs/health.md) (HLT-1 to HLT-8), [docgen](../specs/docgen.md)
-> (DOC-1 to DOC-5), CMP-8's openapi and health parts in [components](../specs/components.md), and
-> FAC-13's openapi and health names in [facade](../specs/facade.md). CMP-8's `logging` built-in and
-> `commands` member, and FAC-13's CLI and logging names, are Epic 10's.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **History.** Written for Epic 9: the four parts of [the
+> design](2026-12-03-http-surface-design.md), one sub-issue each. Shipped in 0.9.0 (PR #127). What
+> it built lives in [openapi](../specs/openapi.md), [health](../specs/health.md),
+> [docgen](../specs/docgen.md), [components](../specs/components.md) (CMP-8) and
+> [facade](../specs/facade.md) (FAC-13).
+> Since then: `serving` is `server`, `store.url` is `store.engine` beside the `redis` section, and
+> the `tasks`, `openapi` and `health` sections are code arguments or `server.openapi` (0.10.0,
+> CFG-21). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** A server declares its HTTP routes with `mcp.route`, and gets an OpenAPI 3.1 document
 built from pydantic, served beside its config's JSON Schema and written to a checked `generated/`

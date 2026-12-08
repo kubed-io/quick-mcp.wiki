@@ -1,14 +1,11 @@
 # Profiles link to their source: the build's labels and `python -m kubed.mcp.pyroscope`: plan
 
-> **History.** Written 2026-11-28 for Dr K. It is the plan of record for #100, built in #101 on
-> `issue-100`, which merges into `main` as a minor release. It adds [telemetry](../specs/telemetry.md)
-> TEL-25, TEL-26 and TEL-27, *(proposed)* until the task that builds each row drops the tag, and a
-> section to the [Telemetry Guide](../../Telemetry-Guide.md). It replaces the draft rows in #100's
-> notes. Their TEL-9a is TEL-25 here, because ids count up and never take a letter. Their TEL-24 and
-> TEL-25 are TEL-26 and TEL-27. The rows were first numbered TEL-24 to TEL-26, and moved up one when
-> main took TEL-24 for the build span.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **History.** Written 2026-11-28 for Dr K: the plan of record for #100, built in PR #101. Shipped
+> in 0.8.0. What it built lives in [telemetry](../specs/telemetry.md) (TEL-25 to TEL-27) and the
+> [Telemetry Guide](../../Telemetry-Guide.md). Its draft rows' TEL-9a and TEL-24 to TEL-25 are
+> TEL-25 to TEL-27 here, because ids count up and never take a letter.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** a flame graph's frame opens at its source line on GitHub. The server's own frames open at
 the commit its image was built from. kubed-mcp's, FastMCP's and the standard library's frames open at

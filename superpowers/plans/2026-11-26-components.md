@@ -1,15 +1,18 @@
 # Components: an interface that contributes config and joins the lifecycle; serving, telemetry and delivery become built-ins: plan
 
-> **History.** Written 2026-11-26 for Dr K. It is the plan of record for #49 (Epic 5, #47), built in
+> **History.** Shipped in 0.4.0. Written 2026-11-26 for Dr K. It is the plan of record for #49 (Epic 5, #47), built in
 > #58 on `issue-49`, which merges into `issue-47`. It builds [components](../specs/components.md)
 > CMP-2 to CMP-6 and [telemetry](../specs/telemetry.md) TEL-20 on top of
 > [the config core](2026-11-26-config-core.md) and [the config sources](2026-11-26-config-sources.md).
 > It rewrites APP-2, APP-3, APP-5, APP-7 to APP-9, APP-11, TEL-2, TEL-3, DLV-4, CFG-11, CFG-12,
 > CFG-14, CFG-15 and FAC-11. It fixes a merge bug and closes the sources plan's two carry-overs.
-> TEL-18, TEL-19 and TEL-21 aren't here: they stay *(proposed)* for a sibling sub-issue. The epic's
+> TEL-18, TEL-19 and TEL-21 aren't here: a sibling plan built them (0.4.0). The epic's
 > [design](2026-11-25-config-design.md) is the why, and this plan doesn't replace it. Built in #58.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Since then: `serving` is `server`, `store.url` is `store.engine` beside the `redis` section, and
+> the `tasks`, `openapi` and `health` sections are code arguments or `server.openapi` (0.10.0,
+> CFG-21). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** every server gets serving, telemetry and delivery as registered components, each with its
 own config section, env vars and flags. A server adds components of its own that get a section, a

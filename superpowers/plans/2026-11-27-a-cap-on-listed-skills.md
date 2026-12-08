@@ -1,6 +1,6 @@
 # A cap on listed skills, 100 by default, set per request Implementation Plan
 
-> **History.** Written 2026-11-27 for #81 (quick-mcp#88, part of epic #83). What it changes is in
+> **History.** Shipped in 0.6.0. Written 2026-11-27 for #81 (quick-mcp#88, part of epic #83). What it changes is in
 > the living spec: [delivery](../specs/delivery.md) DLV-2, DLV-4, DLV-8, DLV-11, DLV-12 and DLV-16
 > change and DLV-17 is new; [skills](../specs/skills.md) SKL-23 and
 > [components](../specs/components.md) CMP-4 gain a line each. All of this is in Task 5.
@@ -10,8 +10,10 @@
 > - No listing pass is added to any request. The room is counted from the cached build and the
 >   server's own catalogues, never from a `skills/list` pass (#86).
 > - So the cut moved into the plugin layer's skills provider, and no FastMCP private is overridden.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** A fourth delivery input, `X-MCP-Max`, caps how many skills `skills/list` and
 `resources/list` show: 100 by default, `all` for no cap. Which skills survive is a stated rule.

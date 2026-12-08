@@ -1,10 +1,10 @@
 # The start line names each OTLP exporter's endpoint: plan
 
-> **History.** Written 2026-11-26 for Dr K. It is the plan of record for #62, built in #66 on
+> **History.** Shipped in 0.4.4. Written 2026-11-26 for Dr K. It is the plan of record for #62, built in #66 on
 > `issue-62`, which merges into `main`. It rewords [telemetry](../specs/telemetry.md) TEL-20, and
 > leaves TEL-19's "`<host>` is shown as TEL-20 shows it" true as it stands.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** TEL-20's start line shows where each OTLP exporter sends, as host and port only, and
 `default` when no endpoint is set:

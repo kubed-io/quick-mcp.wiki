@@ -1,13 +1,13 @@
 # Telemetry: import `kubed.mcp` without FastMCP: plan
 
-> **History.** Written 2026-11-24 for Dr K: the plan of record for #34, the last telemetry piece,
+> **History.** Shipped in 0.3.0. Written 2026-11-24 for Dr K: the plan of record for #34, the last telemetry piece,
 > built in #35. It adds FAC-11, gives TEL-3 a sentence, writes Dr K's row 11 ruling into TEL-15, and
 > marks that ruling accepted in the [OpenTelemetry plan](2026-11-24-telemetry-otel.md). The rulings
 > behind it are in the [design](2026-11-24-telemetry-design.md). Shipped in #35.
 > **Overtaken:** FAC-11's first sentence excepts `Telemetry` and `TelemetrySettings`, which import
 > eagerly (final review).
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** `import kubed.mcp` and `from kubed.mcp import TelemetrySettings` load no FastMCP and no MCP
 SDK module. A server's config layer can then embed `TelemetrySettings` (mcp-kb#78), and every name

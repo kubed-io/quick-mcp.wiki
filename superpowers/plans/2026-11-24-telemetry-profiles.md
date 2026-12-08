@@ -1,12 +1,11 @@
 # Telemetry, piece 1: profiles to Pyroscope — Implementation Plan
 
-> **History.** Plan of record for #13, built in #25. What it builds is in the living spec:
+> **History.** Plan of record for #13, built in PR #25. Shipped in 0.3.0. What it built lives in
 > [telemetry](../specs/telemetry.md) (TEL-1 to TEL-10), [facade](../specs/facade.md) (FAC-1, FAC-2)
 > and [package](../specs/package.md) (PKG-22, `pyroscope-io` only). The design and its rulings are
 > [2026-11-24-telemetry-design](2026-11-24-telemetry-design.md).
-> **Overtaken:** nothing yet.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** A `QuickMCP` server whose config has a `telemetry` section with `profiles` set pushes CPU
 and memory profiles to Pyroscope for the life of its lifespan. A server without one starts, serves and

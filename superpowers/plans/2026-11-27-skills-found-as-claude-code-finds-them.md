@@ -1,10 +1,10 @@
 # Skills found as Claude Code finds them, and nothing said of the rest Implementation Plan
 
-> **History.** Written 2026-11-27 for #75 (quick-mcp#76). What it changes is in the living spec:
+> **History.** Shipped in 0.6.0. Written 2026-11-27 for #75 (quick-mcp#76). What it changes is in the living spec:
 > [plugins](../specs/plugins.md) PLUG-19 reworded and PLUG-40 withdrawn, in Task 3. PLUG-13 (a
 > declared `skills` adds to `skills/`) and PLUG-16 (one level) stand as written.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** A plugin's skills are exactly the ones Claude Code finds: `skills/` searched one level,
 plus each declared path, which is either a skill folder or a folder searched one level. Nothing

@@ -1,8 +1,10 @@
 # The HTTP surface: OpenAPI, health and docs: design
 
-> **History.** Designed for Epic 9. What it asks for lives in the living spec as *(proposed)* rows:
-> [openapi](../specs/openapi.md) (OAS-1 to OAS-15), [health](../specs/health.md) (HLT-1 to
-> HLT-8), [docgen](../specs/docgen.md) (DOC-1 to DOC-5), CMP-8 and FAC-13.
+> **History.** Designed for Epic 9 (#116). Shipped in 0.9.0 (PR #127). Its requirements are built
+> and live in [openapi](../specs/openapi.md) (OAS-1 to OAS-18; OAS-10 withdrawn),
+> [health](../specs/health.md) (HLT-1 to HLT-10; HLT-7 withdrawn), [docgen](../specs/docgen.md)
+> (DOC-1 to DOC-5), [components](../specs/components.md) (CMP-8) and [facade](../specs/facade.md)
+> (FAC-13).
 
 ## Why
 

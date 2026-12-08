@@ -1,14 +1,12 @@
 # Adopt FastMCP 4.2.7: a read's scopes open before FastMCP looks it up: plan
 
-> **History.** Written 2026-12-06 for Dr K. It is the plan of record for #168, built in #169 on
-> `issue-168`, which merges into `main`. It adds [app](../specs/app.md) APP-19 and
-> [logging](../specs/logging.md) LOG-8, and edits APP-6, [config](../specs/config.md) CFG-19,
-> [telemetry](../specs/telemetry.md) TEL-19, TEL-20 and TEL-21, and [package](../specs/package.md)
-> PKG-9. TEL-14 is unchanged. Approved on #169 (2026-12-06), with every choice marked
-> **(settled here)** standing, and the mounted-server gap of design item 6 accepted for now.
-> **Overtaken:** nothing yet.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **History.** Written 2026-12-06 for Dr K: the plan of record for #168, built in PR #169. Shipped
+> in 0.10.2. It added [app](../specs/app.md) APP-19 and [logging](../specs/logging.md) LOG-8, and
+> edited APP-6, [config](../specs/config.md) CFG-19, [telemetry](../specs/telemetry.md) TEL-19 to
+> TEL-21 and [package](../specs/package.md) PKG-9. The mounted-server gap of design item 6 was
+> accepted for now.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** kubed-mcp runs on FastMCP 4.2.7 and later. A `resources/read` pins its plugins once,
 resolves once and has its gateway prefix taken off before FastMCP's early lookup. No credential

@@ -1,11 +1,10 @@
 # Dependencies: hold Python at 3.14 in Renovate: plan
 
-> **History.** Written 2026-11-27 for Dr K: the plan of record for #94, built in #95. It changes no
-> requirement: [package](../specs/package.md) PKG-7 (`requires-python >=3.11`) and PKG-8 (3.11 to
-> 3.14) are already what this holds. Shipped in #95.
-> **Overtaken:** nothing yet.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **History.** Written 2026-11-27 for Dr K: the plan of record for #94, built in PR #95. Shipped in
+> 0.6.1. It changes no requirement: [package](../specs/package.md) PKG-7 (`requires-python >=3.11`)
+> and PKG-8 (3.11 to 3.14) are what it holds.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** Renovate stops offering "Update dependency python" on this repository's dependency
 dashboard, and says why in the rule that stops it, until pyroscope-io ships cp315 wheels.

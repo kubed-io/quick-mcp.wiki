@@ -1,11 +1,11 @@
 # A plugin view may be async Implementation Plan
 
-> **History.** Written 2026-11-27 for #86 (quick-mcp#92, part of epic #83). What it changes is in
+> **History.** Shipped in 0.6.0. Written 2026-11-27 for #86 (quick-mcp#92, part of epic #83). What it changes is in
 > the living spec: [plugins](../specs/plugins.md) PLUG-53, which Task 3 rewrites. PLUG-51 and
 > PLUG-55 are unchanged. The mcp-kb half of #86 is kubed-io/mcp-kb#116, which does not depend on
 > this.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** `mcp.plugin_view` takes a coroutine function as well as a plain one. `_pin` awaits it, so
 a view can wait on I/O without holding the event loop for every other request, `/health`

@@ -1,12 +1,14 @@
 # The Skills extension conforms to SEP-2640 final Implementation Plan
 
-> **History.** Written 2026-11-27 for #79 (quick-mcp#84, part of epic #83). What it changes is in
+> **History.** Shipped in 0.6.0. Written 2026-11-27 for #79 (quick-mcp#84, part of epic #83). What it changes is in
 > the living spec: [skills](../specs/skills.md) cites SEP-2640 rule by rule, SKL-14 gains
 > `resultType`, and SKL-25 to SKL-29 are new (SKL-30 only if Task 2 finds it), with
 > [gateway](../specs/gateway.md) GW-8 citing #82, all in Task 4. Revised the same day on Dr K's
 > review: an over-limit skill served per request is logged once, not on every request.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** Pin, in tests against built servers in both protocol eras, that kubed-mcp's Skills
 extension conforms to [SEP-2640 (Final)](https://modelcontextprotocol.io/seps/2640-skills-extension).

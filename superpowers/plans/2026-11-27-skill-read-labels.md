@@ -1,11 +1,13 @@
 # A plugin read's metrics are labelled by pattern, library and plugin: plan
 
-> **History.** Written 2026-11-27 for Dr K. It is the plan of record for #77, built in #78 on
-> `issue-77`, which merges into `main`. It rewrites [telemetry](../specs/telemetry.md) TEL-21 and
-> adds a sentence to TEL-16. It builds on [telemetry reports itself](2026-11-26-telemetry-reports-itself.md),
-> whose TEL-21 labelled a skill's file by its own URI.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **History.** Written 2026-11-27 for Dr K: the plan of record for #77, built in PR #78. Shipped in
+> 0.6.0. It rewrote TEL-21 and added a sentence to TEL-16 in [telemetry](../specs/telemetry.md),
+> building on [telemetry reports itself](2026-11-26-telemetry-reports-itself.md), whose TEL-21
+> labelled a skill's file by its own URI.
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** a `resources/read` of anything the plugin layer serves is recorded on
 `mcp.server.operation.duration` under a fixed pattern, a library and a plugin, so the series grow
