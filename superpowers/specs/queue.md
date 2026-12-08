@@ -58,8 +58,8 @@ anything else is a `ValueError`:
 | `ack(box, ids)` | removes them for good, whether or not they were taken; how many it removed. `ids` is an iterable of `str`, and a bare `str` or `bytes` is a `TypeError` |
 | `size(box)` | how many messages the box holds that are not acknowledged, taken or not; 0 for a box that doesn't exist. It makes nothing |
 | `retake(box, *, reader, idle, count=10)` | messages given to a reader more than `idle` seconds ago and not acknowledged, now given to `reader` |
-| `peek(box, count)` | *(proposed)* up to `count` messages from the box, oldest first, each `(id, message)`, without taking them (QUE-13) |
-| `pending(box, reader)` | *(proposed)* the ids of the messages `reader` holds: taken and not yet acknowledged (QUE-14) |
+| `peek(box, count)` | up to `count` messages from the box, oldest first, taken or not, each `(id, message)`, without taking them (QUE-13) |
+| `pending(box, reader)` | the ids of the messages `reader` holds: taken and not yet acknowledged (QUE-14) |
 | `delete(box)` | removes the box and its messages; True when it existed |
 
 **QUE-5.** A box keeps at most `max_len` messages, 10,000 unless `send` is given another, and drops
@@ -82,15 +82,18 @@ that many seconds after its latest send, and every send with one starts it again
 it for memory (`volatile-lru`). `size`, `delete` and `ack` are as before, and `ack` on a box that
 is gone counts 0.
 
-**QUE-13.** *(proposed)* `peek(box, count)` changes nothing: it takes no message, gives none to a
+**QUE-13.** `peek(box, count)` changes nothing: it takes no message, gives none to a
 reader, and returns `[]` for a box that doesn't exist, without making it (QUE-5). `count` is checked
 as `take`'s is. It never waits, and returns up to `count` messages oldest first, taken or not. It
-is for a listing that consumes nothing (RES-10).
+is for a listing that consumes nothing (RES-10). An entry that holds no message is skipped and left
+in place, and `count` messages are returned whenever the box holds that many.
 
-**QUE-14.** *(proposed)* `pending(box, reader)` returns the ids, as `send` and `take` return them,
+**QUE-14.** `pending(box, reader)` returns the ids, as `send` and `take` return them,
 of the messages given to `reader` and not acknowledged, and `[]` for a reader with none or a box
 that doesn't exist. It makes no box and takes no message. A caller acknowledges what it last gave a
-reader with `ack` before it takes the next one.
+reader with `ack` before it takes the next one. A message another reader retook is listed under that
+reader and no longer under this one, and one `max_len` pushed out stays listed until it is
+acknowledged.
 
 ## Other brokers
 
