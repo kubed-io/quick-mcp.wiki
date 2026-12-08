@@ -220,6 +220,43 @@ of `resources/directory/read`) is never prefixed, since the gateway writes it it
 `kubed.mcp.gateway.prefixed`, `unprefixed` and `prefix()` (GW-11) treat a library's scheme as a
 plugin scheme.
 
+## Waiting reads
+
+**RES-16.** *(proposed)* An item may declare that its read can wait,
+`item(path, waits="<method>")`, naming a method of the library with the item hook's shape,
+`(self, caller, <the path's variables, in path order>)`, run for the same caller. It returns
+`None`, when the value is not in a waiting state, or an awaitable that finishes when the value
+changes. What counts as a change is the library's alone; kubed-mcp never polls the value or
+compares two reads. `waits` on a collection or a special, a name that is not a method, or a method
+of the wrong shape is a `LibraryError`. An item with no `waits` never waits.
+
+**RES-17.** *(proposed)* A read of a waiting item takes `?wait=<duration>`, a whole number followed
+by `ms`, `s` or `m`, or a bare number of seconds: `30s`, `1500ms`, `2m`, `30`. `0` is no wait.
+Nothing else is a duration: no fraction, sign, space or other unit. The template row of a waiting
+item is spelled with the query, `notes://entries/{entry_id}{?wait}` (RFC 6570), written by
+kubed-mcp and not declared by the library; completion of `wait` gives nothing.
+
+**RES-18.** *(proposed)* A read with a wait calls the waits hook. On `None` it answers at once,
+as a read with no wait does. Otherwise it waits for the awaitable, the end of the wait or the
+server's stop, whichever is first, then runs the item's read for the same caller and answers
+with what that read returns, the value as it is after the wait. The answer does not say whether
+the wait ended. A `NotFound` from either hook is the standard miss at once.
+
+**RES-19.** *(proposed)* A wait is cut to a cap, in seconds, and the read is still answered. The
+cap is the library's `wait_cap`, 30 unless the library sets another. A cut is not an error and is
+not logged.
+
+**RES-20.** *(proposed)* A value of `wait` that is not a duration is ignored: the read answers at
+once, as one with no wait, and it is logged once at warning, as DLV-5 logs an input's invalid
+value, naming `query parameter wait` and the value cut to 64 characters. On an item with no
+`waits`, `wait` is no known parameter and is dropped as any other query on a library address is.
+
+**RES-21.** *(proposed)* A wait holds its one request and nothing else. A cancelled request stops
+waiting at once, and the awaitable is cancelled so the library releases what it held; a server that
+stops answers every wait at once, before it drains. The prefix is taken off first (RES-13), so a
+waiting read behaves the same under a gateway prefix, and the answer's text is written as any
+library's is.
+
 ## Docs
 
 **RES-15.** `python -m kubed.mcp.docs` writes a `Resources.md` page beside `Tools.md` for a server
