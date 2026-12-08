@@ -1,6 +1,6 @@
 # Health in code Implementation Plan
 
-> **History.** Written on 2026-12-04 for sub-issue #154, PR #163: Task 7 of [the config-surface
+> **History.** Shipped in 0.10.0. Written on 2026-12-04 for sub-issue #154, PR #163: Task 7 of [the config-surface
 > plan](2026-12-03-config-surface.md). It includes the parent's CFG-21 ruling, the five decisions in
 > #154's notes (which the parent's checklist on #147 confirms), and what a check against
 > `issue-147`'s code after #156 to #162 found. This file is Task 7's record and overrides that
@@ -9,8 +9,8 @@
 > [config](../specs/config.md) CFG-20, and the `HEALTH_*` entries of CFG-21. It overtakes 0.9's
 > `health` section, `HealthSettings`, its two env vars and flags, the hook key `health`, HLT-7, and
 > HLT-8's never-built store entry.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** The health built-in has no config. Its timings are the arguments of
 `kubed.mcp.health.HealthComponent(*, ready_timeout=5, ready_ttl=2)`, and a server that wants others

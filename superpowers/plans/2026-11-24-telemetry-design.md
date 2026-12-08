@@ -1,6 +1,6 @@
 # Telemetry: design
 
-> **History.** Shipped in #25, #30, #32 and #35. What it asked for now lives in the living spec:
+> **History.** Shipped in 0.3.0. Shipped in #25, #30, #32 and #35. What it asked for now lives in the living spec:
 > [telemetry](../specs/telemetry.md) (TEL-1 to TEL-17), [package](../specs/package.md) (PKG-22),
 > [app](../specs/app.md) (APP-6, where the call metrics sit) and [facade](../specs/facade.md)
 > (FAC-11).

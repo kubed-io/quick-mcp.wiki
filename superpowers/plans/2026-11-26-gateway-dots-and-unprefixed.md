@@ -1,13 +1,16 @@
 # Dot segments on every address method, and `gateway.unprefixed` Implementation Plan
 
-> **History.** Written 2026-11-26 for #46 (quick-mcp#56). What it builds is in the living spec:
+> **History.** Shipped in 0.4.1. Written 2026-11-26 for #46 (quick-mcp#56). What it builds is in the living spec:
 > [gateway](../specs/gateway.md) (GW-4, GW-11) and [skills](../specs/skills.md) (SKL-14, SKL-16,
 > SKL-23), each row edited in the task that changes the code under it. It overturns one call of
 > [the gateway prefix plan](2026-11-24-gateway-prefix.md), that dot segments resolve in
 > `resources/read` only, and Task 1 records that in that plan's History. Approved by Dr K on #56,
 > with `release:patch`.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77); a `skill://` address behind a gateway prefix is `skill://<target>/...`, not
+> `kb+skill://` (0.9.0, GW-13). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** `skills/get` and `resources/directory/read` resolve `.` and `..` as `resources/read`
 does, and `kubed.mcp.gateway.unprefixed(uri, prefix=None)` is public, the inverse of

@@ -1,14 +1,15 @@
 # The delivery inputs Implementation Plan
 
-> **History.** Written 2026-11-25 for #21 (quick-mcp#41), step 5 of
-> [material delivery](2026-11-24-material-delivery-design.md), after #37. What it builds is in the
-> living spec: [delivery](../specs/delivery.md) (DLV-1 to DLV-8, and DLV-16, new). Those rows were
-> rewritten this round and stay *(proposed)* until the task that builds each one drops the tag. It
-> also edits [gateway](../specs/gateway.md) GW-1, GW-2 and GW-3, [app](../specs/app.md) APP-2,
-> APP-4 and APP-12, and [facade](../specs/facade.md) FAC-1 and FAC-2, each in the task that changes
-> the code under it.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **History.** Written 2026-11-25 for #21 (PR #41), step 5 of [material
+> delivery](2026-11-24-material-delivery-design.md). Shipped in 0.2.0. What it built lives in
+> [delivery](../specs/delivery.md) (DLV-1 to DLV-8 and DLV-16), with edits to
+> [gateway](../specs/gateway.md) GW-1 to GW-3, [app](../specs/app.md) and
+> [facade](../specs/facade.md).
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77); a `skill://` address behind a gateway prefix is `skill://<target>/...`, not
+> `kb+skill://` (0.9.0, GW-13). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** A client says, by header or query parameter, whether it can read resources
 (`X-MCP-Resources`) and which kinds `resources/list` shows (`X-MCP-Listed`). A server can name its

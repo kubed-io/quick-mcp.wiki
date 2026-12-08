@@ -17,7 +17,7 @@ CPU alone, `memory` samples allocations alone, and `both` samples both. `cpu` an
 | memory | 2 (2–2) | 27 (26–29) | 300 | 3 |
 | both | 5 (5–6) | 29 (28–30) | 300 | 3 |
 
-Measured with kubed-mcp 0.4.3.dev3 (a development build on 0.4.2, the library unchanged), Python
+Measured on kubed-mcp 0.4.x (the shape holds since), Python
 3.14.10 and pyroscope-io 1.4.0, on a 16-CPU Kubernetes node, pushing to Pyroscope in the same
 cluster. Each run is a 15 s warm-up, 60 s idle with no client, then 30 s of load at 10 calls a
 second. The script serves with uvicorn's access log off. A default QuickMCP server writes no

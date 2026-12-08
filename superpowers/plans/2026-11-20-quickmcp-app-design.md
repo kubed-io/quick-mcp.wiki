@@ -1,6 +1,6 @@
 # QuickMCP, the container and the facade: design
 
-> **History.** Approved by Dr K, and built on main, `kubed.mcp.skills` lifted from
+> **History.** Shipped in 0.1.0. Approved by Dr K, and built on main, `kubed.mcp.skills` lifted from
 > selenium-flow#194 last. What it asked for now lives in the living spec: [app](../specs/app.md)
 > (APP-2 to APP-10), [container](../specs/container.md) (DI-2 to DI-16),
 > [facade](../specs/facade.md) (FAC-2 to FAC-9), [skills](../specs/skills.md) (SKL-1 to SKL-23)
@@ -20,6 +20,9 @@
 > - the facade names more than the table below: `Serving`, `Tool`, `PromptsAsTools`,
 >   `InputRequiredPromptResult`, the five JSON-RPC error codes, `types` (the SDK's `mcp_types`),
 >   `get_context`, `get_http_request`, and a `snapshot` hook on `request_values()` (FAC-2, FAC-9).
+> Since then: `serving` is `server`, `store.url` is `store.engine` beside the `redis` section, and
+> the `tasks`, `openapi` and `health` sections are code arguments or `server.openapi` (0.10.0,
+> CFG-21). Read the body as history; the spec has the present.
 
 ## Why
 

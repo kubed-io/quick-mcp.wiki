@@ -1,11 +1,14 @@
 # Prompts and agents as unlisted resources Implementation Plan
 
-> **History.** Written 2026-11-24 for #20 (quick-mcp#36), step 4 of
-> [material delivery](2026-11-24-material-delivery-design.md). What it builds is in the living spec:
-> [plugins](../specs/plugins.md) (PLUG-66 to PLUG-72), reworded this round with Dr K's settled
-> calls and *(proposed)* until the task that builds each row drops the tag.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **History.** Written 2026-11-24 for #20 (PR #36), step 4 of [material
+> delivery](2026-11-24-material-delivery-design.md). Shipped in 0.2.0. What it built lives in
+> [plugins](../specs/plugins.md) (PLUG-66 to PLUG-72). Overtaken by 0.9.0: the plural `prompts://`
+> and `agents://` below are `prompt://` and `agent://` now (PLUG-77).
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77); a `skill://` address behind a gateway prefix is `skill://<target>/...`, not
+> `kb+skill://` (0.9.0, GW-13). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** Every prompt and agent a plugin serves reads as raw markdown at `prompts://` and
 `agents://`. The files are unlisted, and their folders are directory resources whose `_index.json`

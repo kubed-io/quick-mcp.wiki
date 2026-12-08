@@ -1,31 +1,14 @@
 # Plugins and loaders: design
 
-> **History.** Approved by Dr K on 2026-11-20 as quick-mcp's public entry point for material: a server
-> registers a plugin, and the core serves it. Built on main: what it asked for now lives in the living
-> spec, [plugins](../specs/plugins.md) (PLUG-1 to PLUG-40), [app](../specs/app.md) (APP-12) and
-> [package](../specs/package.md) (PKG-9), with [skills](../specs/skills.md) (SKL-1 to SKL-23) as its
-> skills part.
-> **Overtaken:**
-> - root namespace withdrawn (Dr K, 11-20): there is no root, an empty namespace is refused, and a skill
->   is always `skill://<namespace>/<path under skills/>/<name>/SKILL.md` (PLUG-15, PLUG-16, PLUG-17);
-> - the default namespace is the server's own name, not the root (Dr K's correction, 11-20): a skill is
->   `skill://<server>/<path under skills/>/<name>/SKILL.md`, and an explicit `namespace=""` was the root, since
->   withdrawn (PLUG-15, PLUG-16). The Namespaces section below says so now;
-> - a prompt's and an agent's name is prefixed `<namespace>_` under a namespace other than the server's
->   own, kb's library prefix; under the server's name it is unprefixed (PLUG-17);
-> - a kind the manifest declares replaces its conventional folder, as this design says, for skills too,
->   where kb's own reader adds a declared `skills` to the conventions (PLUG-13);
-> - commands and agents are read from a folder's direct `*.md` files, and a `commands` object map is
->   noted and not served: both stay with kb's switch (PLUG-13, PLUG-21, PLUG-28);
-> - the agents extension is declared once a server has a plugin, whatever it holds (PLUG-27);
->   selenium-flow's "agents only with the skill" is its own `mcp.skill` switch, not a core rule;
-> - a `SKILL.md` deeper than one level is no longer noted (PLUG-40 withdrawn, #76): it is silently
->   not a skill, as Claude Code passes it over (PLUG-19).
-> **Built (11-23, for 0.1.1):** Layout and names, as approved by Dr K: commands and agents at any
-> depth with `_`-joined names, skills one level only, usable names, the manifest's `skills` adding to
-> the scan and the default-folder note (PLUG-13, PLUG-16, PLUG-19, PLUG-21, PLUG-22, PLUG-28,
-> PLUG-29, PLUG-37 to PLUG-40). It overtakes the two bullets above that kept a declared `skills`
-> replacing its folder and read commands and agents flat.
+> **History.** Approved by Dr K on 2026-11-20 as the public entry point for material: a server
+> registers a plugin and the core serves it. Shipped by 0.1.0 and the 0.1.x patches. Its
+> requirements live in [plugins](../specs/plugins.md) (PLUG-1 onward), [app](../specs/app.md)
+> (APP-12), [package](../specs/package.md) (PKG-9) and [skills](../specs/skills.md). The root
+> namespace and a flat command reader, which the text below still shows, were overtaken before the
+> build: a skill is always `skill://<namespace>/...`, the default namespace is the server's name,
+> and commands and agents are read at any depth (PLUG-13 to PLUG-17).
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77). Read the body as history; the spec has the present.
 
 ## Why
 

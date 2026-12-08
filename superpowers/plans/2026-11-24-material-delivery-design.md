@@ -1,16 +1,12 @@
 # Material delivery: the plugin layer serves every client
 
-> **History.** Written 2026-11-24, for Dr K. It refines a cross-repo design (selenium-flow, mcp-kb,
-> the hook plugins) into kubed-mcp's own requirements. Those are *(proposed)* in the living spec:
-> [plugins](../specs/plugins.md) (PLUG-62 to PLUG-72), [delivery](../specs/delivery.md) (DLV-1 to
-> DLV-14), [bundles](../specs/bundles.md) (BND-1 to BND-12) and [gateway](../specs/gateway.md)
-> (GW-9). The bundles, BND-1 to BND-12, have moved to Epic 4 (quick-mcp#42). The first step is
-> built (quick-mcp#17): PLUG-41 to PLUG-44, one provider set, `manifest=` and `skipped`. Step 2 is
-> built (quick-mcp#27): PLUG-50 to PLUG-61. Step 2b is built (quick-mcp#28): GW-1 to GW-8, GW-10
-> and GW-11; GW-9 waits on DLV-12. Step 3 is built (quick-mcp#33): PLUG-62 to PLUG-65, PLUG-73 and
-> PLUG-74. Step 4 is built (quick-mcp#36): PLUG-66 to PLUG-72. #37 is built (quick-mcp#39): PLUG-75
-> and PLUG-76. Step 5 is built (quick-mcp#41): DLV-1 to DLV-8 and DLV-16. Step 6 is built
-> (quick-mcp#43): DLV-9 to DLV-15 and GW-9, which ends the family.
+> **History.** Written 2026-11-24 for Dr K: the cross-repo design for serving every client, split
+> into six steps (#17 to #22, PRs #27 to #43). Shipped in 0.2.0. Its requirements are built and live
+> in [plugins](../specs/plugins.md) (PLUG-41 to PLUG-76), [delivery](../specs/delivery.md) (DLV-1 to
+> DLV-17) and [gateway](../specs/gateway.md) (GW-1 to GW-11). Its bundles part, BND-1 to BND-12, was
+> never built: see [bundles](../specs/bundles.md), which is proposed and not scheduled.
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77). Read the body as history; the spec has the present.
 
 ## Why
 

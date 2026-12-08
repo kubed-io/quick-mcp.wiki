@@ -1,12 +1,15 @@
 # Telemetry reports itself: trace ids in log lines, an unreachable Pyroscope logged, resource reads in the call metrics: plan
 
-> **History.** Written 2026-11-26 for Dr K. It is the plan of record for #59 (Epic 5, #47), built in
+> **History.** Shipped in 0.4.0. Written 2026-11-26 for Dr K. It is the plan of record for #59 (Epic 5, #47), built in
 > #60 on `issue-59`, which merges into `issue-47`. It builds [telemetry](../specs/telemetry.md)
 > TEL-18, TEL-19 and TEL-21 on top of [the components](2026-11-26-components.md)'
 > `_TelemetryComponent`, and rewords TEL-19 and touches TEL-16. Its merge is 0.4.0-rc.3. The epic's
 > [design](2026-11-25-config-design.md) is the why, and this plan doesn't replace it.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77); a `skill://` address behind a gateway prefix is `skill://<target>/...`, not
+> `kb+skill://` (0.9.0, GW-13). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** with `otel` on, a log line written inside a span shows its trace and span ids in its own
 text, and the call metrics record `resources/read` labelled by template. With profiles on, a

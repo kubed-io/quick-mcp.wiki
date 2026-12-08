@@ -20,7 +20,7 @@ async def get_flow(request):
 ```
 
 The server serves its OpenAPI document at `/openapi.yaml` and `/openapi.json`, and its config
-schema at `/config.schema.json`. The exact rules are [OAS-1 to OAS-11 in the
+schema at `/config.schema.json`. The exact rules are [OAS-1 to OAS-18 in the
 spec](https://github.com/kubed-io/quick-mcp/wiki/Specification).
 
 ## Generate the files
@@ -56,7 +56,8 @@ Add a step to the server's test workflow, after the install:
 
 ## Attach them to a release
 
-In `publish.yml`, after the version is tagged and `--check` has passed on the tagged commit:
+This step is the server's own workflow's, not kubed-mcp's. In `publish.yml`, after the version is
+tagged and `--check` has passed on the tagged commit:
 
 ```yaml
 - name: Attach the generated files

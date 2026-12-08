@@ -1,10 +1,12 @@
 # A build lists its skills once Implementation Plan
 
-> **History.** Written 2026-11-26 for #69 (quick-mcp#71). What it changes is in the living spec:
+> **History.** Shipped in 0.5.1. Written 2026-11-26 for #69 (quick-mcp#71). What it changes is in the living spec:
 > [plugins](../specs/plugins.md) PLUG-55, which gains two sentences in Task 3. SKL-8 and DLV-8 keep
 > their wording and still hold.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Since then: a `skill://` address behind a gateway prefix is `skill://<target>/...`, not
+> `kb+skill://` (0.9.0, GW-13). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** `resources/list` stops rebuilding every skill resource on every call. A build makes its
 skills' `SKILL.md` rows once, and each listing hands them out. Whether they are shown is still

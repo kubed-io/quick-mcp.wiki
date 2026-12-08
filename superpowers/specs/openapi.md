@@ -172,11 +172,10 @@ after `--check` passes on the tagged commit.
 
 ## The distribution
 
-**OAS-15.** *(proposed)* `QuickMCP(..., distribution=None)` names the server's Python distribution.
+**OAS-15.** `QuickMCP(..., distribution=None)` names the server's Python distribution.
 Its version is the server's version (FastMCP's `version=` when given), its summary is
 `info.description`'s default, its license is `info.license`, and its `Repository` URL gives
-`config.schema.json` its `$id`. With none, the version is `0.0.0` and the others are left out. The
-CLI's `--version` reads it too (CLI-6).
+`config.schema.json` its `$id`. With none, the version is `0.0.0` and the others are left out. `Cli` takes its own `distribution` for `--version` (CLI-6).
 
 ## Not now
 

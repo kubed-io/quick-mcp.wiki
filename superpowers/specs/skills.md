@@ -198,8 +198,7 @@ Each rule carries the SEP section it comes from:
 - `skills/get` answers for a skill no listing names, as under `mcp` and `local` (DLV-9, DLV-10)
   (SEP-2640: *Retrieval via `skills/get`*).
 - The envelope is SEP-2640: *Enumeration via `skills/list`*'s, and its paging is SKL-28.
-- Behind a gateway an entry's URIs are structured and never prefixed (GW-8,
-  [#82](https://github.com/kubed-io/quick-mcp/issues/82)).
+- Behind a gateway an entry's URIs are structured and never prefixed (GW-8).
 
 ## SEP-2640 conformance
 

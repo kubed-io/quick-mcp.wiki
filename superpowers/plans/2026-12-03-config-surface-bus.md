@@ -1,16 +1,13 @@
 # The bus follows the store Implementation Plan
 
 > **History.** Written on 2026-12-03 for sub-issue #150, PR #158: Task 3 of [the config-surface
-> plan](2026-12-03-config-surface.md). It includes the parent's two rulings (no ping on entering the
-> bus, and no CHANGELOG line), its acceptance of a shared engine check, and what checking against
-> `issue-147`'s code after #157 found. This file is Task 3's record and overrides that plan's Task 3
-> text where they differ. Built in PR #158. It builds [bus](../specs/bus.md) BUS-8 and BUS-9, and
-> the bus clause of [store](../specs/store.md) STO-21. STO-21 stays *(proposed)* for Docket (Task
-> 4), and [queue](../specs/queue.md) QUE-11 stays *(proposed)* because there is no `Inbox`. It
-> overtakes BUS-2's subscriber client for the bus's commands, BUS-6's cap sentence, and the bus's
-> ping on entry.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> plan](2026-12-03-config-surface.md), with the parent's two rulings (no ping on entering the bus,
+> no CHANGELOG line). Shipped in 0.10.0. It built [bus](../specs/bus.md) BUS-8 and BUS-9 and the bus
+> clause of [store](../specs/store.md) STO-21. It overtook BUS-2's subscriber client for the bus's
+> commands, BUS-6's cap sentence and the bus's ping on entry. This file is Task 3's record and
+> overrides that plan's Task 3 text where they differ.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** `Bus` holds the store's engine itself, not a `Store`. Its commands use the client the store
 uses, and its waits use the subscriber's own pool, so open waits can't starve the store.

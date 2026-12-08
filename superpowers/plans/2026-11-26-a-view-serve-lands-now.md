@@ -1,10 +1,10 @@
 # A set a view serves lands in its own request Implementation Plan
 
-> **History.** Written 2026-11-26 for #45 (quick-mcp#55). What it changes is in the living spec:
+> **History.** Shipped in 0.4.2. Written 2026-11-26 for #45 (quick-mcp#55). What it changes is in the living spec:
 > [plugins](../specs/plugins.md) PLUG-53, which gains one sentence in Task 2. PLUG-51 ("a request
 > reads the served set once and keeps it to its end") is unchanged and still holds.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** When a server's view (PLUG-53) calls `mcp.serve()`, the request that ran the view reads
 the new set, not the next request. A change made while a build is in flight is still never stored.

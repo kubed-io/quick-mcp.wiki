@@ -1,7 +1,7 @@
 # Delivery
 
 How a client says what it can take, and what the server lists for it. Material is always served:
-every skill, prompt and agent reads by its exact address on every request (PLUG-67, SKL-9). Three
+every skill, prompt and agent reads by its exact address on every request (PLUG-67, SKL-9). Four
 inputs choose only what is listed, which tools stand in for resources, and where the instructions
 point. This area covers the inputs, their defaults, the resource tools and the instructions.
 
@@ -19,7 +19,7 @@ point. This area covers the inputs, their defaults, the resource tools and the i
   `X-MCP-Via: local`: `resources/list`, `prompts/list`, `skills/list` and `agents/list` list none of
   the plugins' material, so nothing arrives twice, while a stale link still reads.
 - A client that takes skills by the Skills extension, as interactive Claude Code does, sends
-  `X-MCP-Via: extension` (`Kb-Via`, `Sf-Via`): `skills/list` lists the skills, the server's own
+  `X-MCP-Via: extension` (`Kb-Via`): `skills/list` lists the skills, the server's own
   included, `resources/list` leaves them out, and prompts are still listed. Under `mcp` and
   `extension` alike, the kb-agents hook installs the plugins' agents from `agents/list`, the only
   path for agents until Claude Code takes the agents extension.
@@ -351,27 +351,27 @@ only where a server needs one today:
 
 A client with no `clientInfo` matches no row.
 
-### Captured declarations
+### What clients declare
 
-Why the table has no row for Claude Code. Claude Code 2.1.332 was captured on 2026-11-27 against
-an echo server that answers `server/discover` at 2026-07-28 and declares Skills:
+Why the table has no row for Claude Code: neither its `clientInfo` nor its declarations say which
+mode suits a session.
 
-| Client | User-Agent | First request | Extensions declared | Calls `skills/list` |
-|---|---|---|---|---|
-| `claude -p` | `claude-code/2.1.332 (sdk-cli)` | `server/discover` 2026-07-28 | `tasks`, every request | never |
-| Agent SDK spawn (VS Code, stream-json) | `claude-code/2.1.332 (claude-vscode, agent-sdk/0.3.332)` | same | `tasks`, every request | never |
-| either, discover refused | — | `initialize` 2025-11-25 | none (`extensions` absent) | — |
-| interactive Claude Code (VS Code) | `claude-code/2.1.332 (claude-vscode, agent-sdk/0.3.332)` | same | `tasks`; plus `skills` on `skills/list` only | yes |
+| Client | Extensions declared | Calls `skills/list` |
+|---|---|---|
+| `claude -p` | `tasks`, every request | never |
+| Agent SDK spawn (VS Code, stream-json) | `tasks`, every request | never |
+| either, discover refused | none (`extensions` absent) | never |
+| interactive Claude Code | `tasks`; plus `skills` on `skills/list` only | yes |
 
-- All send clientInfo `claude-code` / "Claude Code" / `2.1.332`, roots `listChanged`, and
-  elicitation form and url.
-- The interactive order is discover → `prompts/list` → `skills/list` → `resources/list` →
-  `tools/list`. A skill's `SKILL.md` is read with plain `resources/read`, declaring `tasks` only.
-  It never sends `initialize`, `subscriptions/listen`, `resources/templates/list`,
-  `resources/directory/read` or `skills/get`, and it shows a skill as `<server>:<skill>`.
-- Its discover is byte-for-byte the SDK spawn's, and its Skills declaration rides on one request.
-  So neither clientInfo nor a declaration chooses the mode: every client gets `X-MCP-Via`'s
-  default, `mcp`, unless it sends one.
+- All send the `clientInfo` `claude-code`, roots `listChanged`, and form and url elicitation.
+- Interactive Claude Code asks `server/discover`, `prompts/list`, `skills/list`,
+  `resources/list` and `tools/list`, in that order. A skill's `SKILL.md` is read with plain
+  `resources/read`, declaring `tasks` only. It never sends `initialize`, `subscriptions/listen`,
+  `resources/templates/list`, `resources/directory/read` or `skills/get`, and it shows a skill as
+  `<server>:<skill>`.
+- Its discover is the SDK spawn's, and its Skills declaration rides on one request. So neither
+  `clientInfo` nor a declaration chooses the mode: every client gets `X-MCP-Via`'s default, `mcp`,
+  unless it sends one.
 
 ### Known limits
 
@@ -382,8 +382,7 @@ an echo server that answers `server/discover` at 2026-07-28 and declares Skills:
   included. `mcp` resources reach the most clients today; `extension` is newer and has gaps.
 - Untested, and easier said than done: a defined subagent (an agent file with frontmatter) might
   carry its own MCP settings, such as another `X-MCP-Via`. It is for a later test, not a promise.
-- Claude Code and the MCP protocol move fast, and agentgateway 1.8
-  ([#82](https://github.com/kubed-io/quick-mcp/issues/82)) is pending. Either may change this.
+- Claude Code and the MCP protocol move fast, and either may change this.
 
 ## Rules
 
@@ -393,8 +392,8 @@ every preset in DLV-9 keeps its default. DLV-2's values and DLV-12's `listed` or
 `skills`, `prompts`, `agents`, `rules`. The cap (DLV-17) never counts or cuts a rule.
 
 **DLV-19.** `rules/list` lists the plugins' rules in every mode, `local` included. Claude
-Code loads no rules from a plugin (BND-13), so a local install brings none and nothing arrives
+Code loads no rules from a plugin, so a local install brings none and nothing arrives
 twice. DLV-9's table gains the column `rules/list`, which is "the plugins'" in all three rows. The
 table in *Where each kind comes from* gains `rules`: the kb-agents hook, from `rules/list`, in every
-mode. A client whose installed plugins do carry rules, as an Antigravity plugin can (BND-14), and
+mode. A client whose installed plugins do carry rules, as an Antigravity plugin can, and
 that also applies `rules/list`, sees those rules twice. It is the client's to apply one of the two.

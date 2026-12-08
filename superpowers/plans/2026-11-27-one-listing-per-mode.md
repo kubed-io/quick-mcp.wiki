@@ -1,6 +1,6 @@
 # Each delivery mode lists a kind one way, and a cap too long to parse is ignored Implementation Plan
 
-> **History.** Written 2026-11-27 for #80 (quick-mcp#96), standalone, released as 0.7.0
+> **History.** Shipped in 0.7.0. Written 2026-11-27 for #80 (quick-mcp#96), standalone, released as 0.7.0
 > (`release:minor`). Task 5 changes the living spec:
 > - [delivery](../specs/delivery.md): DLV-2, DLV-4, DLV-5, DLV-8, DLV-9, DLV-10, DLV-11 and
 >   DLV-17 change, and the use cases. Four subsections are new: *Where each kind comes from*,
@@ -9,8 +9,12 @@
 >
 > The brief is #80's notes, as Dr K settled them on #80 (17:43, 17:55 and 18:16 UTC). Dr K settled
 > the one point the notes left open on #96 (18:45 UTC).
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77); `serving` is `server`, `store.url` is `store.engine` beside the `redis` section, and the
+> `tasks`, `openapi` and `health` sections are code arguments or `server.openapi` (0.10.0, CFG-21).
+> Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:**
 - Under each `X-MCP-Via`, each skill, prompt and agent is listed one way: `mcp` as resource rows,

@@ -112,7 +112,7 @@ engine takes what it needs by annotation (ENT-1, ENT-13). Plugin loaders are the
 group has no `base`, because `PluginLoader` is a protocol. A loader is built when an address first
 needs it, with no event loop, so its parameters are values, singletons already built, or sync
 factories; a parameter that needs the loop, such as `Store`, is refused with the group and the
-distribution named. The inbox's engines are not a group yet (QUE-7).
+distribution named. The inbox's engines are not a group: the inbox follows the store's engine (QUE-11).
 
 ## Not here
 

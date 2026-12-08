@@ -1,15 +1,16 @@
 # Foundations: logging and the CLI Implementation Plan
 
 > **History.** Written for Epic 10: parts 1 and 2 of [the design](2026-12-03-foundations-design.md),
-> one quick-mcp sub-issue each, run in that order. What it builds is in the living spec as
-> *(proposed)* rows until the task that builds each drops the tag: [logging](../specs/logging.md)
-> (LOG-1 to LOG-7), [cli](../specs/cli.md) (CLI-1 to CLI-8), [app](../specs/app.md) (APP-16),
-> [config](../specs/config.md) (CFG-19), and the logging and `commands` parts of
-> [components](../specs/components.md) (CMP-8) and [facade](../specs/facade.md) (FAC-13). CMP-8 and
-> FAC-13 also name Epic 9's openapi and health, so both keep their tag until Epic 9 builds them. CLI-4's
-> `generate` is OAS-12's and is built with it (design call 9).
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> one sub-issue each. Shipped in 0.9.0 (PR #128). What it built lives in
+> [logging](../specs/logging.md), [cli](../specs/cli.md), [app](../specs/app.md) (APP-16),
+> [config](../specs/config.md) (CFG-19), [components](../specs/components.md) (CMP-8) and
+> [facade](../specs/facade.md) (FAC-13). CLI-4's `generate` is not a CLI command:
+> `python -m kubed.mcp.generate` is OAS-12's, built with Epic 9.
+> Since then: `serving` is `server`, `store.url` is `store.engine` beside the `redis` section, and
+> the `tasks`, `openapi` and `health` sections are code arguments or `server.openapi` (0.10.0,
+> CFG-21). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** Every server logs through one stderr handler, one format and one level set by a
 built-in `logging` section, with traffic and held loggers, and runs through `kubed.mcp.Cli`: the

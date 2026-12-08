@@ -1,5 +1,11 @@
 # Gateway skill form (#82) — plan
 
+> **History.** Written for #82, shipped in 0.9.0 (PR #145). GW-4, GW-5, GW-8, GW-11 and GW-13 in
+> [gateway](../specs/gateway.md) hold it now. The text below says quick-mcp "still writes"
+> `kb+skill://`: that was true before this plan, and no longer is.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
+
 Spec: [gateway](../specs/gateway.md), GW-4, GW-5, GW-8, GW-11 and the new GW-13.
 
 agentgateway 1.8 (running in the homelab since 2026-12-03) writes a `skill://` address on a

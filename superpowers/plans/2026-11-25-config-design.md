@@ -1,20 +1,15 @@
 # Config as components: one composed config that quick-mcp owns
 
-> **History:** brainstormed with Dr K on 2026-11-25 (Epic 5, #47; sub-issues #48 and #49). It
-> holds as [config](../specs/config.md) CFG-1 to CFG-17 and [components](../specs/components.md)
-> CMP-1 to CMP-6, all *(proposed)*. Once built, they replace APP-3, APP-7 and APP-8's reading of
-> `Serving`, and TEL-2's attribute read. It revisits the 2026-11-20 design's ruling 19 ("config is a
-> component the server supplies; the mechanism is open, after research"). It also meets the trigger
-> that research round 2 set for a shared resolver: "kb wanting env or flags for something in its file,
-> or a third server". The cause was 0.3.0's telemetry, which mcp-kb wired from its file only and
-> selenium-flow wired from its file, env vars and flags. CFG-2 to CFG-6, CFG-11 and CFG-15 to
-> CFG-17 are built, in [the config core plan](2026-11-26-config-core.md). CFG-7 to CFG-10 and CFG-12
-> to CFG-14 are built, in [the config sources plan](2026-11-26-config-sources.md). A sensitive item
-> is a pydantic secret type, and provenance adds `code`. **Overtaken:** the sketch's
-> `QuickMCP(..., config=[SeleniumFlow, Recording])` is `sections=[...]`, and `config=` carries
-> values in code (CFG-17). quick-mcp's `Field` takes `doc`, `env`, `arg` and `sensitive`, and a
-> flag is never derived. CMP-2 to CMP-6 and TEL-20 are built, in [the components
-> plan](2026-11-26-components.md). TEL-18, TEL-19 and TEL-21 are left for their own round.
+> **History.** Brainstormed with Dr K on 2026-11-25 for Epic 5 (#47, sub-issues #48 and #49).
+> Shipped in 0.4.0 and 0.5.0, built by the plans [config core](2026-11-26-config-core.md), [config
+> sources](2026-11-26-config-sources.md), [components](2026-11-26-components.md) and [config
+> loader](2026-11-26-config-loader.md). Its requirements live in [config](../specs/config.md) (CFG-1
+> to CFG-21) and [components](../specs/components.md) (CMP-1 to CMP-12). Overtaken: the sketch's
+> `QuickMCP(..., config=[...])` is `sections=[...]`, and `config=` carries values in code (CFG-17);
+> quick-mcp's `Field` takes `doc`, `env`, `arg` and `sensitive`, and a flag is never derived.
+> Since then: `serving` is `server`, `store.url` is `store.engine` beside the `redis` section, and
+> the `tasks`, `openapi` and `health` sections are code arguments or `server.openapi` (0.10.0,
+> CFG-21). Read the body as history; the spec has the present.
 
 ## Intent
 

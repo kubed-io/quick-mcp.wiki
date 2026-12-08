@@ -47,7 +47,7 @@ command is the config's flags (CFG-8): commands take no options of their own.
 
 A compose-stage command given any argument exits 2: `<prog>: schema takes no arguments`.
 
-*(proposed)* The generated files are written by their own module, `python -m kubed.mcp.generate`
+The generated files are written by their own module, `python -m kubed.mcp.generate`
 (OAS-12), which takes options of its own and a config file, so it is not a CLI command.
 
 **CLI-5.** A component contributes commands through a fifth optional member,

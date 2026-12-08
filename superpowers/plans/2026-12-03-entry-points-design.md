@@ -1,12 +1,10 @@
 # Entry points and the container: design
 
 > **History.** Designed with hotline, the first server whose interface (its agent backends) other
-> distributions implement. What it asks for lives in the living spec as *(proposed)* rows:
-> [entry points](../specs/entrypoints.md) (ENT-1 to ENT-12), [container](../specs/container.md)
-> (DI-18, DI-19), [tasks](../specs/tasks.md) (TSK-5's and TSK-9's injection) and
-> [health](../specs/health.md) (HLT-2's `name`). The plan is
-> [2026-12-03-entry-points.md](2026-12-03-entry-points.md). The research behind it is summarised
-> under Sources.
+> distributions implement. Shipped in 0.9.0 (PRs #110 and #144). Its requirements are built and live
+> in [entry points](../specs/entrypoints.md) (ENT-1 to ENT-13), [container](../specs/container.md)
+> (DI-18, DI-19), [tasks](../specs/tasks.md) and [health](../specs/health.md) (HLT-2's `name`). The
+> plan is [2026-12-03-entry-points.md](2026-12-03-entry-points.md).
 
 ## Why
 
