@@ -6,6 +6,9 @@
 > spec. Checked against fastmcp 4.2.7, fastmcp-tasks 4.2.7, pydocket 0.33.2 and mcp 2.3.0, and
 > SEP-2663 as modelcontextprotocol.io serves it on 2026-12-09. The body below is kept as it was.
 >
+> Dr K, 12-09: MCP tasks are a client opt-in, not a resource; no `task://` until a real need comes
+> up.
+>
 > **Do not execute: this plan is history.**
 
 ## Goal

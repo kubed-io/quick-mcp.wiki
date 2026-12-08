@@ -5,7 +5,8 @@
 > and one shared feature instead, a standard `?wait=` on library reads. Nothing is built. Its rows
 > are *(proposed)* in the living spec: [resources](../specs/resources.md) RES-16 to RES-21 and
 > [delivery](../specs/delivery.md) DLV-20. Option A's `?wait=` rules, decision 4 of that design,
-> are the draft. Built on Epic 11 (#176, the resource libraries).
+> are the draft. Built on Epic 11 (#176, the resource libraries). Dr K answered the open questions on
+> 12-09: see Decided.
 
 ## Goal
 
@@ -75,8 +76,8 @@ declared.
 **5. The cap.** `Library.wait_cap` is a number of seconds: 30 from kubed-mcp, and a library sets
 its own. A longer wait is cut to the cap and still
 answered: the reader reads again. The default sits under the common 60 second proxy and tool
-timeouts, so a clamped read is never a client's timeout. A server config key is the alternative
-in the open questions.
+timeouts, so a clamped read is never a client's timeout. Dr K, 12-09: the library's, 30 s default, accepted; one
+server config key was the alternative and is not taken.
 
 **6. A bad value and Epic 11's Q6.** An invalid `wait` is ignored, the read answers at once, and
 it is logged once at warning as DLV-5 logs a bad input (`query parameter wait`, the value cut to
@@ -118,15 +119,15 @@ waits hook consumes what it consumes: a library whose read has an effect (RES-10
 - A wait on a collection's listing, or on a special. No caller.
 - Push, `resources/subscribe` or a notification as a wait. A subscription is a second feature.
 
+## Decided, Dr K, 12-09
+
+1. **The cap's home is the library.** `Library.wait_cap`, 30 s by default, a library sets its own
+   (RES-19). No server config key, no per-item cap until a caller needs one.
+2. **The default cap is 30 s**, under the common 60 s proxy and tool timeouts.
+3. **The waits hook is an awaitable the library returns** (RES-16), not a predicate kubed-mcp polls.
+4. **The answer does not say it timed out** (RES-18). A caller that needs it reads a field of its
+   own value.
+
 ## Open questions for Dr K
 
-1. **The cap's home.** A `Library.wait_cap` with a 30 second default and a per-library override,
-   or one server config key (`resources.wait_cap`) and no per-library one? Recommended: the
-   library's; a per-item cap waits for a caller.
-2. **The default cap.** 30 seconds, or 60 as option A had it? 30 stays under common proxies.
-3. **The waits hook's contract.** An awaitable the library subscribes and returns (above), or a
-   predicate kubed-mcp polls every second? The awaitable avoids polling and lost changes; the
-   predicate is easier to write for a store with no events. Recommended: the awaitable.
-4. **A miss for the other queries (Epic 11's Q6).** Still open. `wait` is honoured either way.
-5. **Whether the answer says it timed out.** Recommended not: a plain read's answer is the
-   contract. A caller that needs it reads a field of its own value.
+1. **A miss for the other queries (Epic 11's Q6).** Still open. `wait` is honoured either way.
