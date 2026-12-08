@@ -1,10 +1,13 @@
 # Plugin sets, views and rewriters Implementation Plan
 
-> **History.** Written 2026-11-24 for quick-mcp#27 (closes #18, step 2 of
+> **History.** Shipped in 0.2.0. Written 2026-11-24 for quick-mcp#27 (closes #18, step 2 of
 > [material delivery](2026-11-24-material-delivery-design.md)). What it builds lives in the living
 > spec: [plugins](../specs/plugins.md) (PLUG-50 to PLUG-61). Built in #27.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77); a `skill://` address behind a gateway prefix is `skill://<target>/...`, not
+> `kb+skill://` (0.9.0, GW-13). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** Serve a whole set of plugins at once, give each request only the plugins its view admits,
 and rewrite served text when a build is made, so mcp-kb can move onto `add_plugin`.

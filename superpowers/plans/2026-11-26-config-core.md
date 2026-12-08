@@ -1,12 +1,15 @@
 # Config core: sections registered by key, one composed config and schema, injected by section: plan
 
-> **History.** Written 2026-11-26 for Dr K. It is the plan of record for #48 (Epic 5, #47), built in
+> **History.** Shipped in 0.4.0. Written 2026-11-26 for Dr K. It is the plan of record for #48 (Epic 5, #47), built in
 > #51. It builds [config](../specs/config.md) CFG-2 to CFG-6, CFG-11 and CFG-15 to CFG-17. It
-> defines CFG-7's spelling, which stays *(proposed)* until #50 makes `env` and `arg` load. It
+> defines CFG-7's spelling, which #50's sources plan made load. It
 > rewrites APP-2, APP-3 and APP-8, replaces DI-12 and extends FAC-11. The epic's
 > [design](2026-11-25-config-design.md) is the why; this plan doesn't replace it. Built in #51.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Since then: `serving` is `server`, `store.url` is `store.engine` beside the `redis` section, and
+> the `tasks`, `openapi` and `health` sections are code arguments or `server.openapi` (0.10.0,
+> CFG-21). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** a server declares its config as pydantic sections (`@config("key")`, plus a root section
 with `@config()`) and registers them with `QuickMCP(sections=...)`. quick-mcp composes one frozen

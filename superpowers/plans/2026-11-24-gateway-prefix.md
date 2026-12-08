@@ -1,6 +1,6 @@
 # The gateway prefix Implementation Plan
 
-> **History.** Written 2026-11-24, for Dr K, for quick-mcp#28: step 2b of the
+> **History.** Shipped in 0.2.0. Written 2026-11-24, for Dr K, for quick-mcp#28: step 2b of the
 > [material delivery design](2026-11-24-material-delivery-design.md), after #18 (rewriters, the
 > build key, the pin) and before #19. What it builds lives in the living spec:
 > [gateway](../specs/gateway.md) (GW-1 to GW-8, GW-10, GW-11). GW-9, GW-4's `read_resource` clause and
@@ -8,8 +8,11 @@
 > DLV-12), built by #21 and #22.
 >
 > **Overtaken:** dot segments resolve on `skills/get` and `resources/directory/read` too (GW-4, SKL-14, #46).
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77); a `skill://` address behind a gateway prefix is `skill://<target>/...`, not
+> `kb+skill://` (0.9.0, GW-13). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** A server behind a multiplexing gateway takes the route's prefix (`kb+`) off every
 plugin address a client sends, and writes it into every plugin address in the text it serves,

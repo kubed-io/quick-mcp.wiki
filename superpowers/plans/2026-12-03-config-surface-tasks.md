@@ -1,16 +1,13 @@
 # Tasks without config Implementation Plan
 
 > **History.** Written on 2026-12-03 for sub-issue #151, PR #159: Task 4 of [the config-surface
-> plan](2026-12-03-config-surface.md). It includes the parent's acceptance of the decisions in
-> #151's notes: the second worker test moves to arguments, the number checks refuse non-finite
-> values, and the section-defaults test is replaced under its current name. It also holds what a
-> check against `issue-147`'s code after #157 and #158 found. This file is Task 4's record and
-> overrides that plan's Task 4 text where they differ. Built in PR #159. It builds
-> [tasks](../specs/tasks.md) TSK-13, TSK-14 and TSK-15, [redis](../specs/redis.md) RDS-1, RDS-6 and
-> RDS-7, and the Docket clause of [store](../specs/store.md) STO-21, the last of it. It overtakes
-> TSK-3's `tasks` section, its env vars and flags, and its refusal of a name equal to the prefix.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> plan](2026-12-03-config-surface.md). Shipped in 0.10.0. It built [tasks](../specs/tasks.md) TSK-13
+> to TSK-15, [redis](../specs/redis.md) RDS-1, RDS-6 and RDS-7, and the Docket clause of
+> [store](../specs/store.md) STO-21. It overtook TSK-3's `tasks` section, its env vars and flags,
+> and its refusal of a name equal to the prefix. This file is Task 4's record and overrides that
+> plan's Task 4 text where they differ.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** Tasks have no config. A server sets `concurrency`, `check_interval`, `execution_ttl` and
 `encryption_key` as arguments to `TasksComponent`. Docket runs on the store's engine and is named

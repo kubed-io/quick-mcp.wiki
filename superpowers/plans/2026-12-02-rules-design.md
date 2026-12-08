@@ -1,10 +1,11 @@
 # Rules over MCP: design
 
-> **History.** Designed for Epic 7 (#105). What it asks for lives in the living spec as *(proposed)*
-> rows: [rules](../specs/rules.md) (RUL-1 to RUL-18), [plugins](../specs/plugins.md) (PLUG-77,
+> **History.** Designed for Epic 7 (#105). Shipped in 0.9.0 (PR #136). Its requirements are built
+> and live in [rules](../specs/rules.md) (RUL-1 to RUL-18), [plugins](../specs/plugins.md) (PLUG-77,
 > PLUG-78), [delivery](../specs/delivery.md) (DLV-18, DLV-19), [gateway](../specs/gateway.md)
-> (GW-12), [telemetry](../specs/telemetry.md) (TEL-28) and [bundles](../specs/bundles.md) (BND-13,
-> BND-14). The plan is [2026-12-02-rules.md](2026-12-02-rules.md).
+> (GW-12) and [telemetry](../specs/telemetry.md) (TEL-28). The plan is
+> [2026-12-02-rules.md](2026-12-02-rules.md). Its bundle translation (BND-13, BND-14) was never
+> built: see [bundles](../specs/bundles.md), proposed and not scheduled.
 
 ## Why
 

@@ -240,9 +240,6 @@ no warning and no log line. A `SKILL.md` inside a skill's folder, `skills/x/inne
 of that skill's files (PLUG-20, SKL-8), never a skill of its own. A declared skills path that is not
 a folder inside the root is noted `skills entry '<path>' is not a folder in the plugin`.
 
-**PLUG-40.** *Withdrawn (quick-mcp#76).* A `SKILL.md` deeper than one level below a skills folder was
-noted as not served. It is now silently not a skill (PLUG-19).
-
 **PLUG-20.** Each skill is loaded strictly with `load_skill` (SKL-5), without its hidden paths
 (SKL-24): one FastMCP refuses is not served, with an error naming its folder and the reason, and the
 rest of the plugin is served. The skills every plugin serves are one catalogue, keyed by their paths
@@ -490,8 +487,7 @@ qualified name resolves in the first admitted plugin of that manifest name servi
 ## Loaders, again
 
 **PLUG-61.** A loader the server adds for `file` replaces the built-in `LocalLoader` (PLUG-8). Any
-other scheme a loader already answers refuses a second loader for it (PLUG-9). This replaces
-PLUG-9's refusal for `file`.
+other scheme a loader already answers refuses a second loader for it (PLUG-9)..
 
 ## Readers and names
 
@@ -521,8 +517,8 @@ outside `commands/` are served by listing them, files or folders, as `commands` 
 manifest the server passes (PLUG-21).
 
 **PLUG-63.** Under a namespace other than the server's name, a prompt's and an agent's
-prefix is the namespace's first segment, `_`-joined: `greet` under `kit/tools` is `kit_greet`. This
-replaces PLUG-17's prefix of the whole namespace. So two plugins under `grafana/loki` and
+prefix is the namespace's first segment, `_`-joined: `greet` under `kit/tools` is `kit_greet`., not the
+whole namespace. So two plugins under `grafana/loki` and
 `grafana/k6` that both serve `greet` clash on `grafana_greet`, and the later is refused (PLUG-18).
 
 **PLUG-64.** An agent's served name is decided when its plugin enters a set
@@ -536,7 +532,7 @@ a plugin kept into a set its earlier owner has left serves the plain name again.
 extension serves the renamed card and definition (PLUG-30, PLUG-31), and a build that re-parses the
 agent (PLUG-56) serves it under the name its set gave it, and an agent's address is claimed
 as PLUG-66 says. A skill URI or a prompt's name or address that clashes still refuses the plugin
-(PLUG-18). This replaces PLUG-18 for agents across plugins; within one
+(PLUG-18).Within one
 plugin, the first in path order is served (PLUG-18).
 
 **PLUG-65.** `<name>@<plugin>` is the only served name that holds `@`, and a file can
@@ -642,6 +638,8 @@ the namespace's folders from `agent://<namespace>/_index.json`.
   its first plugin: `add_plugin` and `staging.add` refuse it (PLUG-3), and so does
   `mcp.serve(staging)`, with the reason
   `the server has its own resource at <uri>, and prompt://, agent:// and rule:// are the plugins'`.
+- *(proposed)* `mcp.add_library` refuses a library under any of the plugin schemes, `skill://`
+  too, and under `ui://` (RES-5).
 
 The first plugin's check reads the server's own resources and templates, those added on
 `mcp.server` directly included. Resources that a server brings through `add_provider`, or adds on
@@ -651,15 +649,12 @@ The first plugin's check reads the server's own resources and templates, those a
 
 **PLUG-77.** A prompt's resource is `prompt://<namespace>/<path>` and an agent's is
 `agent://<namespace>/<path>`, singular as a skill's `skill://` is and a rule's `rule://` (RUL-8).
-Everything else PLUG-66 to PLUG-72 say holds as it is. This replaces `prompts://` and `agents://`
-wherever the spec names them: PLUG-57, PLUG-66 to PLUG-72, PLUG-76, APP-4, DLV-8, GW-4, GW-5
-and TEL-21's templates. It also reserves `rule://` (RUL-14), so the reason below is true from the
-start. The plural schemes are not served and not reserved: a read of one
-fails as any missing address does. PLUG-72's reason becomes
+`prompt://`, `agent://` and `rule://` are reserved (RUL-14), and PLUG-72's reason names them:
 `the server has its own resource at <uri>, and prompt://, agent:// and rule:// are the plugins'`.
+The plural `prompts://` and `agents://` are not served and not reserved: a read of one fails as any
+missing address does.
 
 **PLUG-78.** A plugin ships a fourth kind, rules, served as [rules](rules.md) says
-(RUL-2 to RUL-18). Where this area names the kinds, rules are one of them: the opening and PLUG-1;
-`Plugin` (PLUG-5, with RUL-12's fields); PLUG-41, where a server has a rules extension beside the
-others; PLUG-54's view; PLUG-57's `kind` and `uri`; and PLUG-72's schemes (RUL-14). PLUG-37's
-table has the row for it.
+(RUL-2 to RUL-18). Rules are one of the kinds this area names: in PLUG-1, in `Plugin` (PLUG-5, with
+RUL-12's fields), in PLUG-41's extensions, in PLUG-54's view, in PLUG-57's `kind` and `uri`, in
+PLUG-72's schemes (RUL-14) and in PLUG-37's table.

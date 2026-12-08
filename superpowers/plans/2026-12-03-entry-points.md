@@ -1,12 +1,14 @@
 # Entry points and the container's edges Implementation Plan
 
-> **History.** Written for [the entry-points design](2026-12-03-entry-points-design.md). Part 1
-> (DI-18, DI-19) was built by the store epic's first sub-issue (#110, merged as 0ff6bae), beside
-> the store, because hotline adopts that release first. Part 2 (ENT-1 to ENT-12) is its own
-> sub-issue (#124) in the foundations epic, planned in full below. Each row loses *(proposed)* in
-> the task that makes it true.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **History.** Written for [the entry-points design](2026-12-03-entry-points-design.md). Shipped in
+> 0.9.0: part 1 (DI-18, DI-19) by the store epic's first sub-issue (#110), part 2 (ENT-1 to ENT-12)
+> by #124 (PR #144). The rows live in [entry points](../specs/entrypoints.md) and
+> [container](../specs/container.md).
+> Since then: `serving` is `server`, `store.url` is `store.engine` beside the `redis` section, and
+> the `tasks`, `openapi` and `health` sections are code arguments or `server.openapi` (0.10.0,
+> CFG-21). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** `await mcp.resolve(T)` for the code a server runs outside an MCP call, and factories
 whose return annotation is never evaluated. Then (part 2) entry-point groups that the container

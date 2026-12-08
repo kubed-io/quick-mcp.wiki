@@ -1,13 +1,12 @@
 # Telemetry: call metrics Implementation Plan
 
 > **History.** Written 2026-11-24 for Dr K: the plan of record for the third telemetry piece, TEL-16
-> and TEL-17, as the [design](2026-11-24-telemetry-design.md) and its rulings settled them. It also
-> edits APP-6 and takes *(proposed)* off TEL-16, TEL-17 and PKG-22. Dr K's review of Task 1 added
-> Task 3 (TEL-13: never shut down a provider `QuickMCP` didn't install) and TEL-12's wording. Shipped in
-> #32.
-> **Overtaken:** nothing yet.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> and TEL-17, as the [design](2026-11-24-telemetry-design.md) settled them. Shipped in 0.3.0 (PR
+> #32). It also edited APP-6 and added TEL-13's rule that `QuickMCP` never shuts down a provider it
+> did not install. The requirements live in [telemetry](../specs/telemetry.md) (TEL-13, TEL-16,
+> TEL-17) and [package](../specs/package.md) (PKG-22).
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** With `otel` on, every tool call and prompt render is recorded on FastMCP's
 `mcp.server.operation.duration`, and metrics leave the server as `OTEL_METRICS_EXPORTER` says.

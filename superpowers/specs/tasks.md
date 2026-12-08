@@ -103,7 +103,7 @@ that needs a capped wait, as one that waits on a person does, writes it in the t
 **TSK-9.** `TasksComponent(work=[fn, ...])` registers each function with the server's
 Docket before its worker starts. A function registered that way runs on every replica's worker, and
 one that takes Docket's `Perpetual(automatic=True)` or `Cron` is scheduled from the start. A
-function added only at request time with `docket.add` is known to that process alone: on `redis://`
+function added only at request time with `docket.add` is known to that process alone: on the `redis` engine
 with several replicas, another replica's worker drops it (QUE-2). A `work` function runs outside any
 MCP request, so the component makes the server's container the one `lookup(T)` finds in its worker:
 a parameter annotated `Inject[T]` resolves as `mcp.resolve(T)` does (DI-18).

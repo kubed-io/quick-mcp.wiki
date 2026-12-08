@@ -1,6 +1,6 @@
 # What profiling costs, measured and documented: plan
 
-> **History.** Written 2026-11-26 for Dr K. It is the plan of record for #63, built in #67 on
+> **History.** Shipped in 0.5.1. Written 2026-11-26 for Dr K. It is the plan of record for #63, built in #67 on
 > `issue-63`. It changes no requirement. It adds the operator page
 > [Telemetry Guide](https://github.com/kubed-io/quick-mcp/wiki/Telemetry-Guide), a script that
 > measures what the page states, and a pointer from [telemetry](../specs/telemetry.md)'s Profiles
@@ -9,8 +9,8 @@
 > TEL-2 and TEL-8 link to the spec's [telemetry](../specs/telemetry.md) area page. Its item 8's
 > "What a real server pays" was corrected in #73 ([plan](2026-11-26-real-server-cost.md)): one
 > mcp-kb build's A/B, and no selenium-flow figure.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** an operator reads, before switching profiles on, what they cost a bare `QuickMCP` server
 in CPU, and how to lower that with today's settings. Anyone can measure it again with one command.

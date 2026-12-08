@@ -1,14 +1,14 @@
 # Config sources: the file, env vars and arguments, with explicit names, provenance and safe errors: plan
 
-> **History.** Written 2026-11-26 for Dr K. It is the plan of record for #50 (Epic 5, #47), built in
+> **History.** Shipped in 0.4.0. Written 2026-11-26 for Dr K. It is the plan of record for #50 (Epic 5, #47), built in
 > #52 on `issue-50`, which merges into `issue-47`. It builds [config](../specs/config.md) CFG-7 to
 > CFG-10 and CFG-12 to CFG-14 inside the one loading function that
 > [the config core plan](2026-11-26-config-core.md) left. It closes that plan's three CFG-13
 > carry-overs. It also edits CFG-12 (adding `code`, with the kinds an open set), APP-2, APP-3 and
 > FAC-11. The epic's [design](2026-11-25-config-design.md) is the why, and this plan doesn't replace
 > it. Built in #52.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** an operator sets any config item from one YAML file, the env var or the flag its field
 names. quick-mcp merges them over the defaults, records where each item came from, never shows a

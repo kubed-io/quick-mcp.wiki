@@ -2,14 +2,13 @@
 
 > **History.** Written on 2026-12-03 for sub-issue #149, PR #157: Task 2 of [the config-surface
 > plan](2026-12-03-config-surface.md), with the parent's two rulings (the tasks bridge, and the bus
-> on `subscriber()`) and what checking it against `issue-147`'s code found. This file is Task 2's
-> record and overrides that plan's Task 2 text where they differ. Built in PR #157. It builds
-> [store](../specs/store.md) STO-15 to STO-20, [entry points](../specs/entrypoints.md) ENT-13 and
-> CMP-7's store sentence, and STO-21 for the store and `mcp.store_prefix` (its bus and Docket
-> clauses stay *(proposed)* for Tasks 3 and 4). It overtakes `store.url`, `STORE_URL`, the `rediss`
-> entry and the choice of engine by URL scheme.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> on `subscriber()`). Shipped in 0.10.0. It built [store](../specs/store.md) STO-15 to STO-20,
+> [entry points](../specs/entrypoints.md) ENT-13, CMP-7's store sentence and STO-21 for the store
+> and `mcp.store_prefix`. It overtook `store.url`, `STORE_URL`, the `rediss` entry and the choice of
+> engine by URL scheme. This file is Task 2's record and overrides that plan's Task 2 text where
+> they differ.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** The store's engine is chosen by name (`store.engine`: `memory` or `redis`), the `redis`
 engine gets its clients from Task 1's `Redis` resource, and `mcp.store_prefix` is the one base prefix.

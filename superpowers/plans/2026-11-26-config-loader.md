@@ -1,12 +1,15 @@
 # Config loader: `load_config()`, and `QuickMCP(loaded=)` built from what it loaded: plan
 
-> **History.** Written 2026-11-26 for Dr K. It is the plan of record for #64, built in #68 on
+> **History.** Shipped in 0.5.0. Written 2026-11-26 for Dr K. It is the plan of record for #64, built in #68 on
 > `issue-64`, which merges into `main`. It adds [config](../specs/config.md) CFG-18, and edits
 > CFG-11, [app](../specs/app.md) APP-2 and APP-3, [components](../specs/components.md) CMP-2 and
 > [facade](../specs/facade.md) FAC-11. It builds on [the config sources plan](2026-11-26-config-sources.md)
 > and the epic's [config design](2026-11-25-config-design.md), and replaces neither. Built in #68.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Since then: `serving` is `server`, `store.url` is `store.engine` beside the `redis` section, and
+> the `tasks`, `openapi` and `health` sections are code arguments or `server.openapi` (0.10.0,
+> CFG-21). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** a server loads its config before it builds `QuickMCP`, reads what it needs for FastMCP's
 constructor options (`lifespan=`, `cache_ttl=`), and builds the server from that one load, with the

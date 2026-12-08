@@ -1,6 +1,6 @@
 # Transport at the top, `serving` becomes `server` Implementation Plan
 
-> **History.** Written on 2026-12-03 for sub-issue #152, PR #160: Task 5 of [the config-surface
+> **History.** Shipped in 0.10.0. Written on 2026-12-03 for sub-issue #152, PR #160: Task 5 of [the config-surface
 > plan](2026-12-03-config-surface.md). It includes the parent's ruling that CFG-21 is built in
 > stages across Tasks 5 to 7, the decisions in #152's notes, and what a check against `issue-147`'s
 > code after #156 to #159 found. This file is Task 5's record and overrides that plan's Task 5 text
@@ -10,8 +10,8 @@
 > entries are added by Tasks 6 and 7). It also builds the `transport` and `server` parts of CMP-9,
 > CMP-11, CMP-12, CFG-20 and FAC-14. It overtakes 0.9's `serving` section, `ServingSettings` and the
 > hook key `serving`.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** `transport` is an item at the top of every config, `stdio` by default. The HTTP settings
 are the `server` section (`ServerSettings`). `run()` reads `server` only off stdio. A leftover

@@ -1,7 +1,7 @@
 # Delivery
 
 How a client says what it can take, and what the server lists for it. Material is always served:
-every skill, prompt and agent reads by its exact address on every request (PLUG-67, SKL-9). Three
+every skill, prompt and agent reads by its exact address on every request (PLUG-67, SKL-9). Four
 inputs choose only what is listed, which tools stand in for resources, and where the instructions
 point. This area covers the inputs, their defaults, the resource tools and the instructions.
 
@@ -19,7 +19,7 @@ point. This area covers the inputs, their defaults, the resource tools and the i
   `X-MCP-Via: local`: `resources/list`, `prompts/list`, `skills/list` and `agents/list` list none of
   the plugins' material, so nothing arrives twice, while a stale link still reads.
 - A client that takes skills by the Skills extension, as interactive Claude Code does, sends
-  `X-MCP-Via: extension` (`Kb-Via`, `Sf-Via`): `skills/list` lists the skills, the server's own
+  `X-MCP-Via: extension` (`Kb-Via`): `skills/list` lists the skills, the server's own
   included, `resources/list` leaves them out, and prompts are still listed. Under `mcp` and
   `extension` alike, the kb-agents hook installs the plugins' agents from `agents/list`, the only
   path for agents until Claude Code takes the agents extension.
@@ -125,9 +125,10 @@ server's self-description names both spellings of each input's header (DLV-12).
 
 ## Resources off
 
-**DLV-6.** A server with a plugin serves two tools, `list_resources()` and `read_resource(uri)`,
-over every resource it has, the plugins' and its own. With `X-MCP-Resources: off` they are in
-`tools/list`; with `on` they are left out of it and stay callable. Both are titled ("List
+**DLV-6.** A server with a plugin or a *(proposed)* resource library serves two tools,
+`list_resources()` and `read_resource(uri)`,
+over every resource it has, the plugins', a library's and its own. With `X-MCP-Resources: off` they
+are in `tools/list`; with `on` they are left out of it and stay callable. Both are titled ("List
 resources", "Read a resource"), in their annotations too, and annotated read-only, idempotent, not
 destructive and closed-world.
 
@@ -151,17 +152,20 @@ destructive and closed-world.
   to draw, not for a model.
 - A miss is a tool error with the message `resources/read` gives for `uri`.
 - *(proposed)* A [resource library](resources.md)'s resources are served by `read_resource` and
-  listed by `list_resources` by these same rules (RES-9). A special marked unlisted reads by its
-  address and is in no listing (RES-10).
+  listed by `list_resources` by these same rules (RES-9): its collections and its listed specials
+  are the rows, and its items are reached through a collection's index or its template. A special
+  marked unlisted reads by its address and is in no listing (RES-10).
 - Behind a gateway prefix, `read_resource` takes its `uri` as `resources/read` takes one (GW-4).
   Each `list_resources` row's `uri` is written with the prefix as GW-5 writes an address, since a
   gateway rewrites no tool result. The rest of both results is what the request's build serves,
-  prefixed already (GW-5), or the server's own, which is not rewritten (GW-10).
+  prefixed already (GW-5), or the server's own, which is not rewritten (GW-10). *(proposed)* A
+  library's addresses in them are prefixed as RES-14 says.
 
 **DLV-7.** A server that has its own tool named `list_resources` or `read_resource` is refused at
-its first `add_plugin`, or its first `serve`, with a `PluginError` naming the tool and saying the
-plugin layer serves it over every resource (DLV-6). Once it has a plugin, `mcp.tool` refuses either
-name with a `ValueError` that says the same. A tool added past `mcp.tool`, through `mcp.server` or
+its first `add_plugin`, its first `add_library` *(proposed)*, or its first `serve`, with a
+`PluginError` naming the tool and saying the plugin layer serves it over every resource (DLV-6).
+Once it has a plugin or a library, `mcp.tool` refuses either name with a `ValueError` that says
+the same. A tool added past `mcp.tool`, through `mcp.server` or
 a provider (`add_provider`), is not checked.
 
 ## Listing
@@ -172,9 +176,10 @@ server serves with `skills.serve` alike; for `prompts`, one row per prompt, its 
 for `agents`, one row per agent, its `agent://` file. A prompt's or agent's row is the row its
 folder lists it by (PLUG-68), its description and `_meta` included. Folders and indexes are never
 listed. The server's other own resources, those no plugin serves and no `skills.serve` catalogue
-holds, are always listed. *(proposed)* A library's resources are among them, and
-its item templates are in `resources/templates/list` (RES-9); an unlisted special is not listed
-(RES-10). `prompts/list`, `skills/list` and `agents/list` do not change with it:
+holds, are always listed. *(proposed)* A library's collections and listed specials are among them,
+and its item templates are in `resources/templates/list` (RES-9); its items are not listed one by
+one, an unlisted special is not listed (RES-10), and `X-MCP-Listed`, `X-MCP-Via` and `X-MCP-Max`
+do not apply to a library. `prompts/list`, `skills/list` and `agents/list` do not change with it:
 they follow `X-MCP-Via` (DLV-9, DLV-10). An explicit `X-MCP-Listed` that names a kind its
 `X-MCP-Via` lists elsewhere lists that kind twice, as the operator chose (DLV-9).
 `resources/list`'s skill rows are capped as DLV-17 says.
@@ -346,27 +351,27 @@ only where a server needs one today:
 
 A client with no `clientInfo` matches no row.
 
-### Captured declarations
+### What clients declare
 
-Why the table has no row for Claude Code. Claude Code 2.1.332 was captured on 2026-11-27 against
-an echo server that answers `server/discover` at 2026-07-28 and declares Skills:
+Why the table has no row for Claude Code: neither its `clientInfo` nor its declarations say which
+mode suits a session.
 
-| Client | User-Agent | First request | Extensions declared | Calls `skills/list` |
-|---|---|---|---|---|
-| `claude -p` | `claude-code/2.1.332 (sdk-cli)` | `server/discover` 2026-07-28 | `tasks`, every request | never |
-| Agent SDK spawn (VS Code, stream-json) | `claude-code/2.1.332 (claude-vscode, agent-sdk/0.3.332)` | same | `tasks`, every request | never |
-| either, discover refused | — | `initialize` 2025-11-25 | none (`extensions` absent) | — |
-| interactive Claude Code (VS Code) | `claude-code/2.1.332 (claude-vscode, agent-sdk/0.3.332)` | same | `tasks`; plus `skills` on `skills/list` only | yes |
+| Client | Extensions declared | Calls `skills/list` |
+|---|---|---|
+| `claude -p` | `tasks`, every request | never |
+| Agent SDK spawn (VS Code, stream-json) | `tasks`, every request | never |
+| either, discover refused | none (`extensions` absent) | never |
+| interactive Claude Code | `tasks`; plus `skills` on `skills/list` only | yes |
 
-- All send clientInfo `claude-code` / "Claude Code" / `2.1.332`, roots `listChanged`, and
-  elicitation form and url.
-- The interactive order is discover → `prompts/list` → `skills/list` → `resources/list` →
-  `tools/list`. A skill's `SKILL.md` is read with plain `resources/read`, declaring `tasks` only.
-  It never sends `initialize`, `subscriptions/listen`, `resources/templates/list`,
-  `resources/directory/read` or `skills/get`, and it shows a skill as `<server>:<skill>`.
-- Its discover is byte-for-byte the SDK spawn's, and its Skills declaration rides on one request.
-  So neither clientInfo nor a declaration chooses the mode: every client gets `X-MCP-Via`'s
-  default, `mcp`, unless it sends one.
+- All send the `clientInfo` `claude-code`, roots `listChanged`, and form and url elicitation.
+- Interactive Claude Code asks `server/discover`, `prompts/list`, `skills/list`,
+  `resources/list` and `tools/list`, in that order. A skill's `SKILL.md` is read with plain
+  `resources/read`, declaring `tasks` only. It never sends `initialize`, `subscriptions/listen`,
+  `resources/templates/list`, `resources/directory/read` or `skills/get`, and it shows a skill as
+  `<server>:<skill>`.
+- Its discover is the SDK spawn's, and its Skills declaration rides on one request. So neither
+  `clientInfo` nor a declaration chooses the mode: every client gets `X-MCP-Via`'s default, `mcp`,
+  unless it sends one.
 
 ### Known limits
 
@@ -377,8 +382,7 @@ an echo server that answers `server/discover` at 2026-07-28 and declares Skills:
   included. `mcp` resources reach the most clients today; `extension` is newer and has gaps.
 - Untested, and easier said than done: a defined subagent (an agent file with frontmatter) might
   carry its own MCP settings, such as another `X-MCP-Via`. It is for a later test, not a promise.
-- Claude Code and the MCP protocol move fast, and agentgateway 1.8
-  ([#82](https://github.com/kubed-io/quick-mcp/issues/82)) is pending. Either may change this.
+- Claude Code and the MCP protocol move fast, and either may change this.
 
 ## Rules
 
@@ -388,8 +392,8 @@ every preset in DLV-9 keeps its default. DLV-2's values and DLV-12's `listed` or
 `skills`, `prompts`, `agents`, `rules`. The cap (DLV-17) never counts or cuts a rule.
 
 **DLV-19.** `rules/list` lists the plugins' rules in every mode, `local` included. Claude
-Code loads no rules from a plugin (BND-13), so a local install brings none and nothing arrives
+Code loads no rules from a plugin, so a local install brings none and nothing arrives
 twice. DLV-9's table gains the column `rules/list`, which is "the plugins'" in all three rows. The
 table in *Where each kind comes from* gains `rules`: the kb-agents hook, from `rules/list`, in every
-mode. A client whose installed plugins do carry rules, as an Antigravity plugin can (BND-14), and
+mode. A client whose installed plugins do carry rules, as an Antigravity plugin can, and
 that also applies `rules/list`, sees those rules twice. It is the client's to apply one of the two.

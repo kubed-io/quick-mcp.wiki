@@ -1,12 +1,12 @@
 # What a real server pays, from one build: plan
 
-> **History.** Written 2026-11-26 for Dr K. It is the plan of record for #70, built in #73 on
+> **History.** Shipped in 0.5.2. Written 2026-11-26 for Dr K. It is the plan of record for #70, built in #73 on
 > `issue-70`. It changes no requirement. It corrects the
 > [Telemetry Guide](https://github.com/kubed-io/quick-mcp/wiki/Telemetry-Guide)'s "What a real
 > server pays", which [#67's plan](2026-11-26-profiling-cost.md) wrote from figures that crossed
 > builds.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** the Telemetry Guide states only what a same-build A/B measured on a real server, and says
 why a bare server understates the CPU sampler's cost.

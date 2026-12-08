@@ -1,8 +1,12 @@
 # Foundations: the CLI and logging: design
 
-> **History.** Designed for Epic 10. What it asks for lives in the living spec as *(proposed)* rows:
-> [cli](../specs/cli.md) (CLI-1 to CLI-8), [logging](../specs/logging.md) (LOG-1 to LOG-7), CMP-8's
-> `commands` and logging parts, APP-16, CFG-19 and FAC-13.
+> **History.** Designed for Epic 10 (#121). Shipped in 0.9.0 (PR #128). Its requirements are built
+> and live in [cli](../specs/cli.md) (CLI-1 onward), [logging](../specs/logging.md) (LOG-1 onward),
+> [components](../specs/components.md) (CMP-8), [app](../specs/app.md) (APP-16),
+> [config](../specs/config.md) (CFG-19) and [facade](../specs/facade.md) (FAC-13).
+> Since then: `serving` is `server`, `store.url` is `store.engine` beside the `redis` section, and
+> the `tasks`, `openapi` and `health` sections are code arguments or `server.openapi` (0.10.0,
+> CFG-21). Read the body as history; the spec has the present.
 
 A general epic: two independent parts that every server inherits and that share the config
 machinery, released together so each server upgrades once.

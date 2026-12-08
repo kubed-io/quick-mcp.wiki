@@ -1,6 +1,6 @@
 # `server.openapi` and the document in code Implementation Plan
 
-> **History.** Written on 2026-12-04 for sub-issue #153, PR #162: Task 6 of [the config-surface
+> **History.** Shipped in 0.10.0. Written on 2026-12-04 for sub-issue #153, PR #162: Task 6 of [the config-surface
 > plan](2026-12-03-config-surface.md). It includes the parent's ruling that CFG-21 is built in
 > stages across Tasks 5 to 7, the decisions in #153's notes, and what a check against `issue-147`'s
 > code after #156 to #160 found. This file is Task 6's record and overrides that plan's Task 6 text
@@ -10,8 +10,8 @@
 > builds the `openapi` parts of CMP-9, CMP-12 and CFG-20, which keep their tags until Task 7. It
 > overtakes 0.9's `openapi` section, `OpenAPISettings`, its four env vars and flags, and the hook
 > key `openapi`.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** The OpenAPI document has one setting, the boolean `server.openapi` (`OPENAPI`,
 `--openapi`). Its title is the server's name and its description the distribution's summary, with

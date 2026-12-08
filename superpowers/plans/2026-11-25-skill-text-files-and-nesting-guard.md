@@ -1,13 +1,13 @@
 # Skill text files and the nesting guard Implementation Plan
 
-> **History.** Written 2026-11-25 for #37 (quick-mcp#39), in the family of
-> [material delivery](2026-11-24-material-delivery-design.md), after step 4 and before step 5. What
-> it builds is in the living spec: [plugins](../specs/plugins.md) (PLUG-75, PLUG-76), written this
-> round and *(proposed)* until the task that builds each row drops the tag. It also edits PLUG-3,
-> PLUG-18, PLUG-50, PLUG-58 and PLUG-66, and [skills](../specs/skills.md) SKL-9, each in the task
-> that changes the code under it.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **History.** Written 2026-11-25 for #37 (PR #39), after step 4 of [material
+> delivery](2026-11-24-material-delivery-design.md). Shipped in 0.2.0. What it built lives in
+> [plugins](../specs/plugins.md) (PLUG-75, PLUG-76) and [skills](../specs/skills.md) (SKL-9).
+> Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
+> PLUG-77); a `skill://` address behind a gateway prefix is `skill://<target>/...`, not
+> `kb+skill://` (0.9.0, GW-13). Read the body as history; the spec has the present.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** A skill's JSON, YAML, TOML and script files read as text, and rewriters and the gateway
 prefix reach them. A plugin whose namespace would sit inside another plugin's skill is refused when

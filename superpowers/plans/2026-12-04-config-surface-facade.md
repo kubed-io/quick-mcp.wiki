@@ -1,14 +1,14 @@
 # The facade, the CHANGELOG and the docs pointers Implementation Plan
 
-> **History.** Written on 2026-12-04 for sub-issue #155, PR #164: Task 8, the last, of [the
+> **History.** Shipped in 0.10.0. Written on 2026-12-04 for sub-issue #155, PR #164: Task 8, the last, of [the
 > config-surface plan](2026-12-03-config-surface.md). It includes the parent's rulings on #155's
 > decisions D1 to D4, and what a check against `issue-147`'s code after #156 to #163 (the wiki at
 > `625c711`) found. This file is Task 8's record and overrides that plan's Task 8 text where they
 > differ. Built in PR #164. It builds [facade](../specs/facade.md) FAC-14 and FAC-15, settles FAC-1,
-> FAC-2, FAC-11 and FAC-12 to match, drops the last *(proposed)* tags of the epic (CFG-1, and HLT-8
-> but for its tasks entry), and audits the epic's CHANGELOG lines.
-
-> **For agentic workers:** REQUIRED SUB-SKILL: Use skill://superpowers/subagent-driven-development/SKILL.md (recommended) or skill://superpowers/executing-plans/SKILL.md to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> FAC-2, FAC-11 and FAC-12 to match, drops the last *(proposed)* tags of the epic (CFG-1, and HLT-8 but for its tasks
+> entry), and audits the epic's CHANGELOG lines.
+>
+> **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 
 **Goal:** The facade the epic left is pinned by tests and described truly by the spec; a number of
 seconds too large to hold says so; the `[Unreleased]` notes read as the release's; no page of the
