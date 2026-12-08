@@ -90,8 +90,8 @@ does not apply to a given request, which has its own headers; it is for FAC-9's 
 `Readiness`, `RedisSettings`, `ServerSettings`, `Source`, `StoreSettings`, `TelemetrySettings`,
 `config`, `config_schema` and `load_config` on first use. Importing `kubed.mcp`,
 `kubed.mcp.telemetry`, `kubed.mcp.logs`, `kubed.mcp.components`, `kubed.mcp.client` or
-`kubed.mcp.redis`, importing any of those names, writing `config_schema(...)` or calling `load_config(...)`, imports no FastMCP or
-MCP SDK module, so a server's config layer can declare its sections and components and write their
+`kubed.mcp.redis`, importing any of those names, writing `config_schema(...)` or calling
+`load_config(...)`, imports no FastMCP or MCP SDK module, so a server's config layer can declare its sections and components and write their
 schema without loading FastMCP. The first FastMCP-backed name a caller uses imports it. `__all__`
 and `dir(kubed.mcp)` name every export as before, each the same object (FAC-3), and an unknown name
 raises `AttributeError` as in any module. A submodule such as `kubed.mcp.protocol` is reached by
