@@ -31,7 +31,7 @@ entry. Loading a plugin, its namespace, the view, the build and the rewriters ar
 the [plugin layer](plugins.md)'s (PLUG-2 to PLUG-76). Rules follow them as the other kinds do, and
 this area says only what is particular to a rule. What `resources/list` shows, and what each
 `X-MCP-Via` lists, is [delivery](delivery.md)'s (DLV-18, DLV-19). A gateway prefix is the
-[gateway](gateway.md)'s (GW-12). Bundles are [bundles](bundles.md)' (BND-13, BND-14). Matching a
+[gateway](gateway.md)'s (GW-12). Matching a
 path against a glob, and putting a rule in front of a model, are the client's (see *For a client*).
 
 ## Finding rules

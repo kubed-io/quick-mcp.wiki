@@ -1,5 +1,9 @@
 # Bundles
 
+**Status: *(proposed)*; not scheduled.** Nothing in this area is built: `serve_bundles` does not
+exist. It stays as the design for when a server needs local installs. Every row below is
+*(proposed)* and no built row depends on one.
+
 A server's plugins as a Claude Code marketplace the client installs: `marketplace.json` and one
 archive per bundle, served over plain HTTP, built per request from exactly what that request is
 served. The text in an archive is the served text written back into a local plugin's forms. This

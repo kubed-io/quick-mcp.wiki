@@ -53,8 +53,9 @@ three together.
 
 ## Dependencies
 
-**PKG-9.** The runtime dependencies are `fastmcp>=4.2.7,<5` and `pyyaml>=6,<7`, which the plugin
-layer reads frontmatter with. kubed-mcp owns the FastMCP pin: its servers take FastMCP through it and
+**PKG-9.** The runtime dependencies are `fastmcp>=4.2.7,<5`, `pyyaml>=6,<7`, which the plugin
+layer reads frontmatter with, and `pydantic>=2.12,<3`, which the config's sections and its schema
+are built on. kubed-mcp owns the FastMCP pin: its servers take FastMCP through it and
 the [facade](facade.md). The `tasks` extra adds `fastmcp[tasks]` in the same range, and holds the
 `store` extra (PKG-23). The `build` and `test` extras are for the repository's own pipeline and are never needed at runtime.
 
