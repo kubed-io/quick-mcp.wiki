@@ -41,7 +41,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 | `kubed.mcp.skills` | `Skill`, `SkillFileResource`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
 | `kubed.mcp.openapi` | `OpenAPI`, `Param`, `tool` ([openapi](openapi.md), OAS-4, OAS-8) |
 | `kubed.mcp.health` | `HealthComponent` ([health](health.md), HLT-9) |
-| `kubed.mcp.resources` | `Library`, `collection`, `item`, `special`, `Entry`, `Caller`, `NotFound`, `LibraryError`, `RESERVED_SCHEMES`, `libraries_group` ([resources](resources.md)) |
+| `kubed.mcp.resources` | `Library`, `collection`, `item`, `special`, `Entry`, `Caller`, `NotFound`, `LibraryError`, `RESERVED_SCHEMES`, `libraries_group`, `resource_link` ([resources](resources.md)) |
 | `kubed.mcp.queue` | `Inbox` ([queue](queue.md)) |
 | `kubed.mcp.redis` | `Redis`, `RedisSettings` ([redis](redis.md)) |
 | `kubed.mcp.store` | `Engine`, `MemoryEngine`, `RedisEngine`, `STORES`, `Store`, `StoreConflict`, `StoreSettings`, `StoreUnavailable` |
@@ -95,7 +95,8 @@ MCP SDK module, so a server's config layer can declare its sections and componen
 schema without loading FastMCP. The first FastMCP-backed name a caller uses imports it. `__all__`
 and `dir(kubed.mcp)` name every export as before, each the same object (FAC-3), and an unknown name
 raises `AttributeError` as in any module. A submodule such as `kubed.mcp.protocol` is reached by
-importing it. At module level, `kubed.mcp.components` imports only pydantic and the standard
+importing it. `kubed.mcp.resources.resource_link` imports the MCP SDK when it is called, never at
+import, so importing `kubed.mcp.resources` loads no MCP SDK module. At module level, `kubed.mcp.components` imports only pydantic and the standard
 library, `kubed.mcp.telemetry` and `kubed.mcp.logs` each those and the config module, and the
 built-ins' module those, the config module, `kubed.mcp.components`, `kubed.mcp.telemetry`,
 `kubed.mcp.logs` and `kubed.mcp.redis`; it imports `kubed.mcp.health`, which loads anyio, only

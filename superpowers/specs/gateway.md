@@ -51,8 +51,8 @@ invalid header falls to the query parameter, then to no prefix.
 ## Incoming addresses
 
 **GW-4.** An address of a scheme the plugins serve (`skill://`, `prompt://`,
-`agent://`, `rule://`), or *(proposed)* of a [resource library](resources.md)'s scheme (RES-13),
-in `resources/read`, `skills/get`, `rules/get` and `resources/directory/read` is taken before any
+`agent://`, `rule://`), or of a [resource library](resources.md)'s scheme (RES-13), in
+`resources/read`, `skills/get`, `rules/get` and `resources/directory/read` is taken before any
 provider is asked, in this order, so every provider sees the plain address:
 
 1. An address holding an escaped `/`, `%2F` or `%2f`, resolves to nothing, with or without a
@@ -74,10 +74,11 @@ entry or children, whose URIs are structured (GW-8).
 ## Outgoing text
 
 **GW-5.** With a prefix, every address of a scheme the plugins serve (`skill://`,
-`prompt://`, `agent://`, `rule://`), or *(proposed)* of a resource library's scheme (RES-13), in
-text a client reads is written in the gateway's form (GW-13), except where the scheme follows a
-letter, digit, `+`, `-` or `.`, so `myskill://` and another target's `n8n+prompt://` stay as they
-are. It is the last rewriter of every build (PLUG-56), so it runs after the
+`prompt://`, `agent://`, `rule://`), or of a resource library's scheme, in text a client reads is
+written in the gateway's form (GW-13), except where the scheme follows a letter, digit, `+`, `-` or
+`.`, so `myskill://` and another target's `n8n+prompt://` stay as they are. A library's scheme is
+written as `<prefix><scheme>://`, and the library layer writes it into its own indexes and its
+hooks' text (RES-13). It is the last rewriter of every build (PLUG-56), so it runs after the
 server's own and sees their addresses, and no rewriter of the server's sees its output. It runs
 over skill files, command, agent and rule files and folder indexes alike: a folder's `_index.md` and
 `_index.json` are rendered from the request's build and written as text, the URIs in
@@ -86,7 +87,10 @@ gateway.
 
 **GW-6.** The prefix is part of a build's key, beside the generation and the view's key
 (PLUG-55): each (generation, view key, prefix) is built once, and a request with no prefix reuses no
-prefixed build. When more builds are kept than PLUG-55 allows, a prefixed build is dropped first, so
+prefixed build. A prefixed build's key also holds the server's served schemes when it has library
+schemes beyond the plugins', so a library added later is written into the next prefixed build; a
+build with no prefix, and a prefixed build of a server with no library, are keyed as before. When
+more builds are kept than PLUG-55 allows, a prefixed build is dropped first, so
 a client naming prefixes never pushes out a build with none.
 
 **GW-7.** A plugin prompt's rendered text is written with the prefix after its
@@ -107,18 +111,21 @@ says.
 
 **GW-10.** The server's own resources, tools and prompts, those no plugin serves, are
 not rewritten. A server whose own text names its own addresses behind a gateway prefixes them itself
-(GW-11). That holds for the server's own resources registered with plain `mcp.resource`.
-*(proposed)* A resource library's scheme is not one of those: kubed-mcp writes its prefix, in what
-the plugin layer builds as GW-5 says (RES-13) and in a tool result, a tool's description and the
-instructions (RES-14).
+(GW-11). That holds for the server's own resources registered with plain `mcp.resource`, and for
+the text of its own `mcp.prompt` and `mcp.resource`. A resource library's scheme is not one of
+those: kubed-mcp writes a library's addresses, and only those, into a tool result's text, a
+`resource_link`'s `uri` and a tool's description (RES-14), beside what the plugin layer builds as
+GW-5 says (RES-13), so a plugin address in the server's own tool stays as written.
 
 ## For a server's own text
 
 **GW-11.** `kubed.mcp.gateway.prefix()` returns the current request's prefix, resolved
 as GW-2 and GW-3 say, or None, and None outside a request. `kubed.mcp.gateway.prefixed(text,
 prefix)` returns `text` written by GW-5's rule under `prefix`, and `text` unchanged when `prefix` is
-None. `kubed.mcp.gateway.unprefixed(uri, prefix=None)` is its inverse for one address: the plain
-address when `uri` is one of a scheme the plugins serve, *(proposed)* or a library's (RES-13), in
+None. Both helpers take the library schemes of the current request's server, and off a request the
+plugins' alone. `kubed.mcp.gateway.unprefixed(uri, prefix=None)` is its inverse for one address:
+the plain
+address when `uri` is one of a scheme the plugins serve or a library's (RES-13), in
 either of `prefix`'s forms (GW-13), and `uri` unchanged otherwise or when `prefix` is None. It
 resolves no dot segment and refuses no `%2F`, which are GW-4's other
 steps, and GW-4 takes the request's prefix off with it. A `prefix` GW-3 refuses raises `ValueError`

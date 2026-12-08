@@ -158,7 +158,7 @@ destructive and closed-world.
 - Behind a gateway prefix, `read_resource` takes its `uri` as `resources/read` takes one (GW-4).
   Each `list_resources` row's `uri` is written with the prefix as GW-5 writes an address, since a
   gateway rewrites no tool result. The rest of both results is what the request's build serves,
-  prefixed already (GW-5), or the server's own, which is not rewritten (GW-10). *(proposed)* A
+  prefixed already (GW-5), or the server's own, which is not rewritten (GW-10). A
   library's addresses in them are prefixed as RES-14 says.
 
 **DLV-7.** A server that has its own tool named `list_resources` or `read_resource` is refused at

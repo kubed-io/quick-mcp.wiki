@@ -8,7 +8,13 @@
 > ([2026-12-08-resource-libraries-interface](2026-12-08-resource-libraries-interface.md) and
 > [2026-12-08-library-folders](2026-12-08-library-folders.md), *What is left for #179*).
 >
-> **Proposed; not built.**
+> **Built in #179:** RES-11, RES-13 and RES-14, and the library clauses of GW-4, GW-5, GW-10 and
+> GW-11, are no longer *(proposed)*. GW-6 gained the fourth key part, the served schemes, only
+> for a server with library schemes beyond the plugins'; Decided 6 holds as built. `resource_link`
+> lives in `kubed.mcp.resources`. The server's own `mcp.prompt` and `mcp.resource` text stays
+> plain (see *What is left*).
+>
+> **Do not execute: this plan is history.**
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > skill://superpowers/subagent-driven-development/SKILL.md (recommended) or
@@ -615,6 +621,8 @@ and an instructions fn naming `box://inbox/_index.md`, over HTTP with `X-MCP-Res
   (`_EXTENSION_METHODS` is where it would go).
 - **The Resources page** names plain addresses: a page is not a request.
 - **The library miss ERROR log** of #177's final review is still #180's.
+- **The server's own prompt and resource text.** A library address in an `mcp.prompt`'s or an
+  `mcp.resource`'s text stays plain under a prefix (R5): RES-14 lists neither, and GW-10 holds.
 
 ## Questions for the controller
 

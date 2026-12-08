@@ -147,34 +147,40 @@ and an item are always listed. That is for a read that has an effect, such as a 
 a reader its next message (`a2a://inbox/_next`). A listing that consumes nothing reads without
 taking (QUE-13).
 
-**RES-11.** *(proposed)* A tool result may carry a link to a library address. A helper builds it
-from the address with the request's prefix already applied (RES-14), with annotations, and adds
-the same address as text so a client that ignores `resource_link` still has it. The prefix is
-written once, never twice.
+**RES-11.** A tool result may carry a link to a library address.
+`kubed.mcp.resources.resource_link(uri, *, name, title, description, mime_type, annotations)`
+builds it as two blocks: a `ResourceLink` whose `uri` has the request's prefix applied, in every
+served scheme and, for a skill, in the `skill://<target>/` form (GW-13), and a text line
+`<uri>[: <description>]` so a client that ignores `resource_link` still has the address. `name`
+defaults to the plain address less its `<scheme>://`; `annotations` is a mapping or an
+`Annotations`. The prefix is written once, never twice, and off a request `uri` is as given. The
+function imports the MCP SDK when it is called (FAC-11).
 
 **RES-12.** *(proposed)* A library answers completion of its templates' values
 (`completion/complete`) from its hook, for the request's caller (RES-3).
 
 ## The gateway
 
-**RES-13.** *(proposed)* A library's scheme is a scheme the plugins serve, for the gateway's two
-text rules, and kubed-mcp, not the library's author, writes the prefix:
+**RES-13.** A library's scheme is a scheme the plugins serve, for the gateway's two text rules,
+and kubed-mcp, not the library's author, writes the prefix:
 - incoming: GW-4 takes the request's prefix off a read of a library address, so the hook sees the
   plain address;
-- text the plugin layer builds, such as an index of a library's folders: GW-5's rule applies to a
-  library's scheme, in the form GW-13 gives.
+- text the library layer serves: a hook's text (a `str`, or the JSON of a value, never bytes) and
+  both indexes of a folder are written by GW-5's rule, in the form GW-13 gives, in every served
+  scheme, the plugins' included.
 
-**RES-14.** *(proposed)* kubed-mcp writes the request's prefix into every library address in what
-the server sends, by one rewriter and GW-5's matching rule (an address is rewritten only where its
-scheme doesn't follow a letter, digit, `+`, `-` or `.`, and one already prefixed is not prefixed
-again, GW-13), because a gateway rewrites no tool result (DLV-6):
-- in a tool result's text content, in a `resource_link`'s `uri` and in each `list_resources` row's
-  `uri`;
-- in a tool's description and in the server's instructions.
+**RES-14.** kubed-mcp writes the request's prefix into every library address in what the server
+sends, by GW-5's matching rule (an address is rewritten only where its scheme doesn't follow a
+letter, digit, `+`, `-` or `.`, and one already prefixed is not prefixed again, GW-13), because a
+gateway rewrites no tool result (DLV-6). Library schemes only, in what the tools send:
+- in a tool result's text content and in a `resource_link`'s `uri`;
+- in a tool's description, on the copy `tools/list` serves.
 
-A structured address in a protocol result (`resources/list`, `resources/templates/list`,
-`resources/read`'s `uri` and `skills/get`) is never prefixed, since the gateway writes it itself
-(GW-8). `kubed.mcp.gateway.prefixed`, `unprefixed` and `prefix()` (GW-11) treat a library's
+`list_resources` rows and the server's instructions are written by DLV-6 and DLV-11. A result's
+`structured_content` is not written, and neither are the server's own `mcp.prompt` and
+`mcp.resource` text. A structured address in a protocol result (`resources/list`,
+`resources/templates/list`, `resources/read`'s `uri`, `skills/get` and the rows of
+`resources/directory/read`) is never prefixed, since the gateway writes it itself (GW-8). `kubed.mcp.gateway.prefixed`, `unprefixed` and `prefix()` (GW-11) treat a library's
 scheme as a plugin scheme.
 
 ## Docs
