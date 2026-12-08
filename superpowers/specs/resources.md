@@ -138,14 +138,14 @@ one, names its `_index.md`, and runs the collection hook once (SKL-18). The name
 
 **RES-9.** A library's resources are served and listed by DLV's rules for the server's own
 resources (DLV-6, DLV-8). Every listed node with no variable is a row of `resources/list`, and so
-of `list_resources`: each collection, each listed special, and each fixed item, one with no
-variable and no collection (`flow://schema`), so that it is findable. A collection's row is
+of `list_resources`: each collection, each listed special, and each item with no variable
+(`flow://schema`), under a collection or not, so that it is findable. A collection's row is
 spelled as a folder's child row is in a folder read or index (SKL-18): the folder's URI with no
 trailing slash, `mail://inbox`, with `inode/directory`; a plugin folder is never a row of its own,
 and a read of a collection's bare address is the folder miss that names its `_index.md`. A row's
 media type is the one its node declares, and a node that declares none lists none. Every listed
 node with a variable is a row of `resources/templates/list`, in FastMCP's spelling of its address
-(`{+path}` for `{path*}`), a collection with a variable (`mail://{owner}/files`) included, with
+(`{path*}` for `{+path}`), a collection with a variable (`mail://{owner}/files`) included, with
 `inode/directory`. Items are not listed one by one: they come through the collection's index
 (RES-8) or their template. Rows and templates are made from the declarations alone, in the order
 the libraries were added and then declared: no hook runs for a listing. `X-MCP-Listed`,
@@ -172,13 +172,17 @@ function imports the MCP SDK when it is called (FAC-11).
 the request's caller (RES-3). A template's values come from the folder of its nearest collection
 (RES-8), the rows that match the template, read for the caller, with the template's other
 variables filled in from the request's other values and each value kept only when it starts with
-what is typed so far, in the folder's order, none repeated. Only that collection's hook runs: no
-item or special hook does, so completion consumes nothing and shows nothing the listing hides. An
+what is typed so far, in the folder's order, none repeated, at most 100 of them with `total` and
+`hasMore` when there are more. Only that collection's hook runs: no
+item or special hook does, so completion consumes nothing, and it shows nothing the listing hides: a template FastMCP's
+visibility hides for the caller completes nothing, as in FastMCP's own handler. An
 unlisted special, a template under no collection (`a2a://tasks/{task_id}`), an argument the
 template does not have, and a collection whose own variables are not all given complete nothing:
 the answer is empty. A `ref.uri` carrying a gateway prefix is taken as GW-4 takes an address. A
 reference that is not a library's template goes to the server's own completion handler, which
-keeps every other reference, set before or after the first library.
+keeps every other reference, set before or after the first library. The answer is a dict, as the
+SDK's runner returns FastMCP's own, so an `AuthMiddleware` added before the first library can empty
+it; middleware added after the first library does not see a library's completions.
 
 ## The gateway
 
@@ -216,4 +220,5 @@ that has a library (DOC-6): a table of each library's scheme, class and first do
 a section per scheme with the class's own docstring, never a base's, and a table of every node, an
 unlisted special included and marked so, with its address in the listing's spelling, its kind, its
 media type and what it does. Library completion is answered by kubed-mcp's middleware, with the
-request's caller, before FastMCP's one completion handler (RES-12).
+request's caller, before FastMCP's one completion handler (RES-12). Middleware added after the
+first library does not see its completions.
