@@ -66,7 +66,7 @@ lowercased, no `header_prefix` alias applied), `client_info` (the raw clientInfo
 gateway prefix, GW-2). The resolved client is a field #175 may add. A library filters what it lists
 and reads by its own rules, such as the caller's own header, and a second request resolved
 differently may see a different listing. A hook raises `NotFound`, or returns `None`, for a URI it
-has nothing at. Variables are passed by keyword, named exactly as in the path.
+has nothing at, and `NotFound("reason")` says why (RES-24). Variables are passed by keyword, named exactly as in the path.
 
 **RES-4.** Libraries are the entry-point group `resources.<project>.kubed.io` (ENT-2), where
 `<project>` is the server's own name, lowercased, with each run of characters outside `a-z`, `0-9`,
@@ -129,7 +129,8 @@ never at a lookup, and nothing is kept between reads.
   `_manifest`. A hook that returns one fails its read.
 - A hook that raises anything but `NotFound` is logged at error, and the read answers
   `Internal server error`, never the hook's text. A hook that raises `NotFound` or returns `None`
-  has no folder there, and a library's miss, an index's included, is logged at debug.
+  has no folder there, its reason in the miss when it gave one (RES-24), and a library's miss, an
+  index's included, is logged at debug.
 
 A library's folders are served by `resources/directory/read` as a skill's are. With its first
 library the server registers the extension `io.kubed/resources`, whose setting is `directoryRead:
@@ -197,8 +198,8 @@ it; middleware added after the first library does not see a library's completion
 and kubed-mcp, not the library's author, writes the prefix:
 - incoming: GW-4 takes the request's prefix off a read of a library address, so the hook sees the
   plain address;
-- text the library layer serves: a hook's text (a `str`, or the JSON of a value, never bytes) and
-  both indexes of a folder are written by GW-5's rule, in the form GW-13 gives, in every served
+- text the library layer serves: a hook's text (a `str`, a text content it returns (RES-23), or the
+  JSON of a value, never bytes) and both indexes of a folder are written by GW-5's rule, in the form GW-13 gives, in every served
   scheme, the plugins' included.
 
 **RES-14.** kubed-mcp writes the request's prefix into every library address in what the server
@@ -249,7 +250,7 @@ not logged.
 **RES-20.** *(proposed)* A value of `wait` that is not a duration is ignored: the read answers at
 once, as one with no wait, and it is logged once at warning, as DLV-5 logs an input's invalid
 value, naming `query parameter wait` and the value cut to 64 characters. On an item with no
-`waits`, `wait` is no known parameter and is dropped as any other query on a library address is.
+`waits`, `wait` is no known parameter, and the read is RES-25's miss.
 
 **RES-21.** *(proposed)* A wait holds its one request and nothing else. A cancelled request stops
 waiting at once, and the awaitable is cancelled so the library releases what it held; a server that
@@ -259,28 +260,51 @@ library's is.
 
 ## Library gaps
 
-**RES-22.** *(proposed)* An `Entry` takes `meta`, a dict of extra data for its row:
+**RES-22.** An `Entry` takes `meta`, a dict of extra data for its row:
 `Entry(path, ..., meta={...})`. A row in `_index.json` and in `resources/directory/read` carries it
-as the resource's `_meta`; `_index.md` never does (RES-8). Each key is namespaced by the library
-that writes it, a reverse-domain name with the library's own key, as `io.kubed/agent` is for
-agents, so a key never clashes with kubed-mcp's own. A key not so namespaced, or a `meta` that is
-not JSON-serializable, fails the hook's read as an `Entry` with a bad path does.
+as the resource's `_meta`; `_index.md` never does (RES-8), and an empty `meta` is none. Each key is
+in the library's own namespace: `<prefix>/<name>`, MCP's `_meta` key form, with a reverse-domain
+prefix of two labels or more, such as `com.example.notes/pinned`. Refused, with a `ValueError`
+`Entry '<path>' meta: <why>` when the `Entry` is made:
+- a key with no prefix or a one-label one (`pinned`, `notes/pinned`), or not MCP's key form;
+- a key under `io.kubed/`, kubed-mcp's own (`io.kubed/agent`), compared in lowercase;
+- a key whose prefix has a label `mcp` or `modelcontextprotocol`, in any place: MCP's;
+- a `meta` that is not a dict, or not JSON (a set, `NaN`).
 
-**RES-23.** *(proposed)* An item hook may return a `ResourceContent` or a `ResourceResult`, and
-kubed-mcp serves it as given: its own media type, not the node's declared one. A `bytes` or `str`
-return is still served with the node's type. A text content has its addresses prefixed as every
-library's text does (RES-13).
+A hook that makes such an `Entry` fails its read as one with a bad path does (RES-8). Under a
+gateway prefix `_index.json` is written as every index is (RES-13), its `_meta` values included;
+the rows of `resources/directory/read` are not (RES-14).
 
-**RES-24.** *(proposed)* `NotFound("reason")` raised by a collection or an item hook answers the
-read as a miss that carries the reason: `Resource not found: '<uri>': <reason>`. `NotFound()` with
-no message answers `Resource not found: '<uri>'` as before. Any other exception is unchanged
-(RES-8). A reason is written for the caller, as it is returned to them.
+**RES-23.** An item or special hook may return a `ResourceContent` or a `ResourceResult` (from
+`fastmcp.resources`), and kubed-mcp serves it as given: its own media type, not the node's declared
+one, and its `_meta`, every content of a result. Any other value is served as before, with the
+node's type. A text content has its addresses prefixed as every library's text does (RES-13), on a
+copy: what the hook returned is never changed, so a library may return one it keeps.
 
-**RES-25.** *(proposed)* A read of a library address that carries a query is a miss naming the
-address: `Resource not found: '<uri>': a library address takes no query`, and no hook runs. A
-query the item declares is not a miss: `?wait=` on a waiting item (RES-16 to RES-21) is read as
-those rows say. The check is made after the prefix is taken off (RES-13), so a prefixed address
-and a plain one answer alike.
+**RES-24.** `NotFound("reason")` raised by a hook, a collection's, an item's or a special's, answers
+the read as a miss that carries the reason after `: `:
+- `Resource not found: '<uri>': <reason>` for `resources/read` of an item, a special, a
+  collection's own address or one of its indexes, and so for the `read_resource` tool (DLV-6);
+- `Directory not found: <reason>` for `resources/directory/read` (SKL-14).
+
+`NotFound()` and `NotFound("")` answer the plain miss as before: their `reason` is None. The miss
+is still `-32602`, with `data` `{"uri": <uri>}` on a read, and is logged at debug. Behind a gateway
+it names the address as sent (GW-4). A reason is a clause after `: `, and a folder's hint (SKL-18) a
+sentence after `. `: the two never meet, since a collection that gives a reason has no folder there.
+A reason is written for the caller, who reads it as given, unprefixed. Any other exception a hook
+raises is logged at error with its traceback and answers `-32603` `Internal server error`, never
+its text (RES-8), an item's and a special's as a collection's, whatever `mask_error_details` is.
+
+**RES-25.** A read of a library address that carries a query, `?` and what follows it, an empty one
+included, is a miss naming the address, and no hook runs:
+`Resource not found: '<uri>': a library address takes no query`. That holds for an item, a
+special, a fixed item, a collection's own address and its indexes, and for the `read_resource`
+tool; `resources/directory/read` of a folder with a query answers
+`Directory not found: a library address takes no query`. A fragment is not a query, and a query on
+another scheme, the server's own resource's included, is that resource's. The check is made after
+the prefix is taken off (RES-13), so a prefixed address and a plain one answer alike, each named as
+sent. No node declares a query yet: once RES-16 to RES-21 are built, a query the item declares,
+`?wait=` on a waiting item, is read as those rows say and is no miss.
 
 ## Docs
 

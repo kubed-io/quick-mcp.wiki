@@ -150,7 +150,9 @@ interface comes from real use.
 ## Decided (Dr K, 12-09)
 
 Epic 11 is built. A second caller that serves images (selenium-flow, #280) wanted four more
-things of it. Spec rows: RES-22 to RES-25, *(proposed)*; issue: see Epic 11 (#176).
+things of it. Spec rows: RES-22 to RES-25, *(proposed)*; issue: see Epic 11 (#176). Built in #194:
+the rows say what was settled, the `_meta` key rule, the miss texts and where a declared query
+will be let through.
 
 - **Rich folder rows.** `Entry` gains extra data, `meta`, that lands in each `_index.json` row's
   `_meta` (and in `resources/directory/read`), not in `_index.md`, so a row carries detail beyond

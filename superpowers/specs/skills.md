@@ -125,7 +125,9 @@ resources, sorted by URI. The manifest and the indexes are never children.
 
 **SKL-13.** `Folders` is the contract a provider meets to have folders: an async
 `children(uri) -> list[dict] | None`, the children of the folder at `uri` as wire `Resource`
-dicts, or None when the provider has no folder there. `EntryOnlySkillProvider` meets it, and so
+dicts, or None when the provider has no folder there. A provider may raise
+`kubed.mcp.resources.NotFound("reason")` in place of None, for the miss to say why (RES-24), as a
+library's does. `EntryOnlySkillProvider` meets it, and so
 does a library's `LibraryProvider` (RES-8). The extension (SKL-21) and `NameTheIndex` (SKL-18) ask
 every provider in `server.providers` that has one, per request, and take the first answer that is
 not None.
@@ -134,7 +136,8 @@ not None.
 and returns `{"resultType": "complete", "resources": [...]}`, a page of at most 100 children, with
 `nextCursor` while more remain. It matches `uri` as GW-4 leaves it: less the request's prefix, its
 dot segments resolved. A `uri` that names no folder, a file's or one with a trailing slash included,
-fails with `-32602` and `Directory not found`. A `cursor` is the decimal offset of a child, from 1
+fails with `-32602` and `Directory not found`, then `: <reason>` when the provider gave one
+(SKL-13, RES-24). A `cursor` is the decimal offset of a child, from 1
 to one less than the number of children; any other fails with `-32602` and
 `Invalid directory cursor` (SEP-2640: *Directory Listing*).
 
@@ -156,7 +159,9 @@ one folder's direct children, for browsing. Neither is a file of the skill (SKL-
 
 **SKL-18.** A folder serves no content. `resources/read` of a folder URI fails as a missing URI
 does, `-32602` with `data` `{"uri": <uri>}`, and `NameTheIndex` makes the message name the index:
-`Resource not found: '<uri>'. <uri> is a folder: read <uri>/_index.md to list it.` On the server,
+`Resource not found: '<uri>'. <uri> is a folder: read <uri>/_index.md to list it.` A provider that
+has no folder there and gives a reason (SKL-13) answers the plain miss with it,
+`Resource not found: '<uri>': <reason>` (RES-24), and no hint. On the server,
 `read_resource` raises `FolderNotFound`, whose `miss` is what a tool that reads resources for a
 client says: `no resource at '<uri>'. ` and the same hint.
 
