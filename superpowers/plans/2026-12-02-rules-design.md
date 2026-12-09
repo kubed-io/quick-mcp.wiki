@@ -6,6 +6,8 @@
 > (GW-12) and [telemetry](../specs/telemetry.md) (TEL-28). The plan is
 > [2026-12-02-rules.md](2026-12-02-rules.md). Its bundle translation (BND-13, BND-14) was never
 > built: see [bundles](../specs/bundles.md), proposed and not scheduled.
+> Call 12 (a namespace's folder is its whole namespace) is overtaken 12-09 by the
+> [namespace-folders design](2026-12-09-namespace-folders-design.md) (RUL-19).
 
 ## Why
 

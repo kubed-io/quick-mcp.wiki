@@ -677,10 +677,21 @@ indexes are never listed (DLV-8).
 directly below it, a namespace or a leading part of one included, sorted by URI. A folder's row is
 `inode/directory`, named its path below the scheme; a leading part above every namespace it holds
 is described `A folder of prompts in <that path>` (`agents`, `rules`), and every other folder as
-PLUG-68 says. A file and a folder at one address are listed by the file's row, and both read. A
-leading part's index is rendered and rewritten with the build (PLUG-56): its `Site` (PLUG-57) is
-the first admitted plugin with a file below it, `path` that plugin's namespace folder's, and that
-plugin owns the folder for a read's labels.
+PLUG-68 says. A leading part's index is rendered and rewritten with the build (PLUG-56): its
+`Site` (PLUG-57) is the first admitted plugin with a file below it, `path` that plugin's namespace
+folder's, and that plugin owns the folder for a read's labels.
+
+A file and a folder never share an address. When a plugin enters a set (PLUG-50), it is refused
+(PLUG-3) when, against a plugin already in the set:
+- a folder its files make, a namespace or a leading part of one included, is the address of a file
+  that plugin serves: `folder <uri> is a file of plugin <name>`;
+- a file it serves is at the address of a folder that plugin's files make:
+  `file <uri> is a folder of plugin <name>`.
+
+The plugins in the set are checked in the order they entered it, the first direction before the
+second, as PLUG-76 checks. A plugin whose own files make a file and a folder at one address is
+refused the same way, naming itself. So a plugin under `kit/x.md` and one under `kit` serving
+`commands/x.md` never share a set: whichever enters second is refused, whatever the view admits.
 
 **PLUG-81.** *(proposed)* A reader finds every prompt, agent or rule under a first segment by
 reading `<scheme>://<first segment>/_index.json` and descending each `inode/directory` row. That
@@ -702,9 +713,12 @@ then read as JSON: an object whose values are strings or `null`. `null` and `""`
 given (PLUG-26). Of a repeated `arguments` the first is read. A rendered read fails with
 `-32602`, `data` `{"uri": <uri as sent>}`, and the message:
 - `Cannot render '<uri>': ?arguments= is not a JSON object of strings`, for any other value;
-- `Cannot render '<uri>': <message>`, with the message `prompts/get` fails with for those
-  arguments (`Missing required arguments: <names>`, a reader's own), and with the
-  missing-argument message when the render asks for input;
+- `Cannot render '<uri>': missing <names>`, for a required argument not given, its names
+  `, `-joined in the order the prompt declares them, checked before the prompt renders. A render
+  that asks for input (an input-required result) fails the same way: a resource read is not
+  interactive;
+- `Cannot render '<uri>': <message>`, with the message `prompts/get` fails with for any other
+  reason, a reader's own check included;
 - `Cannot render '<uri>': it renders more than user text: get it with prompts/get`, for a result
   holding a content that is not text or a message that is not `user`;
 - `Resource not found: '<uri>': a prompt address takes only ?arguments=`, for an empty query or
@@ -717,3 +731,17 @@ made per read, never kept in a build, and never listed.
 address with `{?arguments}` (RFC 6570): `prompt://kit/greet.md{?arguments}`. It is in no
 `resources/templates/list`. Behind a gateway prefix it is written as `_index.json`'s other text is
 (GW-5), and in `resources/directory/read` it is not (GW-8).
+
+**PLUG-85.** *(proposed)* A prompt's and an agent's resource address is in `_meta` wherever the
+prompt or the agent is listed or got:
+- each `prompts/list` row has `_meta["io.kubed/prompt"]` with `uri`, its `prompt://` address
+  (PLUG-66), and `uriTemplate` (PLUG-84);
+- each `agents/list` card has `_meta["io.kubed/agent"]` with `uri`, its `agent://` address, and
+  `agents/get`'s `_meta["io.kubed/agent"]` (PLUG-31, PLUG-33) gains the same `uri`.
+
+So the rows of PLUG-69 and PLUG-70 hold `uri` too, the same as the row's own: PLUG-69's object is
+the one `prompts/list` carries, and PLUG-70's is `agents/get`'s. A server's own prompt, which no
+plugin serves, has no `io.kubed/prompt`. A `uri` there is a structured address, as an agent's
+`skills` are (GW-8): never prefixed in `prompts/list`, `agents/list`, `agents/get` and
+`resources/directory/read`, and written in GW-13's form in `_index.json`, which is text (GW-5).
+A renamed agent's `uri` is its served name's address (PLUG-66).

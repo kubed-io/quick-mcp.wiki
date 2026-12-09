@@ -2,11 +2,12 @@
 
 > **History.** Proposed 2026-12-09, Dr K, from two gaps another session found on Claude Code
 > 2.1.332. Nothing is built. Its rows are *(proposed)* in the living spec:
-> [plugins](../specs/plugins.md) PLUG-79 to PLUG-84, [rules](../specs/rules.md) RUL-19,
+> [plugins](../specs/plugins.md) PLUG-79 to PLUG-85, [rules](../specs/rules.md) RUL-19,
 > [gateway](../specs/gateway.md) GW-14 and [delivery](../specs/delivery.md) DLV-21. Part of
 > Epic 11 (#176). It overtakes call 9 of
 > [prompts and agents as resources](2026-11-24-prompts-and-agents-as-resources.md) and call 12 of
-> the [rules design](2026-12-02-rules-design.md), once built.
+> the [rules design](2026-12-02-rules-design.md), once built. Dr K answered its five open questions
+> on 12-09: see *Decided, Dr K, 12-09*.
 
 ## Goal
 
@@ -161,7 +162,8 @@ A raw JSON query sent by FastMCP's client arrives partly percent-encoded
 | PLUG-69, PLUG-70 | a reader walks from `<scheme>://<namespace>/_index.json` | extended: it walks from the first segment (PLUG-81); `_meta["io.kubed/prompt"]` gains `uriTemplate` (PLUG-84) |
 | PLUG-71 | `prompts/get`, `agents/get`, `agents/list` unchanged | kept |
 | PLUG-72, PLUG-77, RUL-14 | `prompt://`, `agent://`, `rule://` reserved, singular | kept |
-| PLUG-76 | a namespace never sits inside another plugin's skill | kept: skills only, and `skill://` gains no folder |
+| PLUG-76 | a namespace never sits inside another plugin's skill | kept: skills only, and `skill://` gains no folder; PLUG-80 refuses a file and a folder at one address the same way (Dr K, 12-09) |
+| PLUG-30, PLUG-31, PLUG-33 | `agents/list` cards; `agents/get`'s `_meta["io.kubed/agent"]` | extended: the card gains `_meta["io.kubed/agent"].uri`, and `agents/get`'s object gains `uri` (PLUG-85, Dr K, 12-09) |
 | prompts-as-resources plan, call 9 | "Without a plugin under `kit` that serves a prompt, `prompts://kit` is no folder." | overtaken by PLUG-79, same reason as PLUG-68 |
 | **RUL-10**, rules design call 12 | "`rule://grafana` is one only when a plugin under exactly `grafana` serves a rule"; clients find rules through `rules/list` | **changed** by RUL-19, so RUL-10's "as a folder of prompts is" stays true: one folder rule for the three file schemes. `rules/list` stays the way to find rules |
 | SKL-8 to SKL-10 | skills listed, read by URI | kept |
@@ -173,7 +175,7 @@ A raw JSON query sent by FastMCP's client arrives partly percent-encoded
 | DLV-6 | `read_resource` returns what `resources/read` returns; a miss is a tool error | kept; DLV-21 names the rendered read |
 | DLV-9, DLV-10 | hiding is unlisting; every file reads in every mode | kept: the rendered read answers in every mode, under the view |
 | **GW-4** | step 1: `%2F` anywhere resolves to nothing | **changed** by GW-14: in the path only. Why: an argument value with `/` (a path, a URL) is percent-encoded by most clients; the step guards a path, and step 3 is already path-only |
-| GW-5, GW-8 | indexes are text and prefixed; directory rows structured, never prefixed | kept for the new folders |
+| GW-5, GW-8 | indexes are text and prefixed; directory rows and an agent's `_meta` `skills` structured, never prefixed | kept for the new folders, and for PLUG-85's `uri` in `_meta`: structured in protocol results, prefixed in `_index.json` |
 | GW-7 | a prompt's rendered text is prefixed after its arguments | kept: the rendered read is that text |
 | GW-10, GW-13, #195 | tool text carries the prefix in GW-13's form | kept: a rendered read through `read_resource` is written as any |
 | RES-2, RES-8, RES-22 | a library declares its tree; `_`-names are kubed-mcp's | kept: libraries are not derived from paths |
@@ -184,7 +186,7 @@ A raw JSON query sent by FastMCP's client arrives partly percent-encoded
 | BND-3, BND-6 *(proposed)* | a bundle per first segment; later segments as folders | aligned: the same tree |
 | kb PRM-63, kb INS-19 | `prompt://<library>` only with the main plugin's prompt | downstream text to update; kb's instructions may point at `prompt://<library>/_index.md` |
 
-## Decided (proposed, for Dr K)
+## Decided
 
 ### 1. Which folders exist
 
@@ -213,8 +215,9 @@ A raw JSON query sent by FastMCP's client arrives partly percent-encoded
 - A leading part's index is rendered and rewritten with the build (PLUG-56). Its `Site` is the
   first admitted plugin with a file below it, and `path` is that plugin's own namespace folder's
   (PLUG-80). The same plugin owns it for a read's labels (`_Build.owners`).
-- A file and a folder at one address (a namespace segment `x.md` beside a file `x.md`): the
-  parent lists the file's row, as the code does today; both still read. Open question 4.
+- A file and a folder never share an address (a namespace segment `x.md` beside a file `x.md`):
+  the plugin entering second is refused, as PLUG-76 refuses a namespace inside a skill
+  (PLUG-80; Dr K, 12-09). The code keeps the file's row today.
 
 ### 3. `skill://` keeps its own rule
 
@@ -227,7 +230,7 @@ SKL-11 stays: `skill://superpowers` is no folder in kubed-mcp. Three reasons:
 - **MCP leaves it open.** SEP-2640 calls the prefix "server-chosen"; it shows the skill root and
   its subfolders as directories, not the prefix.
 
-Open question 1 asks whether a server without its own (selenium-flow) should get them.
+Dr K, 12-09: kept, for every server, selenium-flow included.
 
 ### 4. How a client finds a prompt or an agent
 
@@ -242,6 +245,9 @@ Open question 1 asks whether a server without its own (selenium-flow) should get
   subfolder miss. Until it does, a new folder row is a row it drops: nothing breaks.
 - PLUG-69 and PLUG-70's "walk from `<scheme>://<namespace>`" becomes "from the first segment"
   (PLUG-81).
+- A client that lists needs no walk: each `prompts/list` row and each `agents/list` card carries
+  its address in `_meta`, `io.kubed/prompt.uri` and `io.kubed/agent.uri`, and so does `agents/get`
+  (PLUG-85; Dr K, 12-09). The hook, which reads only resources, still walks.
 
 ### 5. Listing and the gateway
 
@@ -274,9 +280,10 @@ Open question 1 asks whether a server without its own (selenium-flow) should get
 - **Errors**, each `-32602` with `data` `{"uri": <uri as sent>}`:
   - a value that is not a JSON object of strings or nulls:
     `Cannot render '<uri>': ?arguments= is not a JSON object of strings`;
-  - what `prompts/get` refuses (a missing required argument, a dialect's own check):
-    `Cannot render '<uri>': <its message>`; an input-required result from the render is refused
-    the same way, with the missing-argument message;
+  - a required argument not given: `Cannot render '<uri>': missing <names>`, checked before the
+    render, whatever a dialect's own message. A render that asks for input fails the same way: a
+    resource read is not interactive (Dr K, 12-09);
+  - anything else `prompts/get` refuses: `Cannot render '<uri>': <its message>`;
   - a result that does not flatten: `Cannot render '<uri>': it renders more than user text: get
     it with prompts/get`;
   - any other query on a prompt file, alone or beside `arguments`, and an empty one:
@@ -303,6 +310,9 @@ Open question 1 asks whether a server without its own (selenium-flow) should get
   takes the leading parts' rows; the `Site` and owner of a leading part.
 - `_Files._get_resource`: split the query off a `prompt://` file's address; validate; call
   `server.render_prompt`; flatten. Folders, indexes and other schemes keep missing on a query.
+- `plugins._enter` (or `_carry`): the file-and-folder refusal, beside PLUG-76's check.
+- The prompts provider and the agents extension: `uri` in `prompts/list`, `agents/list` and
+  `agents/get` `_meta`.
 - `gateway`: the `%2F` check on the path alone.
 - Tests through `add_plugin` and a `Client`: the probe's table, a two-segment and a three-segment
   namespace, a view that admits one of two plugins below a leading part, a gateway prefix, a kb-
@@ -314,31 +324,37 @@ Open question 1 asks whether a server without its own (selenium-flow) should get
   namespace's authority is its first segment; a root has no authority, and `kb+prompt:///…` is a
   form no gateway rule names (GW-13). It would also be a second listing of every namespace beside
   `resources/list`, which DLV-8 governs. Not taken.
-- **`_meta` on `prompts/list` rows** (`io.kubed/prompt.uri`). Solves discovery for a client that
-  calls `prompts/list`, but not for the hook, which reads only resources. Cheap and additive: open
-  question 2.
+- **`_meta` on `prompts/list` rows** (`io.kubed/prompt.uri`) instead of folders. Solves discovery
+  for a client that calls `prompts/list`, but not for the hook, which reads only resources. Taken
+  beside the folders, not instead of them (PLUG-85; Dr K, 12-09).
 - **Relying on `prompts/get`.** It renders, but the hook cannot call it, and a model behind
   `X-MCP-Resources: off` has only `read_resource`. The rendered read is that same call by address.
 - **Per-argument queries** (`?topic=x`, `{?topic,url}`). RFC 6570-native and completable, but no
   no-argument render, and a clash with kb's free-text `arguments`. Not taken.
 - **A resource template per prompt** in `resources/templates/list`. A listing of every prompt,
   against DLV-8's default. Not taken.
-- **Elicitation on the read.** MCP allows an `InputRequiredResult` on `resources/read`. kb
-  elicits on `prompts/get` (PRM-53). Not this round: open question 3.
-- **Namespace folders for `skill://` too.** Shadows kb's own library indexes (Decided 3). Open
-  question 1.
+- **Elicitation on the read.** MCP allows an `InputRequiredResult` on `resources/read`, and kb
+  elicits on `prompts/get` (PRM-53). Not taken: a resource read is not interactive (Dr K, 12-09).
+- **Namespace folders for `skill://` too.** Shadows kb's own library indexes (Decided 3). Not
+  taken (Dr K, 12-09).
+- **A file's row winning over a folder at one address**, as the code does today. Not taken: the
+  plugin is refused (Dr K, 12-09).
 
-## Open questions for Dr K
+## Decided, Dr K, 12-09
 
-1. **`skill://` namespace folders.** Keep SKL-11 (default), or serve `skill://<first>` and its
-   leading parts where no other provider answers, for a server like selenium-flow?
-2. **A name-to-address hint.** Add `_meta["io.kubed/prompt"] = {"uri": …}` to each `prompts/list`
-   row (and the agent card)? Not needed by the hook; helps a client that lists prompts.
-3. **Elicitation.** Should a rendered read with a missing required argument return the
-   input-required result `prompts/get` returns on a 2026-07-28 connection (kb PRM-53), instead of
-   failing?
-4. **A file and a folder at one address** (namespace `kit/x.md` beside a file `x.md` under `kit`):
-   keep the file's row as today, or refuse the plugin at set entry, as PLUG-76 refuses a namespace
-   inside a skill?
-5. **Rules.** RUL-19 brings `rule://` along, overtaking the rules design's call 12, so the three
-   file schemes share one folder rule. Confirm, or keep rules as they are.
+The five open questions, answered:
+
+1. **`skill://` namespace folders: no.** SKL-11 stays, on every server (Decided 3).
+2. **The address in `_meta`: yes.** Each `prompts/list` row has `_meta["io.kubed/prompt"]` with
+   `uri` and `uriTemplate`; each `agents/list` card has `_meta["io.kubed/agent"]` with `uri`, and
+   `agents/get`'s object gains it, so the rows of PLUG-69 and PLUG-70 carry it too. Structured,
+   never prefixed in a protocol result, as an agent's `skills` are (GW-8); prefixed in
+   `_index.json` (GW-5) (PLUG-85).
+3. **A missing required argument fails the read:** `-32602`,
+   `Cannot render '<uri>': missing <names>`. Never input-required: a resource read is not
+   interactive (PLUG-83).
+4. **A file and a folder at one address refuse the plugin**, as PLUG-76 refuses a namespace inside
+   a skill: `folder <uri> is a file of plugin <name>`, `file <uri> is a folder of plugin <name>`
+   (PLUG-80).
+5. **`rule://` gets the same folders** (RUL-19). Call 12 of the rules design is overtaken; its
+   History says so.
