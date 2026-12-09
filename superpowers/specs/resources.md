@@ -246,16 +246,17 @@ resource row and has a template row beside it, `notes://current{?wait}`. Complet
 listed spelling and gives nothing for `wait`. The template a read is matched against is the path
 alone, so `wait` never reaches a hook as a variable.
 
-**RES-18.** A read with a wait calls the waits hook. On `None` it answers at once, as a read with
-no wait does. Otherwise it waits for the awaitable, the end of the wait or the server's stop,
-whichever is first, then runs the item's read for the same caller and answers with what that read
-returns, the value as it is after the wait. The answer does not say whether the wait ended. A
-`NotFound` from the waits hook or its awaitable is the miss with its reason (RES-24) at once, and
-the read does not run; one from the read after the wait is that read's miss. Any other exception
-from the waits hook or its awaitable, or a hook that returns anything but `None` or an awaitable
-(a bound `event.wait` rather than `event.wait()`), is logged at error with its traceback and
-answers `-32603`, and the read does not run: a library's fault is never hidden behind a stale
-value.
+**RES-18.** A read with a wait calls the waits hook. On `None` it answers at once, as a read with no
+wait does. Otherwise it waits for the awaitable, the end of the wait or the server's stop, whichever
+is first, then runs the item's read for the same caller and answers with what that read returns, the
+value as it is after the wait. The one wait covers the hook as well: an `async def` hook that awaits
+the change itself, rather than returning it, ends at the same end of the wait or stop. The answer
+does not say whether the wait ended. A `NotFound` from the waits hook or its awaitable is the miss
+with its reason (RES-24) at once, and the read does not run; one from the read after the wait is
+that read's miss. Any other exception from the waits hook or its awaitable, or a hook that returns
+anything but `None` or an awaitable (a bound `event.wait` rather than `event.wait()`), is logged at
+error with its traceback and answers `-32603`, and the read does not run: a library's fault is never
+hidden behind a stale value.
 
 **RES-19.** A wait is cut to a cap, in seconds, and the read is still answered. The cap is the
 library's `wait_cap`, 30 unless the library sets another, read from the class: an `int` or a
