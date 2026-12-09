@@ -228,11 +228,13 @@ plugin scheme.
 method of the library with the item hook's shape, `(self, caller, <the path's variables, in path
 order>)`, run for the same caller. It returns `None`, when the value is not in a waiting state, or
 an awaitable that finishes when the value changes. An `async def` hook is awaited once for that
-value; a plain one's return value is taken as it is, so a hook may return the coroutine itself.
-What counts as a change is the library's alone; kubed-mcp never polls the value or compares two
-reads. A `waits` name that is not a method, or a method of the wrong shape, is a `LibraryError`
-when the library is added. `collection()` and `special()` take no `waits`: passing one is Python's
-`TypeError` where the node is declared. An item with no `waits` never waits.
+value; a plain one's return value is taken as it is, so a hook may return the coroutine itself. A
+coroutine is run for the read and cancelled when the wait ends; a Future or Task the library returns
+is only no longer waited on, never cancelled, so readers may share one and the library may still
+resolve it. What counts as a change is the library's alone; kubed-mcp never polls the value or
+compares two reads. A `waits` name that is not a method, or a method of the wrong shape, is a
+`LibraryError` when the library is added. `collection()` and `special()` take no `waits`: passing
+one is Python's `TypeError` where the node is declared. An item with no `waits` never waits.
 
 **RES-17.** A read of a waiting item takes `?wait=<duration>`, a whole number of at most 10 ASCII
 digits followed by `ms`, `s` or `m`, or a bare number of seconds: `30s`, `1500ms`, `2m`, `30`. `0`
@@ -271,14 +273,15 @@ a bad value. `?wait` with no `=`, or any other parameter beside it, is RES-25's 
 `w%61it=1s` is the miss.
 
 **RES-21.** A wait holds its one request and nothing else. A cancelled request stops waiting at
-once. A server that stops over HTTP answers every wait at once, with the value as it then is,
-before it drains, at the stop that ends APP-15's listen streams, and a wait asked after the stop
-runs no waits hook. stdio has no
-drain: a session that ends cancels its reads. However a wait ends, on a change, at its end, on a
-cancel or on the stop, an awaitable still running is cancelled and the library's `finally` has run
-before the request is answered or cancelled, so a long-lived server keeps no waiter for an
-abandoned read. The prefix is taken off first (RES-13), so a waiting read behaves the same under a
-gateway prefix, and the answer's text is written as any library's is.
+once. A server that stops over HTTP answers every wait at once, with the value as it then is, before
+it drains, at the stop that ends APP-15's listen streams, and a wait asked after the stop runs no
+waits hook. stdio has no drain: a session that ends cancels its reads. However a wait ends, on a
+change, at its end, on a cancel or on the stop, a coroutine still running is cancelled and the
+library's `finally` has run before the request is answered or cancelled, so a long-lived server
+keeps no waiter for an abandoned read. A Future or Task the library returned is never cancelled: one
+reader's end leaves it to the library and to every other reader waiting on it. The prefix is taken
+off first (RES-13), so a waiting read behaves the same under a gateway prefix, and the answer's text
+is written as any library's is.
 
 ## Library gaps
 
