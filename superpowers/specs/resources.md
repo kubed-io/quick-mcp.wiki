@@ -326,11 +326,13 @@ included, is a miss naming the address, and no hook runs:
 `Resource not found: '<uri>': a library address takes no query`. That holds for an item, a
 special, a fixed item, a collection's own address and its indexes, and for the `read_resource`
 tool; `resources/directory/read` of a folder with a query answers
-`Directory not found: a library address takes no query`. A fragment is not a query, and a query on
-another scheme, the server's own resource's included, is that resource's. The check is made after
-the prefix is taken off (RES-13), so a prefixed address and a plain one answer alike, each named as
-sent. A query the item declares, `?wait=` alone on a waiting item, is read as RES-16 to RES-21
-say and is no miss; a directory read with any query is still the miss.
+`Directory not found: a library address takes no query`. A fragment is not a query,
+nor is a `?` inside one, though a `?` inside a fragment on an item with a path variable is FastMCP's
+to parse (its template read re-spells it as a query, a known gap). A query on another scheme, the
+server's own resource's included, is that resource's. The check is made after the prefix is taken
+off (RES-13), so a prefixed address and a plain one answer alike, each named as sent. A query the
+item declares, `?wait=` alone on a waiting item, is read as RES-16 to RES-21 say and is no miss; a
+directory read with any query is still the miss.
 
 ## Docs
 
