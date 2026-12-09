@@ -674,7 +674,7 @@ replaces PLUG-68's "the top folder is the namespace". Nothing above the first se
 and a leading part with no file below it is none. `skill://` keeps SKL-11. The folders and their
 indexes are never listed (DLV-8).
 
-**PLUG-80.** *(proposed)* A folder's children are the files directly in it and every folder
+**PLUG-80.** A folder's children are the files directly in it and every folder
 directly below it, a namespace or a leading part of one included, sorted by URI. A folder's row is
 `inode/directory`, named its path below the scheme; a leading part above every namespace it holds
 is described `A folder of prompts in <that path>` (`agents`, `rules`), and every other folder as
@@ -690,9 +690,11 @@ A file and a folder never share an address. When a plugin enters a set (PLUG-50)
   `file <uri> is a folder of plugin <name>`.
 
 The plugins in the set are checked in the order they entered it, the first direction before the
-second, as PLUG-76 checks. A plugin whose own files make a file and a folder at one address is
-refused the same way, naming itself. So a plugin under `kit/x.md` and one under `kit` serving
-`commands/x.md` never share a set: whichever enters second is refused, whatever the view admits.
+second, as PLUG-76 checks, against the files the plugin serves as it enters: an agent the set
+renames or skips (PLUG-64) makes no folder where its file was. A plugin whose own files make a file
+and a folder at one address is refused the same way, after the set's plugins, naming itself. So a
+plugin under `kit/x.md` and one under `kit` serving `commands/x.md` never share a set: whichever
+enters second is refused, whatever the view admits.
 
 **PLUG-81.** A reader finds every prompt, agent or rule under a first segment by
 reading `<scheme>://<first segment>/_index.json` and descending each `inode/directory` row. That
