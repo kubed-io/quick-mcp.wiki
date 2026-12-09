@@ -123,6 +123,12 @@ plugin under that namespace serves a rule. A folder's row is described as
 one. A reader that cannot call `rules/list` finds a namespace's rules by reading
 `rule://<namespace>/_index.json`.
 
+**RUL-19.** *(proposed)* Rule folders follow PLUG-79 to PLUG-81: every leading part of a
+namespace is a folder, so `rule://grafana` is one when a plugin under `grafana` or below it serves a
+rule, and RUL-10's "when a plugin under that namespace serves a rule" is replaced. A reader finds a
+first segment's rules from `rule://<first segment>/_index.json`, descending. `rules/list` stays
+how a client finds rules (RUL-17, DLV-19). A rule's address takes no query (PLUG-82).
+
 **RUL-11.** A rule's file reads by its exact address in every mode, under the request's
 view (PLUG-54). It is in `resources/list` only as DLV-18 says.
 

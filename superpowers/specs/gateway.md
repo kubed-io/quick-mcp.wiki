@@ -71,6 +71,12 @@ sent, and a folder's hint (SKL-18) names the folder as sent. An address of any o
 passed on untouched. `skills/get` and `resources/directory/read` answer with the plain address's
 entry or children, whose URIs are structured (GW-8).
 
+**GW-14.** *(proposed)* GW-4's step 1 counts an escaped `/` in the address's path alone: a `%2F`
+in its query or fragment is kept as sent, as the rest of the query is. So a prompt's
+`?arguments=` (PLUG-82) carries a value holding an encoded `/`, and
+`kb+prompt://kit/greet.md?arguments=%7B%22path%22%3A%22a%2Fb%22%7D` renders under the prefix as
+it does without one.
+
 ## Outgoing text
 
 **GW-5.** With a prefix, every address of a scheme the plugins serve (`skill://`,

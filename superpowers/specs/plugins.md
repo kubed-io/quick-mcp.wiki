@@ -660,3 +660,60 @@ missing address does.
 (RUL-2 to RUL-18). Rules are one of the kinds this area names: in PLUG-1, in `Plugin` (PLUG-5, with
 RUL-12's fields), in PLUG-41's extensions, in PLUG-54's view, in PLUG-57's `kind` and `uri`, in
 PLUG-72's schemes (RUL-14) and in PLUG-37's table.
+
+## Namespace folders and rendered reads
+
+**PLUG-79.** *(proposed)* Every leading part of a namespace is a folder. For each `prompt://`,
+`agent://` and `rule://` file served, every proper leading part of its address, from
+`<scheme>://<first namespace segment>` down, is a folder, with its children and its two index
+files (SKL-12 to SKL-18), when the request's view admits a plugin with a file below it (PLUG-54).
+So with one plugin under `kit/tools` serving `commands/greet.md`, `prompt://kit` and
+`prompt://kit/tools` are both folders, whether or not a plugin under `kit` serves a prompt. This
+replaces PLUG-68's "the top folder is the namespace". Nothing above the first segment is a folder,
+and a leading part with no file below it is none. `skill://` keeps SKL-11. The folders and their
+indexes are never listed (DLV-8).
+
+**PLUG-80.** *(proposed)* A folder's children are the files directly in it and every folder
+directly below it, a namespace or a leading part of one included, sorted by URI. A folder's row is
+`inode/directory`, named its path below the scheme; a leading part above every namespace it holds
+is described `A folder of prompts in <that path>` (`agents`, `rules`), and every other folder as
+PLUG-68 says. A file and a folder at one address are listed by the file's row, and both read. A
+leading part's index is rendered and rewritten with the build (PLUG-56): its `Site` (PLUG-57) is
+the first admitted plugin with a file below it, `path` that plugin's namespace folder's, and that
+plugin owns the folder for a read's labels.
+
+**PLUG-81.** *(proposed)* A reader finds every prompt, agent or rule under a first segment by
+reading `<scheme>://<first segment>/_index.json` and descending each `inode/directory` row. That
+replaces PLUG-69's and PLUG-70's walk from the whole namespace. A prompt's or agent's name under
+an explicit namespace starts with its first segment (PLUG-63); under the server's own name the
+namespace is the server's name.
+
+**PLUG-82.** *(proposed)* A prompt's address takes one query, `?arguments=<JSON>`, and reads
+rendered: `prompt://kit/greet.md?arguments={"who":"x"}`. It renders as `prompts/get` of the
+file's prompt name with those arguments does in the same request, through the server's middleware
+and under its view: the `Prompt` served, a reader's (PLUG-62) included, so each prompt renders in
+its own dialect, then the prefix (GW-7). The answer is one text content, `uri` as sent,
+`text/markdown`: the messages' text, in order, joined by a blank line. `?arguments={}` renders with
+no argument given. Without the query the address reads the file (PLUG-66). An agent's, a rule's, a
+folder's and an index's address take no query, and a query there is the plain miss.
+
+**PLUG-83.** *(proposed)* The value of `arguments` is percent-decoded once, a `+` staying a `+`,
+then read as JSON: an object whose values are strings or `null`. `null` and `""` count as not
+given (PLUG-26). Of a repeated `arguments` the first is read. A rendered read fails with
+`-32602`, `data` `{"uri": <uri as sent>}`, and the message:
+- `Cannot render '<uri>': ?arguments= is not a JSON object of strings`, for any other value;
+- `Cannot render '<uri>': <message>`, with the message `prompts/get` fails with for those
+  arguments (`Missing required arguments: <names>`, a reader's own), and with the
+  missing-argument message when the render asks for input;
+- `Cannot render '<uri>': it renders more than user text: get it with prompts/get`, for a result
+  holding a content that is not text or a message that is not `user`;
+- `Resource not found: '<uri>': a prompt address takes only ?arguments=`, for an empty query or
+  any other parameter, alone or beside `arguments` (RES-24's form).
+
+Any other failure is `-32603` `Internal server error`, as `prompts/get` answers. A rendered read is
+made per read, never kept in a build, and never listed.
+
+**PLUG-84.** *(proposed)* A prompt's `_meta["io.kubed/prompt"]` (PLUG-69) gains `uriTemplate`, its
+address with `{?arguments}` (RFC 6570): `prompt://kit/greet.md{?arguments}`. It is in no
+`resources/templates/list`. Behind a gateway prefix it is written as `_index.json`'s other text is
+(GW-5), and in `resources/directory/read` it is not (GW-8).
