@@ -101,9 +101,9 @@ bump (`patch`, `minor`, `major` or a pre-release) and a `push` input that defaul
 with `push` true is refused from any branch but main.
 
 **PKG-15.** A run with `push` false is the dry run: the full test matrix, the next version and its
-notes, and both builds, with nothing tagged, uploaded or released. A release is a dry run first and
-then the same inputs with `push` true, so a broken build is found before a tag exists that never
-reached PyPI.
+notes, both builds, and the release job as a dry run, whose summary shows the release body and
+files, with nothing tagged, uploaded or released. A release is a dry run first and then the same
+inputs with `push` true, so a broken build is found before a tag exists that never reached PyPI.
 
 **PKG-16.** A run with `push` true runs, in order: the full test matrix; the version job, which rolls
 the changelog (PKG-19) and commits and tags on main as the kubed.io GitHub App; `package.yml` at that
@@ -115,9 +115,13 @@ workflow file `publish.yml` and the environment `pypi`, so the upload is a job i
 never in a called workflow, and renaming the file breaks publishing until the binding on PyPI is
 changed to match.
 
-**PKG-18.** The GitHub release is made on the new tag and carries the same sdist and wheel that went
-to PyPI, downloaded from the one artifact `package.yml` uploaded. A tag with a `-` in it is marked a
+**PKG-18.** The GitHub release is made on the new tag by `kubed-io/actions/release` and carries
+every `release-assets-*` artifact of the run: today only `release-assets-pypi`, the same sdist and
+wheel that went to PyPI, as `package.yml` uploaded them. A tag with a `-` in it is marked a
 pre-release.
+
+**PKG-24.** On every run, the release job's summary shows the release's name, its tag, its body, and
+its files with their sha256.
 
 ## Release notes
 
