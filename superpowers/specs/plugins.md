@@ -359,7 +359,8 @@ non-empty string; the name it builds is not usable (PLUG-39); or it has no non-e
 **PLUG-30.** `agents/list` returns `{"resultType": "complete", "ttlMs": 0, "cacheScope": "private",
 "agents": [...]}`, a card for every agent of every plugin, in name order: `name` (PLUG-17);
 `description`, its whitespace collapsed; and `capabilities`, the frontmatter's when it is a list of
-strings, else `[]`. It has one page: any `cursor` fails with `-32602` and `Invalid agents cursor`.
+strings, else `[]`; and `_meta`, `{"io.kubed/agent": {"uri": …}}`, its `agent://` address
+(PLUG-85). It has one page: any `cursor` fails with `-32602` and `Invalid agents cursor`.
 
 **PLUG-31.** `agents/get` takes a required, non-empty `name` and returns the same envelope with:
 
@@ -369,7 +370,7 @@ strings, else `[]`. It has one page: any `cursor` fails with `-32602` and `Inval
 | `instructions` | the body, its line endings `\n`, stripped; absent when blank |
 | `modelRoutingHint` | from `model` (PLUG-32); absent when none applies |
 | `tools` | always `[]`: the extension allows only the answering server's tools, and an agent's are the host's to grant |
-| `_meta` | `{"io.kubed/agent": {"frontmatter": …, "skills": {…}}}` (PLUG-33), and the server's own keys beside it (PLUG-73) |
+| `_meta` | `{"io.kubed/agent": {"frontmatter": …, "skills": {…}, "uri": …}}` (PLUG-33, PLUG-85), and the server's own keys beside it (PLUG-73) |
 
 An unknown name fails with `-32602`, `Agent not found` and `data: {"reason": "agent_not_found"}`.
 Each result is a deep copy.
@@ -618,7 +619,8 @@ folder's `_index.json` holds it and in `resources/directory/read`. That holds:
 - the prompt's MCP `name`;
 - its `arguments` as `prompts/list` gives them;
 - each invocation key PLUG-23 names (`disable-model-invocation`, `user-invocable`,
-  `argument-hint`) that the served file's frontmatter sets, as written.
+  `argument-hint`) that the served file's frontmatter sets, as written;
+- its `uri` and `uriTemplate` (PLUG-84, PLUG-85).
 
 The keys are read from the served file's frontmatter, so a reader's `Prompt` (PLUG-62) has them
 too. A file without a header that parses as a mapping adds none, and a value that does not
@@ -631,7 +633,8 @@ MCP `name` added, and the server's own keys (PLUG-73). A reader registers every 
 the folders from `agent://<first segment>/_index.json` (PLUG-81).
 
 **PLUG-71.** The extensions are unchanged by these resources: `agents/list`,
-`agents/get` and `prompts/get` answer as before, from the same files.
+`agents/get` and `prompts/get` answer as before, from the same files, save the address each
+listing and `agents/get` carry in `_meta` (PLUG-85).
 
 **PLUG-72.** A library's scheme is reserved the same way (RES-5), and `skill://` is no library's.
 `prompt://`, `agent://` and `rule://` are reserved in a server that has a plugin:
@@ -730,12 +733,12 @@ given (PLUG-26). Of a repeated `arguments` the first is read. A rendered read fa
 Any other failure is `-32603` `Internal server error`, as `prompts/get` answers. A rendered read is
 made per read, never kept in a build, and never listed.
 
-**PLUG-84.** *(proposed)* A prompt's `_meta["io.kubed/prompt"]` (PLUG-69) gains `uriTemplate`, its
+**PLUG-84.** A prompt's `_meta["io.kubed/prompt"]` (PLUG-69) gains `uriTemplate`, its
 address with `{?arguments}` (RFC 6570): `prompt://kit/greet.md{?arguments}`. It is in no
 `resources/templates/list`. Behind a gateway prefix it is written as `_index.json`'s other text is
 (GW-5), and in `resources/directory/read` it is not (GW-8).
 
-**PLUG-85.** *(proposed)* A prompt's and an agent's resource address is in `_meta` wherever the
+**PLUG-85.** A prompt's and an agent's resource address is in `_meta` wherever the
 prompt or the agent is listed or got:
 - each `prompts/list` row has `_meta["io.kubed/prompt"]` with `uri`, its `prompt://` address
   (PLUG-66), and `uriTemplate` (PLUG-84);
@@ -747,4 +750,6 @@ the one `prompts/list` carries, and PLUG-70's is `agents/get`'s. A server's own 
 plugin serves, has no `io.kubed/prompt`. A `uri` there is a structured address, as an agent's
 `skills` are (GW-8): never prefixed in `prompts/list`, `agents/list`, `agents/get` and
 `resources/directory/read`, and written in GW-13's form in `_index.json`, which is text (GW-5).
-A renamed agent's `uri` is its served name's address (PLUG-66).
+A renamed agent's `uri` is its served name's address (PLUG-66). A reader's `Prompt` (PLUG-62)
+keeps its own `_meta` keys beside `io.kubed/prompt`. The address is given when a file is read, and
+again when a rewriter or the set changes it, so a build with no rewriter serves the objects read.
