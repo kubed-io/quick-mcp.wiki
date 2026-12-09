@@ -68,18 +68,16 @@ signature and passes what it is given through to `mcp.server.tool`, except that 
 3. starts each component in order, the built-ins first (CMP-3);
 4. marks the server started, once every start has returned, which `/started` and `/ready` read
    (HLT-3, HLT-5);
-5. warms FastMCP's session-state store, so a session's first request doesn't load it;
-6. runs a `lifespan` option as the server's own lifespan;
-7. marks the server no longer started, then stops the started components in reverse;
-8. runs the container's shutdown (DI-10) last.
+5. runs a `lifespan` option as the server's own lifespan;
+6. marks the server no longer started, then stops the started components in reverse;
+7. runs the container's shutdown (DI-10) last.
 
 The container's shutdown runs also when a start or the lifespan fails. A start that fails stops the
 components already started, the server's own lifespan doesn't run, and the boot fails with its
 error.
 
-The warm-up touches FastMCP's private `_state_store`, which has no public way to warm it. If FastMCP
-has none, or the warm-up fails, one warning is logged on `kubed.mcp.config`, naming only the error's
-type when there is one, and serving goes on.
+Serving starts with FastMCP's session-state store already loaded, so a session's first request
+doesn't load it: FastMCP warms it itself when its lifespan starts (4.2.8 on, quick-mcp's floor).
 
 **APP-6.** `QuickMCP` puts one middleware of its own on the server, ahead of any passed as an option
 or added later. Only the call metrics (TEL-16) come before it, when `otel` is on, so they record
