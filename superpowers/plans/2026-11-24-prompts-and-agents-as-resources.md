@@ -6,7 +6,9 @@
 > and `agents://` below are `prompt://` and `agent://` now (PLUG-77).
 > Since then: the plural `prompts://` and `agents://` are `prompt://` and `agent://` (0.9.0,
 > PLUG-77); a `skill://` address behind a gateway prefix is `skill://<target>/...`, not
-> `kb+skill://` (0.9.0, GW-13). Read the body as history; the spec has the present.
+> `kb+skill://` (0.9.0, GW-13); call 9 (no folder above a namespace without a plugin under it)
+> is overtaken 12-09 by the [namespace-folders design](2026-12-09-namespace-folders-design.md)
+> (PLUG-79). Read the body as history; the spec has the present.
 >
 > **Do not execute: this plan is history.** Its checkboxes are not kept; the code is the record.
 

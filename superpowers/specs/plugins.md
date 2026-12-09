@@ -589,13 +589,14 @@ and by default they are not. They always read by their exact URI, under the view
 
 **PLUG-68.** Every folder a served prompt or agent file sits in is a directory
 resource, with its children and its two index files, as a skill's folders are (SKL-11 to SKL-18).
-The top folder is the namespace: for `grafana/loki`, `prompt://grafana/loki` is a folder, and
-`prompt://grafana` is one only when a plugin under `grafana` serves a prompt. A folder's children
-are the files and folders directly in it, from every plugin the view admits, sorted by URI:
+The namespace is a folder, and so is every leading part of it, from its first segment (PLUG-79):
+for `grafana/loki`, `prompt://grafana/loki` and `prompt://grafana` are both folders. A folder's
+children are the files and folders directly in it, from every plugin the view admits, sorted by URI:
 - a file's row is its resource: its MCP name, its prompt's or agent's description, `text/markdown`,
   and its `_meta` (PLUG-69, PLUG-70);
 - a folder's row is `inode/directory`, named `<namespace>/<path>`, with the description
-  `A folder of prompts in <namespace>` or `A folder of agents in <namespace>`.
+  `A folder of prompts in <namespace>` or `A folder of agents in <namespace>`; a leading part's
+  row is as PLUG-80 says.
 
 An index is rendered and rewritten with the build (PLUG-56), as a skill folder's is. Its `Site`
 (PLUG-57) is the first admitted plugin with a file in the folder, and `path` is that folder's path
@@ -621,13 +622,13 @@ folder's `_index.json` holds it and in `resources/directory/read`. That holds:
 
 The keys are read from the served file's frontmatter, so a reader's `Prompt` (PLUG-62) has them
 too. A file without a header that parses as a mapping adds none, and a value that does not
-survive a trip through JSON is left out. A reader registers every prompt by walking the
-namespace's folders from `prompt://<namespace>/_index.json`, and takes all of it from those reads.
+survive a trip through JSON is left out. A reader registers every prompt by walking the folders
+from `prompt://<first segment>/_index.json` (PLUG-81), and takes all of it from those reads.
 
 **PLUG-70.** Each agent's row, in the same places, has as `_meta` everything
 `agents/get` gives as the agent's `_meta` (PLUG-31): `io.kubed/agent` (PLUG-33) with the agent's
 MCP `name` added, and the server's own keys (PLUG-73). A reader registers every agent by walking
-the namespace's folders from `agent://<namespace>/_index.json`.
+the folders from `agent://<first segment>/_index.json` (PLUG-81).
 
 **PLUG-71.** The extensions are unchanged by these resources: `agents/list`,
 `agents/get` and `prompts/get` answer as before, from the same files.
@@ -663,7 +664,7 @@ PLUG-72's schemes (RUL-14) and in PLUG-37's table.
 
 ## Namespace folders and rendered reads
 
-**PLUG-79.** *(proposed)* Every leading part of a namespace is a folder. For each `prompt://`,
+**PLUG-79.** Every leading part of a namespace is a folder. For each `prompt://`,
 `agent://` and `rule://` file served, every proper leading part of its address, from
 `<scheme>://<first namespace segment>` down, is a folder, with its children and its two index
 files (SKL-12 to SKL-18), when the request's view admits a plugin with a file below it (PLUG-54).
@@ -693,7 +694,7 @@ second, as PLUG-76 checks. A plugin whose own files make a file and a folder at 
 refused the same way, naming itself. So a plugin under `kit/x.md` and one under `kit` serving
 `commands/x.md` never share a set: whichever enters second is refused, whatever the view admits.
 
-**PLUG-81.** *(proposed)* A reader finds every prompt, agent or rule under a first segment by
+**PLUG-81.** A reader finds every prompt, agent or rule under a first segment by
 reading `<scheme>://<first segment>/_index.json` and descending each `inode/directory` row. That
 replaces PLUG-69's and PLUG-70's walk from the whole namespace. A prompt's or agent's name under
 an explicit namespace starts with its first segment (PLUG-63); under the server's own name the
