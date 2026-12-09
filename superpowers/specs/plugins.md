@@ -672,8 +672,8 @@ PLUG-72's schemes (RUL-14) and in PLUG-37's table.
 `<scheme>://<first namespace segment>` down, is a folder, with its children and its two index
 files (SKL-12 to SKL-18), when the request's view admits a plugin with a file below it (PLUG-54).
 So with one plugin under `kit/tools` serving `commands/greet.md`, `prompt://kit` and
-`prompt://kit/tools` are both folders, whether or not a plugin under `kit` serves a prompt. This
-replaces PLUG-68's "the top folder is the namespace". Nothing above the first segment is a folder,
+`prompt://kit/tools` are both folders, whether or not a plugin under `kit` serves a prompt, as
+PLUG-68 now says (it said the top folder was the namespace). Nothing above the first segment is a folder,
 and a leading part with no file below it is none. `skill://` keeps SKL-11. The folders and their
 indexes are never listed (DLV-8).
 
@@ -705,7 +705,7 @@ replaces PLUG-69's and PLUG-70's walk from the whole namespace. A prompt's or ag
 an explicit namespace starts with its first segment (PLUG-63); under the server's own name the
 namespace is the server's name.
 
-**PLUG-82.** *(proposed)* A prompt's address takes one query, `?arguments=<JSON>`, and reads
+**PLUG-82.** A prompt's address takes one query, `?arguments=<JSON>`, and reads
 rendered: `prompt://kit/greet.md?arguments={"who":"x"}`. It renders as `prompts/get` of the
 file's prompt name with those arguments does in the same request, through the server's middleware
 and under its view: the `Prompt` served, a reader's (PLUG-62) included, so each prompt renders in
@@ -714,7 +714,7 @@ its own dialect, then the prefix (GW-7). The answer is one text content, `uri` a
 no argument given. Without the query the address reads the file (PLUG-66). An agent's, a rule's, a
 folder's and an index's address take no query, and a query there is the plain miss.
 
-**PLUG-83.** *(proposed)* The value of `arguments` is percent-decoded once, a `+` staying a `+`,
+**PLUG-83.** The value of `arguments` is percent-decoded once, a `+` staying a `+`,
 then read as JSON: an object whose values are strings or `null`. `null` and `""` count as not
 given (PLUG-26). Of a repeated `arguments` the first is read. A rendered read fails with
 `-32602`, `data` `{"uri": <uri as sent>}`, and the message:
@@ -723,15 +723,20 @@ given (PLUG-26). Of a repeated `arguments` the first is read. A rendered read fa
   `, `-joined in the order the prompt declares them, checked before the prompt renders. A render
   that asks for input (an input-required result) fails the same way: a resource read is not
   interactive;
-- `Cannot render '<uri>': <message>`, with the message `prompts/get` fails with for any other
-  reason, a reader's own check included;
+- `Cannot render '<uri>': <message>`, with the message `prompts/get` fails with when it refuses
+  with `-32602` for any other reason, a reader's own check (a `ValidationError`) included;
 - `Cannot render '<uri>': it renders more than user text: get it with prompts/get`, for a result
   holding a content that is not text or a message that is not `user`;
 - `Resource not found: '<uri>': a prompt address takes only ?arguments=`, for an empty query or
-  any other parameter, alone or beside `arguments` (RES-24's form).
+  any other parameter, alone or beside `arguments`, an `arguments` with no `=` included (RES-24's
+  form).
 
-Any other failure is `-32603` `Internal server error`, as `prompts/get` answers. A rendered read is
-made per read, never kept in a build, and never listed.
+Of a render that asks for input, the names are the properties of each form it asks to fill, else the
+prompt's declared arguments not given, else `input`.
+
+Any other failure, a `prompts/get` failure with any other code included, is `-32603`
+`Internal server error`, its original logged with the read. A rendered read is made per read, never
+kept in a build, and never listed.
 
 **PLUG-84.** A prompt's `_meta["io.kubed/prompt"]` (PLUG-69) gains `uriTemplate`, its
 address with `{?arguments}` (RFC 6570): `prompt://kit/greet.md{?arguments}`. It is in no

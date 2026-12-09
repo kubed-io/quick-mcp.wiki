@@ -1,12 +1,12 @@
 # Namespace folders and rendered prompt reads: design (2026-12-09)
 
 > **History.** Proposed 2026-12-09, Dr K, from two gaps another session found on Claude Code
-> 2.1.332. Nothing is built. Its rows are *(proposed)* in the living spec:
+> 2.1.332. Built 12-09 for #198, part of Epic 11 (#176): its rows live in the spec,
 > [plugins](../specs/plugins.md) PLUG-79 to PLUG-85, [rules](../specs/rules.md) RUL-19,
-> [gateway](../specs/gateway.md) GW-14 and [delivery](../specs/delivery.md) DLV-21. Part of
-> Epic 11 (#176). It overtakes call 9 of
-> [prompts and agents as resources](2026-11-24-prompts-and-agents-as-resources.md) and call 12 of
-> the [rules design](2026-12-02-rules-design.md), once built. Dr K answered its five open questions
+> [gateway](../specs/gateway.md) GW-14 and [delivery](../specs/delivery.md) DLV-21. It overtakes
+> call 9 of [prompts and agents as resources](2026-11-24-prompts-and-agents-as-resources.md) and
+> call 12 of the [rules design](2026-12-02-rules-design.md). Read the body as the design; the spec
+> has the present. Dr K answered its five open questions
 > on 12-09: see *Decided, Dr K, 12-09*.
 
 ## Goal

@@ -55,8 +55,9 @@ invalid header falls to the query parameter, then to no prefix.
 `resources/read`, `skills/get`, `rules/get` and `resources/directory/read` is taken before any
 provider is asked, in this order, so every provider sees the plain address:
 
-1. An address holding an escaped `/`, `%2F` or `%2f`, resolves to nothing, with or without a
-   prefix. No escape is decoded here, and a provider that decoded one would find another address.
+1. An address whose path holds an escaped `/`, `%2F` or `%2f`, resolves to nothing, with or
+   without a prefix (GW-14). No escape is decoded here, and a provider that decoded one would find
+   another address.
 2. The request's own prefix is taken off, in either of its forms (GW-13): `kb+skill://x` and
    `skill://kb/x` are both `skill://x`.
 3. The address's dot segments are resolved, in its path alone: an empty or
@@ -71,7 +72,7 @@ sent, and a folder's hint (SKL-18) names the folder as sent. An address of any o
 passed on untouched. `skills/get` and `resources/directory/read` answer with the plain address's
 entry or children, whose URIs are structured (GW-8).
 
-**GW-14.** *(proposed)* GW-4's step 1 counts an escaped `/` in the address's path alone: a `%2F`
+**GW-14.** GW-4's step 1 counts an escaped `/` in the address's path alone: a `%2F`
 in its query or fragment is kept as sent, as the rest of the query is. So a prompt's
 `?arguments=` (PLUG-82) carries a value holding an encoded `/`, and
 `kb+prompt://kit/greet.md?arguments=%7B%22path%22%3A%22a%2Fb%22%7D` renders under the prefix as
