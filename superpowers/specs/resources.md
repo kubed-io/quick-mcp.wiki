@@ -254,9 +254,10 @@ the change itself, rather than returning it, ends at the same end of the wait or
 does not say whether the wait ended. A `NotFound` from the waits hook or its awaitable is the miss
 with its reason (RES-24) at once, and the read does not run; one from the read after the wait is
 that read's miss. Any other exception from the waits hook or its awaitable, or a hook that returns
-anything but `None` or an awaitable (a bound `event.wait` rather than `event.wait()`), is logged at
-error with its traceback and answers `-32603`, and the read does not run: a library's fault is never
-hidden behind a stale value.
+anything but `None` or an awaitable (a bound `event.wait` rather than `event.wait()`), or an
+awaitable that ends in another awaitable (an `async def` hook behind a plain decorator, taken as a
+plain one), is logged at error with its traceback and answers `-32603`, and the read does not run: a
+library's fault is never hidden behind a stale value.
 
 **RES-19.** A wait is cut to a cap, in seconds, and the read is still answered. The cap is the
 library's `wait_cap`, 30 unless the library sets another, read from the class: an `int` or a
