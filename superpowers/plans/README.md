@@ -122,5 +122,6 @@ A line is the file's title, the version it shipped in, and how it was overtaken,
 
 - [Caller boundary audit](2026-12-09-caller-boundary-audit.md): design note, built in #190 (into `issue-176`); not released yet.
 - [Task resources: design](2026-12-09-task-resources-design.md): design, considered; Dr K picked B, no `task://` in kubed-mcp; its `?wait=` moved to the next line.
-- [Resource wait: `?wait=` on a library read](2026-12-09-resource-wait-design.md): design, *(proposed)*; RES-16 to RES-21 and DLV-20; not built.
+- [Resource wait: `?wait=` on a library read](2026-12-09-resource-wait-design.md): design, built in #192 (into `issue-176`); RES-16 to RES-21 and DLV-20; not released yet.
+- [Resource Wait Implementation Plan](2026-12-09-resource-wait-plan.md): plan, built in #192 (into `issue-176`); not released yet.
 - [Namespace folders and rendered prompt reads](2026-12-09-namespace-folders-design.md): design, *(proposed)*; PLUG-79 to PLUG-85, RUL-19, GW-14 and DLV-21; Dr K's answers 12-09; not built.

@@ -4,7 +4,16 @@
 > Epic 11 (#176). It builds RES-16 to RES-21 of [resources](../specs/resources.md) and DLV-20 of
 > [delivery](../specs/delivery.md), from the design
 > [2026-12-09-resource-wait-design](2026-12-09-resource-wait-design.md) and Dr K's 12-09 answers,
-> on the library interface as #177, #194 and #198 left it. Not built yet.
+> on the library interface as #177, #194 and #198 left it. **Built in #192; not released yet.**
+> The controller took Q1 to Q10 as recommended (see *Controller rulings*), and the spec holds them.
+> What changed from it: a bad `wait` value's once-per-session warning is tested over HTTP in the
+> handshake era, where a connection outlives a request (the in-memory client is a new session on
+> every request); `Short`'s cap is 0.5 s, not 0.2 s; Task 4's failing-hook tests are one
+> parametrized `Faulty` library; a fixed waiting member of a folder has its `{?wait}` template
+> beside its row in `_index.md`, as the listing does; RES-25 keeps its prefix sentence and only its
+> last sentence changed; and `QuickMCP` owns one `_Stop` for its life, not one per `run()`.
+>
+> **Do not execute: this plan is history.**
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > skill://superpowers/subagent-driven-development/SKILL.md (recommended) or

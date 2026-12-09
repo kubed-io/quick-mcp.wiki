@@ -403,9 +403,10 @@ table in *Where each kind comes from* gains `rules`: the kb-agents hook, from `r
 mode. A client whose installed plugins do carry rules, as an Antigravity plugin can, and
 that also applies `rules/list`, sees those rules twice. It is the client's to apply one of the two.
 
-**DLV-20.** *(proposed)* `read_resource(uri)` takes a library address with `?wait=` as
-`resources/read` does (RES-17 to RES-21): the same duration, the same cap, the same answer once
-the wait is over, and a cancelled call stops waiting. The tool's own timeout is the client's.
+**DLV-20.** `read_resource(uri)` takes a library address with `?wait=` as `resources/read` does
+(RES-17 to RES-21): the same duration, the same cap, the same bad-value warning, the same answer
+once the wait is over, under a gateway prefix too, and a cancelled call stops waiting. The tool's
+own timeout is the client's.
 
 **DLV-21.** `read_resource(uri)` takes a prompt address with `?arguments=` as
 `resources/read` does (PLUG-82, PLUG-83), and answers the rendered text; a failure is a tool error

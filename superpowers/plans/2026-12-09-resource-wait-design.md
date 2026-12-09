@@ -2,11 +2,23 @@
 
 > **History.** Proposed 2026-12-09. Dr K picked B of the
 > [task resources](2026-12-09-task-resources-design.md) design: no `task://` in kubed-mcp for now,
-> and one shared feature instead, a standard `?wait=` on library reads. Nothing is built. Its rows
-> are *(proposed)* in the living spec: [resources](../specs/resources.md) RES-16 to RES-21 and
-> [delivery](../specs/delivery.md) DLV-20. Option A's `?wait=` rules, decision 4 of that design,
-> are the draft. Built on Epic 11 (#176, the resource libraries). Dr K answered the open questions on
-> 12-09: see Decided.
+> and one shared feature instead, a standard `?wait=` on library reads. Option A's `?wait=` rules,
+> decision 4 of that design, were the draft. Dr K answered the open questions on 12-09: see
+> Decided. **Built 12-09 in #192**, part of Epic 11 (#176), from the
+> [plan](2026-12-09-resource-wait-plan.md); not released yet. Its rows live in the spec:
+> [resources](../specs/resources.md) RES-16 to RES-21 and [delivery](../specs/delivery.md) DLV-20.
+> Read the body as the design; the spec has the present.
+> **Overtaken:**
+> - Decision 6's other query parameters, "dropped", and open question 1: #194 made any
+>   undeclared query a miss (RES-25), so `?wait=1s&x=1` on a waiting item is that miss, and only
+>   `?wait=` alone is read (RES-20).
+> - Decision 7's stop is the HTTP server's (RES-21): stdio has no drain, and a session that ends
+>   cancels its reads.
+> - Decision 1's `waits` on a collection or a special is Python's `TypeError` where the node is
+>   declared, since `collection()` and `special()` take no `waits`, not a `LibraryError` (RES-16).
+> - Decision 1's example returned `job.changed.wait`, a bound method and not an awaitable; it now
+>   reads `job.changed.wait()`. A hook that returns anything but `None` or an awaitable answers
+>   `-32603` (RES-18).
 
 ## Goal
 
@@ -46,7 +58,7 @@ class Jobs(Library):
         job = await self.load(caller, id)
         if job.done:
             return None                 # not waiting: answer at once
-        return job.changed.wait         # awaitable: returns when the value changes
+        return job.changed.wait()       # awaitable: returns when the value changes
 ```
 
 The waits hook has the item hook's shape, `(self, caller, <the path's variables>)`, and runs for

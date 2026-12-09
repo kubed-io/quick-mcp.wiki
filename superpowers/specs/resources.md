@@ -224,40 +224,61 @@ plugin scheme.
 
 ## Waiting reads
 
-**RES-16.** *(proposed)* An item may declare that its read can wait,
-`item(path, waits="<method>")`, naming a method of the library with the item hook's shape,
-`(self, caller, <the path's variables, in path order>)`, run for the same caller. It returns
-`None`, when the value is not in a waiting state, or an awaitable that finishes when the value
-changes. What counts as a change is the library's alone; kubed-mcp never polls the value or
-compares two reads. `waits` on a collection or a special, a name that is not a method, or a method
-of the wrong shape is a `LibraryError`. An item with no `waits` never waits.
+**RES-16.** An item may declare that its read can wait, `item(path, waits="<method>")`, naming a
+method of the library with the item hook's shape, `(self, caller, <the path's variables, in path
+order>)`, run for the same caller. It returns `None`, when the value is not in a waiting state, or
+an awaitable that finishes when the value changes. An `async def` hook is awaited once for that
+value; a plain one's return value is taken as it is, so a hook may return the coroutine itself.
+What counts as a change is the library's alone; kubed-mcp never polls the value or compares two
+reads. A `waits` name that is not a method, or a method of the wrong shape, is a `LibraryError`
+when the library is added. `collection()` and `special()` take no `waits`: passing one is Python's
+`TypeError` where the node is declared. An item with no `waits` never waits.
 
-**RES-17.** *(proposed)* A read of a waiting item takes `?wait=<duration>`, a whole number followed
-by `ms`, `s` or `m`, or a bare number of seconds: `30s`, `1500ms`, `2m`, `30`. `0` is no wait.
-Nothing else is a duration: no fraction, sign, space or other unit. The template row of a waiting
-item is spelled with the query, `notes://entries/{entry_id}{?wait}` (RFC 6570), written by
-kubed-mcp and not declared by the library; completion of `wait` gives nothing.
+**RES-17.** A read of a waiting item takes `?wait=<duration>`, a whole number of at most 10 ASCII
+digits followed by `ms`, `s` or `m`, or a bare number of seconds: `30s`, `1500ms`, `2m`, `30`. `0`
+is no wait. Nothing else is a duration: no fraction, sign, space, other unit, other script's
+digits or longer number. The template row of a waiting item is spelled with the query,
+`notes://entries/{entry_id}{?wait}` (RFC 6570), written by kubed-mcp and not declared by the
+library, in `resources/templates/list` and in an `_index.md`. A fixed waiting item keeps its
+resource row and has a template row beside it, `notes://current{?wait}`. Completion answers the
+listed spelling and gives nothing for `wait`. The template a read is matched against is the path
+alone, so `wait` never reaches a hook as a variable.
 
-**RES-18.** *(proposed)* A read with a wait calls the waits hook. On `None` it answers at once,
-as a read with no wait does. Otherwise it waits for the awaitable, the end of the wait or the
-server's stop, whichever is first, then runs the item's read for the same caller and answers
-with what that read returns, the value as it is after the wait. The answer does not say whether
-the wait ended. A `NotFound` from either hook is the standard miss at once.
+**RES-18.** A read with a wait calls the waits hook. On `None` it answers at once, as a read with
+no wait does. Otherwise it waits for the awaitable, the end of the wait or the server's stop,
+whichever is first, then runs the item's read for the same caller and answers with what that read
+returns, the value as it is after the wait. The answer does not say whether the wait ended. A
+`NotFound` from the waits hook or its awaitable is the miss with its reason (RES-24) at once, and
+the read does not run; one from the read after the wait is that read's miss. Any other exception
+from the waits hook or its awaitable, or a hook that returns anything but `None` or an awaitable
+(a bound `event.wait` rather than `event.wait()`), is logged at error with its traceback and
+answers `-32603`, and the read does not run: a library's fault is never hidden behind a stale
+value.
 
-**RES-19.** *(proposed)* A wait is cut to a cap, in seconds, and the read is still answered. The
-cap is the library's `wait_cap`, 30 unless the library sets another. A cut is not an error and is
-not logged.
+**RES-19.** A wait is cut to a cap, in seconds, and the read is still answered. The cap is the
+library's `wait_cap`, 30 unless the library sets another, read from the class: an `int` or a
+`float`, not a `bool`, finite and above 0, fractions allowed. Any other is refused when the library
+is added: `library <who> is not added: wait_cap is a number of seconds above 0, not <repr>`. A cut
+is not an error and is not logged.
 
-**RES-20.** *(proposed)* A value of `wait` that is not a duration is ignored: the read answers at
-once, as one with no wait, and it is logged once at warning, as DLV-5 logs an input's invalid
-value, naming `query parameter wait` and the value cut to 64 characters. On an item with no
-`waits`, `wait` is no known parameter, and the read is RES-25's miss.
+**RES-20.** A value of `wait` that is not a duration is ignored: the read answers at once, as one
+with no wait, and no waits hook runs. It is logged once per session at warning on
+`kubed.mcp.resources`, as DLV-5 logs an input's invalid value:
+`query parameter wait '<value>' is ignored: the read answers at once`, the value cut to 64
+characters. The query is `wait=` alone: a repeated `wait` takes the first, and an empty `wait=` is
+a bad value. `?wait` with no `=`, or any other parameter beside it, is RES-25's miss, and so is
+`wait` on an item with no `waits`. Nothing is percent-decoded: `30%73` is a bad value, and
+`w%61it=1s` is the miss.
 
-**RES-21.** *(proposed)* A wait holds its one request and nothing else. A cancelled request stops
-waiting at once, and the awaitable is cancelled so the library releases what it held; a server that
-stops answers every wait at once, before it drains. The prefix is taken off first (RES-13), so a
-waiting read behaves the same under a gateway prefix, and the answer's text is written as any
-library's is.
+**RES-21.** A wait holds its one request and nothing else. A cancelled request stops waiting at
+once. A server that stops over HTTP answers every wait at once, with the value as it then is,
+before it drains, at the stop that ends APP-15's listen streams, and a wait asked after the stop
+runs no waits hook. stdio has no
+drain: a session that ends cancels its reads. However a wait ends, on a change, at its end, on a
+cancel or on the stop, an awaitable still running is cancelled and the library's `finally` has run
+before the request is answered or cancelled, so a long-lived server keeps no waiter for an
+abandoned read. The prefix is taken off first (RES-13), so a waiting read behaves the same under a
+gateway prefix, and the answer's text is written as any library's is.
 
 ## Library gaps
 
@@ -304,15 +325,15 @@ tool; `resources/directory/read` of a folder with a query answers
 `Directory not found: a library address takes no query`. A fragment is not a query, and a query on
 another scheme, the server's own resource's included, is that resource's. The check is made after
 the prefix is taken off (RES-13), so a prefixed address and a plain one answer alike, each named as
-sent. No node declares a query yet: once RES-16 to RES-21 are built, a query the item declares,
-`?wait=` on a waiting item, is read as those rows say and is no miss.
+sent. A query the item declares, `?wait=` alone on a waiting item, is read as RES-16 to RES-21
+say and is no miss; a directory read with any query is still the miss.
 
 ## Docs
 
 **RES-15.** `python -m kubed.mcp.docs` writes a `Resources.md` page beside `Tools.md` for a server
 that has a library (DOC-6): a table of each library's scheme, class and first docstring line, then
 a section per scheme with the class's own docstring, never a base's, and a table of every node, an
-unlisted special included and marked so, with its address in the listing's spelling, its kind, its
-media type and what it does. Library completion is answered by kubed-mcp's middleware, with the
+unlisted special included and marked so, with its address in the listing's spelling (a waiting
+item's ends in `{?wait}`, RES-17), its kind, its media type and what it does. Library completion is answered by kubed-mcp's middleware, with the
 request's caller, before FastMCP's one completion handler (RES-12). Middleware added after the
 first library does not see its completions.
