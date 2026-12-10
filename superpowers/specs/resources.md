@@ -127,10 +127,10 @@ never at a lookup, and nothing is kept between reads.
 - An `Entry`'s path is relative to the scheme: it is not empty, has no `://`, no leading or
   trailing `/`, no empty segment, and its last segment is not `_index.md`, `_index.json` or
   `_manifest`. A hook that returns one fails its read.
-- A hook that raises anything but `NotFound` is logged at error, and the read answers
-  `Internal server error`, never the hook's text. A hook that raises `NotFound` or returns `None`
-  has no folder there, its reason in the miss when it gave one (RES-24), and a library's miss, an
-  index's included, is logged at debug.
+- A hook that raises anything but `NotFound` is logged at error, *(proposed)* masked as LOG-8
+  says, and the read answers `Internal server error`, never the hook's text. A hook that raises
+  `NotFound` or returns `None` has no folder there, its reason in the miss when it gave one
+  (RES-24), and a library's miss, an index's included, is logged at debug.
 
 A library's folders are served by `resources/directory/read` as a skill's are. With its first
 library the server registers the extension `io.kubed/resources`, whose setting is `directoryRead:
@@ -192,12 +192,20 @@ keeps every other reference, set before or after the first library. The answer i
 SDK's runner returns FastMCP's own, so an `AuthMiddleware` added before the first library can empty
 it; middleware added after the first library does not see a library's completions.
 
+**RES-26.** *(proposed)* A folder's rows (`resources/directory/read`) and a completion's values
+(`completion/complete`, RES-12) are answered from the collection hook's listing for the caller.
+Neither is a `resources/read`, so a server's `on_read_resource` middleware never sees them. A
+folder's `_index.md` and `_index.json` are reads, and it does see them. A server that scrubs or
+refuses what a read returns therefore does one of two things. It does the same in `on_request` for
+those two methods, added before the first library so that it sees completion (RES-12). Or the
+library scrubs its rows in its collection hook, which every one of the three runs.
+
 ## The gateway
 
 **RES-13.** A library's scheme is a scheme the plugins serve, for the gateway's two text rules,
 and kubed-mcp, not the library's author, writes the prefix:
-- incoming: GW-4 takes the request's prefix off a read of a library address, so the hook sees the
-  plain address;
+- incoming: GW-4 takes the request's prefix off a read of a library address, *(proposed)* in any
+  case of its scheme (GW-15), so the hook sees the plain address;
 - text the library layer serves: a hook's text (a `str`, a text content it returns (RES-23), or the
   JSON of a value, never bytes) and both indexes of a folder are written by GW-5's rule, in the form GW-13 gives, in every served
   scheme, the plugins' included.
@@ -319,8 +327,9 @@ is still `-32602`, with `data` `{"uri": <uri>}` on a read, and is logged at debu
 it names the address as sent (GW-4). A reason is a clause after `: `, and a folder's hint (SKL-18) a
 sentence after `. `: the two never meet, since a collection that gives a reason has no folder there.
 A reason is written for the caller, who reads it as given, unprefixed. Any other exception a hook
-raises is logged at error with its traceback and answers `-32603` `Internal server error`, never
-its text (RES-8), an item's and a special's as a collection's, whatever `mask_error_details` is.
+raises is logged at error with its traceback, *(proposed)* masked as LOG-8 says, and answers
+`-32603` `Internal server error`, never its text (RES-8), an item's and a special's as a
+collection's, whatever `mask_error_details` is.
 
 **RES-25.** A read of a library address that carries a query, `?` and what follows it, an empty one
 included, is a miss naming the address, and no hook runs:

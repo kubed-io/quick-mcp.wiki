@@ -78,6 +78,14 @@ in its query or fragment is kept as sent, as the rest of the query is. So a prom
 `kb+prompt://kit/greet.md?arguments=%7B%22path%22%3A%22a%2Fb%22%7D` renders under the prefix as
 it does without one.
 
+**GW-15.** *(proposed)* GW-4 reads the scheme of an address in any case, as RFC 3986 reads a
+scheme. Before its steps, a served scheme spelled in any case (`NOTES://x`, `Skill://x`) is written
+in lowercase, after the request's prefix when it has one (`kb+NOTES://x`). The prefix and a
+`skill://` target are compared as sent: under `kb+`, `KB+notes://x` is another prefix's address,
+and `skill://KB/x` is the namespace `KB`'s. So a fixed address, a templated one, an index and a
+folder read alike in any case, through `resources/read`, the `read_resource` tool, `skills/get`,
+`rules/get` and `resources/directory/read`. The answer, and a miss, name the address as sent.
+
 ## Outgoing text
 
 **GW-5.** With a prefix, every address of a scheme the plugins serve (`skill://`,
@@ -166,6 +174,16 @@ agentgateway (1.8 and later) writes it on a multiplexed route:
   an older build still reads, and text the server writes no longer carries it.
 - So under the prefix `kb+`, a `skill://kb/…` address is always taken as the target's, never as
   the plain address of a plugin namespace named `kb`. A server behind a route names no namespace
-  after its own target.
+  after its own target. *(proposed)* GW-16 says what a server that does is told.
 - A request with no prefix writes nothing and takes nothing off: on a direct connection
   `skill://kb/x` is the plain address of the namespace `kb`.
+
+**GW-16.** *(proposed)* A target that is the first segment of one of the server's plugin
+namespaces, such as `kb+` on a server with the namespace `kb` or `kb/inner`, cannot be served.
+`skill://kb/kb/x` is both the namespace's `kb/x`, written for the target, and the plain address of
+its `kb/kb/x`, and nothing in the text tells them apart. GW-13's reading holds: the address is the
+target's. The first time the server builds its plugins for such a prefix (GW-6), it logs one
+warning on `kubed.mcp.plugins`, once per target for the server's life: `gateway target '<target>'
+is also a plugin namespace: its skill://<target>/ addresses cannot be told from the gateway's
+form, so serve this server under another target`. The other schemes are unaffected, since
+`kb+prompt://kb/x` has one reading.
