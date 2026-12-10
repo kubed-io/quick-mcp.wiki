@@ -2,8 +2,16 @@
 
 > **History.** Plan for kubed-io/quick-mcp#202, #203 and #205, the resource-library stragglers
 > under Epic 7 (#105), written 2026-12-10 on `issue-202` (cut from `issue-105`, main 3384025).
-> It amends LOG-8, RES-8, RES-13, RES-24 and GW-13 and adds RES-26, GW-15 and GW-16, all
-> *(proposed)* until Task 6. **Not built yet.**
+> It amends LOG-8, RES-8, RES-13, RES-24 and GW-13 and adds RES-26, GW-15 and GW-16.
+> **Built** 2026-12-10 in #202, #203 and #205, on `issue-202` into `issue-105`, as written, with
+> the controller's rulings below. What changed from it:
+> - The suite went from 4081 passed (Found 10) to 4107 with this plan's 26 tests, and to 4114,
+>   11 skipped, with `issue-105`'s merged in.
+> - The repo has no generator `--check`, and `ruff format --check .` was not clean at baseline
+>   (31 files this plan never touched); every file it touched is formatted.
+> - Task 5's second test, sketched here, reads `{header}agent://{namespace}/scout.md` and finds
+>   no `gateway target` warning.
+> - `issue-105` (#209, `kubed.mcp.docs`) was merged in before Task 6; the CHANGELOG keeps both.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > skill://superpowers/subagent-driven-development/SKILL.md (recommended) or
