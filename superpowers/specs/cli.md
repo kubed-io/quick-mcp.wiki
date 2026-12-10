@@ -11,6 +11,8 @@ factory, and points its console script at it. This area covers `kubed.mcp.Cli`.
   `mcp-kb --help` lists every config item with its env var and flag.
 - A config error prints one line and exits 2, so a Kubernetes pod's log says exactly what is wrong.
 - A component adds a subcommand of its own, and a server replaces a built-in one.
+- *(proposed)* A server's `job` command takes `start --name a --label k=v` and `stop`, parsed by
+  its own `argparse` subparsers, and still loads the server's config from its environment.
 - Every server has the same commands, help and exit codes, with no `main.py` logic of its own.
 
 ## Neighbours
@@ -33,7 +35,8 @@ the exit code survives `python -m`.
 
 **CLI-3.** The first argument is the command when it names one. Otherwise the command
 is `serve`, and every argument is kept for it, so `mcp-kb --port 9000` serves. Everything after the
-command is the config's flags (CFG-8): commands take no options of their own.
+command is the config's flags (CFG-8), unless the command takes arguments of its own *(proposed:
+CLI-10)*.
 
 ## The commands
 
@@ -45,14 +48,16 @@ command is the config's flags (CFG-8): commands take no options of their own.
 | `load` | the config is loaded from its file, env vars and flags | `check`: prints the boot line (CFG-11) and exits 0 |
 | `build` | logging is set up and `build(loaded)` has returned | `serve`: runs the server (APP-7) |
 
-A compose-stage command given any argument exits 2: `<prog>: schema takes no arguments`.
+A compose-stage command given any argument exits 2: `<prog>: schema takes no arguments`, unless it
+takes arguments of its own *(proposed: CLI-11)*.
 
 The generated files are written by their own module, `python -m kubed.mcp.generate`
 (OAS-12), which takes options of its own and a config file, so it is not a CLI command.
 
 **CLI-5.** A component contributes commands through a fifth optional member,
-`commands`, a mapping of a name to `Command(fn, stage, help)`. `fn(invocation) -> int | None` gets a
-`kubed.mcp.cli.Invocation` holding the `Cli`, the command's name, its argv and environ, the loaded
+`commands`, a mapping of a name to `Command(fn, stage, help)`, *(proposed)* with an optional
+`arguments` (CLI-10). `fn(invocation) -> int | None` gets a `kubed.mcp.cli.Invocation` holding the
+`Cli`, the command's name, its argv and environ, *(proposed)* its parsed `args` (CLI-10), the loaded
 config from the `load` stage on, and from the `build` stage on, whatever `build` returned. None means
 exit 0; any other result is an int from 0 to 255, or a `ValueError` naming the command. So a
 server whose `run()` needs arguments of its own replaces `serve` with a command that
@@ -66,7 +71,9 @@ components contributing one name is a `ValueError` when `Cli` is built.
 **CLI-6.** `-h` and `--help`, anywhere before a `--`, print the commands and every
 config item at any depth: its flag, its env var, its default, whether it is sensitive, and its
 description. They are read from the composition's own items, never from the schema's `$ref`s, and
-exit 0. `--version` prints the server's distribution version and exits 0.
+exit 0. `--version` prints the server's distribution version and exits 0. *(proposed)* Under a
+command with arguments, the help prints that command's usage line, and after its command word
+these words are the command's own (CLI-12).
 
 ## Exit codes
 
@@ -76,7 +83,7 @@ exit 0. `--version` prints the server's distribution version and exits 0.
 |---|---|
 | 0 | the command finished, `serve` included when the server stopped cleanly: on SIGTERM (Kubernetes' stop) too, every component stops first |
 | 1 | the server refused to start (`kubed.mcp.Refused`), or anything unexpected |
-| 2 | a usage or config error: a first argument that isn't a flag and names no command (`unknown command 'x'`), `kubed.mcp.ConfigError` from the config's load (CFG-14) or from `build` |
+| 2 | a usage or config error: a first argument that isn't a flag and names no command (`unknown command 'x'`), *(proposed)* a command's own usage error (CLI-12), `kubed.mcp.ConfigError` from the config's load (CFG-14) or from `build` |
 | 130 | interrupted (Ctrl-C), with no traceback |
 | 3 to 255 | the server's own, through `Refused(message, code=)` |
 
@@ -98,7 +105,30 @@ unless a source sets it. A server run with no config is a local stdio server, an
 sets a port nothing listens on. An image that serves HTTP sets `TRANSPORT=http` in its environment,
 so `docker run image check` and a Kubernetes `args:` override the command and never the transport.
 
+## A command's own arguments
+
+**CLI-10.** *(proposed)* A `Command` takes arguments and subcommands of its own through an optional
+fourth member, `arguments`: a callable given an `argparse.ArgumentParser` whose `prog` is
+`<prog> <command>` and whose description is the command's `help`. It adds options, positionals and
+subparsers with argparse's own calls; what it returns is ignored. Every token after the command
+word goes to that parser and none to the config, and `fn` gets the parsed `argparse.Namespace` as
+`Invocation.args`, while `Invocation.argv` keeps the tokens. A command without `arguments` is as
+before: its `args` is None and its tokens are the config's flags (CLI-3). `arguments` that is not
+callable is a `TypeError` when the `Command` is made.
+
+**CLI-11.** *(proposed)* A command with arguments loads the config from its file and its env vars
+alone: from the `load` stage on, the load is given no tokens, so `CONFIG_FILE` names the file and
+none of the command's flags is read as a config item. Its stage is still its own: a compose-stage
+command with arguments takes them and loads nothing, and a build-stage one gets the server `build`
+returned, so `fn` can resolve the server's services.
+
+**CLI-12.** *(proposed)* The tokens are parsed before any stage runs, so a usage error loads no
+config: it prints argparse's usage and `<prog> <command>: error: <message>` to stderr and exits 2.
+After the command word, `-h` and `--help` print the command's own help, its options and
+subcommands, and exit 0; `--version` there is the command's to define. Before the command word,
+`-h`, `--help` and `--version` are the `Cli`'s (CLI-6), and its help prints each such command's
+usage line under the command's description.
+
 ## Not now
 
-- **Options of a command's own.** Config flags are the only flags.
 - **Finding servers by entry-point group.** A console script names its `Cli`.
