@@ -125,3 +125,7 @@ A line is the file's title, the version it shipped in, and how it was overtaken,
 - [Resource wait: `?wait=` on a library read](2026-12-09-resource-wait-design.md): design, built in #192 (into `issue-176`); RES-16 to RES-21 and DLV-20; not released yet.
 - [Resource Wait Implementation Plan](2026-12-09-resource-wait-plan.md): plan, built in #192 (into `issue-176`); not released yet.
 - [Namespace folders and rendered prompt reads](2026-12-09-namespace-folders-design.md): design, *(proposed)*; PLUG-79 to PLUG-85, RUL-19, GW-14 and DLV-21; Dr K's answers 12-09; not built.
+
+### 2026-12-10
+
+- [Library Hardening Implementation Plan](2026-12-10-library-hardening.md): plan, built in #202, #203 and #205 (into issue-105); LOG-8, RES-26, GW-15, GW-16; not released yet.
