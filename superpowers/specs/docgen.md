@@ -25,9 +25,12 @@ schema is CFG-15's. The routes are the OpenAPI document's ([openapi](openapi.md)
   caller: its name, description and each argument's type, default and description, the resource
   tools of a plugin or a library among them;
 - `Configuration.md`: every config item at any depth: its path, env var, flag, type, default,
-  whether it is sensitive, and its description;
-- `Endpoints.md`: every described route: its method and path, summary, a curl line, its responses,
-  and a section per schema.
+  whether it is sensitive, and its description. The fields of a list's items are under
+  `<path>[].`, those of a map's values under `<path>.*.`, and every model of a union has its
+  fields, each row naming the model it belongs to when there is more than one;
+- `Endpoints.md`: every described route: its method and path, summary, a curl line that sends
+  each required query and header parameter, its path, query and header parameters, its
+  responses, and a section per schema.
 
 - `Resources.md`, for a server that has a [resource library](resources.md): each
   library's scheme, collections, items and specials, with what each does (RES-15).
