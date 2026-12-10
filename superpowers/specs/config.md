@@ -397,6 +397,32 @@ masked too: a line may be over-masked, and is never leaked. So a server
 needs no filter of its own to keep a URL's credentials out of its first log line. A credential with
 no scheme, such as `user:pass@proxy:3128`, is no URL: its field is marked sensitive.
 
+**CFG-22.** *(proposed)* The boot line, and every record LOG-8 masks, write four more shapes of
+credential as `***`, and nothing that only looks like one:
+
+- **Query values.** Beside CFG-19's, a query value named `access_token`, `api_key`, `key` or `sig`,
+  in any case: `https://h/?api_key=***&page=2`. The name is matched whole, so `?monkey=`, `?keys=`
+  and `?signal=` keep their values.
+- **A token in a path.** In a `scheme://` segment, a path segment right after a segment named
+  `token` or `key`, in any case, that is at least 16 characters long and holds a letter and a digit:
+  `https://h/v1/token/***/refresh`. And a Telegram-style `bot<digits>:<20 or more of letters,
+  digits, _ and ->` segment, written `bot***`. The segment runs to the next `/`, `?`, `#`, quote or
+  bracket. A segment after any other word, `/tokens/` and `/keys/` included, is kept, and so is a
+  short or all-letter one, such as `/token/refresh`: so `a2a://tasks/<id>`,
+  `workspace://files/<name>` and message ids stay readable.
+- **`user:password@host` with no scheme.** Outside every `scheme://` segment, a user of letters,
+  digits and `._~%+-` that starts a word, a `:`, a password with no whitespace, `/`, `@` or quote,
+  an `@` and a host name of letters, digits, `-` and dots, with an optional `:port`, that ends the
+  word: `--proxy=***@proxy:3128`. An address whose user is `mailto`, `sip`, `sips` or `xmpp`, in any
+  case, is `local@host` and is kept, as are `alice@example.com`, `git@github.com:org/repo.git` and
+  `image:tag@sha256:<digest>`, whose "host" is followed by more than a port.
+- **A bearer token.** Anywhere in the text, the word `Bearer`, in any case, then whitespace and a
+  credential of at least 16 characters of letters, digits and `-._~+/`, then any `=`:
+  `Authorization: Bearer ***`. A shorter word after it is prose and is kept: `a Bearer token is
+  required`.
+
+Each shape is matched in time linear in the text, as CFG-19's is.
+
 ## The built-ins' keys
 
 **CFG-20.** The composed config has the built-ins' sections `server`, `telemetry`,
