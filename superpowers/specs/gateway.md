@@ -139,6 +139,19 @@ tool result too, and is written. A result's `structured_content` is not written,
 neither a plugin nor a library has nothing written into what its tools send. The `resource_link`
 helper (RES-11) writes every served scheme.
 
+**GW-17.** *(proposed)* An error a tool call answers with is text a client reads, and is written as a
+result's text is (GW-10): in a server with a plugin or a library, the text of a `ToolError`, and of
+any FastMCP error a call answers as an `is_error` result, has every address of a scheme the server
+serves written in GW-13's form. So under `kb+` a tool's refusal `read notes://current?wait=30s
+first` reaches the client as `read kb+notes://current?wait=30s first`, the address the gateway
+routes back. The error keeps its type and its cause; text with no address, and every error on a
+request with no prefix, goes on as it came. The `read_resource` tool's misses are tool errors, so
+there a library's `NotFound` reason (RES-24) and a folder's hint (SKL-18) are written too, while
+`resources/read` answers them as GW-4 says. The writer sits where GW-10's does, so an error raised
+by a tool or by a middleware the server adds after its first plugin or library is written, and one
+raised by a middleware added before them is not. A `task=True` tool's error, when it runs as a
+task, returns through the tasks extension and is not written, as its result is not (RES-14).
+
 ## For a server's own text
 
 **GW-11.** `kubed.mcp.gateway.prefix()` returns the current request's prefix, resolved

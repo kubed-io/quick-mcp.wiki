@@ -178,6 +178,15 @@ hooks uvicorn's signal handler, so a stop made by setting `should_exit` directly
 listen streams to uvicorn, which waits out the full `graceful_timeout` while one is open. A server
 that stops itself in code can set `graceful_timeout` lower.
 
+**APP-20.** *(proposed)* `mcp.stopping` is an `asyncio.Event` that is set when the server begins to
+stop on HTTP: at the stop signal that ends APP-15's listen streams and answers every waiting read
+(RES-21), before uvicorn drains. A server's own long poll, such as a `custom_route` that waits for a
+change, waits on it beside its own wait and answers at the stop, so it holds the drain no longer
+than a listen stream does. It is read in the server's event loop, a route's or a tool's: read with
+no running loop it raises `RuntimeError`, and read after the stop it is already set. Each `run()`
+starts it unset. On stdio nothing sets it, since stdio has no drain, and neither does a stop made
+by setting uvicorn's `should_exit` directly (APP-15).
+
 **APP-16.** `run()` passes uvicorn `log_config=None` (LOG-3), and reads the level from
 `logging.level` (LOG-2).
 
