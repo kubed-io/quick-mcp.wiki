@@ -78,18 +78,18 @@ Each call takes effect at once, before or after the setup, so a component may ca
 **LOG-7.** A server's records never reach an MCP client. Only `ctx.log` sends to
 clients, because a server record can carry another session's data.
 
-**LOG-8.** No URL's userinfo reaches a record of a failed read. On four loggers, a record's message
-and traceback are masked as CFG-19 masks the boot line: `fastmcp.server.server`, where FastMCP
-writes its resource errors (`Error reading resource '<uri>'`), `fastmcp.server.providers.aggregate`,
-where it writes its provider errors (`Error during get_resource('<uri>')`), `kubed.mcp.plugins`,
-where the plugin layer writes its pin failures, whose traceback can quote the read's address, and
-`kubed.mcp.resources`, every record on it: the library layer writes there a hook's failure with its
-traceback (RES-8, RES-18, RES-24) and a library that cannot be built with its exception's text, and
-either can quote a URL the hook reached. On `fastmcp.server.providers.aggregate` and
-`kubed.mcp.plugins`, only those records are masked: a provider error, a record starting
-`Error during `, and a pin failure, a record with a traceback. Their other lines name addresses with
-an `@` of their own, FastMCP's component keys (`resource:skill://lib/guide/SKILL.md@`) and the
-plugin layer's (`agent://t/review@beta.md`), and keep it. The userinfo, ended by `@` or `%40`, is
-written `***`. A record whose traceback was masked carries it as text only, so no handler renders
-the exception again. The filter is on from import, whether or not the setup ran, and it drops no
-record.
+**LOG-8.** No URL's userinfo, nor any credential CFG-22 names, reaches a record of a failed read. On
+four loggers, a record's message and traceback are masked as CFG-19 and CFG-22 mask the boot line:
+`fastmcp.server.server`, where FastMCP writes its resource errors
+(`Error reading resource '<uri>'`), `fastmcp.server.providers.aggregate`, where it writes its
+provider errors (`Error during get_resource('<uri>')`), `kubed.mcp.plugins`, where the plugin layer
+writes its pin failures, whose traceback can quote the read's address, and `kubed.mcp.resources`,
+every record on it: the library layer writes there a hook's failure with its traceback (RES-8,
+RES-18, RES-24) and a library that cannot be built with its exception's text, and either can quote a
+URL the hook reached. On `fastmcp.server.providers.aggregate` and `kubed.mcp.plugins`, only those
+records are masked: a provider error, a record starting `Error during `, and a pin failure, a record
+with a traceback. Their other lines name addresses with an `@` of their own, FastMCP's component
+keys (`resource:skill://lib/guide/SKILL.md@`) and the plugin layer's (`agent://t/review@beta.md`),
+and keep it. The userinfo, ended by `@` or `%40`, and each credential CFG-22 names are written
+`***`. A record whose traceback was masked carries it as text only, so no handler renders the
+exception again. The filter is on from import, whether or not the setup ran, and it drops no record.
