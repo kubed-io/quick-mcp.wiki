@@ -78,13 +78,14 @@ in its query or fragment is kept as sent, as the rest of the query is. So a prom
 `kb+prompt://kit/greet.md?arguments=%7B%22path%22%3A%22a%2Fb%22%7D` renders under the prefix as
 it does without one.
 
-**GW-15.** GW-4 reads the scheme of an address in any case, as RFC 3986 reads a scheme. Before its
-steps, a served scheme spelled in any case (`NOTES://x`, `Skill://x`) is written in lowercase, after
-the request's prefix when it has one (`kb+NOTES://x`). The prefix and a `skill://` target are
-compared as sent: under `kb+`, `KB+notes://x` is another prefix's address, and `skill://KB/x` is the
-namespace `KB`'s. So a fixed address, a templated one, an index and a folder read alike in any case,
-through `resources/read`, the `read_resource` tool, `skills/get`, `rules/get` and
-`resources/directory/read`. The answer, and a miss, name the address as sent.
+**GW-15.** GW-4 reads the scheme of an address in any ASCII case, as RFC 3986 reads a scheme.
+Before its steps, a served scheme spelled in any case (`NOTES://x`, `Skill://x`) is written in
+lowercase, after the request's prefix when it has one (`kb+NOTES://x`). The prefix and a `skill://`
+target are compared as sent: under `kb+`, `KB+notes://x` is another prefix's address, and
+`skill://KB/x` is the namespace `KB`'s. So a fixed address, a templated one, an index and a folder
+read alike in any case, through `resources/read`, the `read_resource` tool, `skills/get`,
+`rules/get` and `resources/directory/read`. A read answers, and a miss names, the address as sent;
+`skills/get` and a directory read answer the plain address's entry (GW-4).
 
 ## Outgoing text
 
