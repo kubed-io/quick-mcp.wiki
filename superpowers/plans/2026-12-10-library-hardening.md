@@ -743,3 +743,14 @@ One implementer at a time, one commit per task, in order:
    - **Recommendation:** no; compare them as sent (GW-15).
    - The gateway writes them, a route matches its target as given, and a valid prefix may hold
      capitals (GW-3). Folding `KB+` would read an address meant for another target.
+
+## Controller rulings (2026-12-10)
+
+Ruled overnight by the controller under Dr K's approved night plan. All five questions are taken as recommended:
+1. **#205: report, don't serve.** A shadowed target gets one warning per target (GW-16), and GW-13 stands. Hotline's route target is `hl`. This differs from #205's proposed fix, so it goes to Dr K in the morning.
+2. **#202:** document RES-26. No `Library.rows_for` hook.
+3. **#202:** the traceback stays at ERROR, masked.
+4. **#203:** fold every served scheme to lowercase.
+5. **#203:** don't fold the prefix or the target.
+
+Execution: batch 1 is Tasks 1–3 and batch 2 is Tasks 4–6, one implementer at a time, one commit per task. Then an Opus final review, a fix wave, a PR into `issue-105`, and a merge when CI is green.
