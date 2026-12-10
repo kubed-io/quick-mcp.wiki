@@ -229,6 +229,7 @@ env='HOST', arg='--host') to keep them`.
 | `listed` | `str \| None`, a comma string | `None` | `DELIVERY_LISTED` | `--delivery-listed` |
 | `via` | `str \| None` | `None` | `DELIVERY_VIA` | `--delivery-via` |
 | `max` | `str \| int \| None`, a whole number or `all` | `None` | `DELIVERY_MAX` | `--delivery-max` |
+| `show` *(proposed)* | `str \| None`, a comma string of tool names | `None` | `DELIVERY_SHOW` | `--delivery-show` |
 
 **`store`**, `StoreSettings`:
 

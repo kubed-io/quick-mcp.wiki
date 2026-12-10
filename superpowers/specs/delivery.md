@@ -1,9 +1,10 @@
 # Delivery
 
 How a client says what it can take, and what the server lists for it. Material is always served:
-every skill, prompt and agent reads by its exact address on every request (PLUG-67, SKL-9). Four
-inputs choose only what is listed, which tools stand in for resources, and where the instructions
-point. This area covers the inputs, their defaults, the resource tools and the instructions.
+every skill, prompt and agent reads by its exact address on every request (PLUG-67, SKL-9). Five
+inputs choose only what is listed, which tools stand in for resources, which tools are shown
+whatever the client can take, and where the instructions point. This area covers the inputs, their
+defaults, the resource tools, the shown tools and the instructions.
 
 ## Use cases
 
@@ -15,6 +16,10 @@ point. This area covers the inputs, their defaults, the resource tools and the i
 - A client that wants prompts in its resource listing as well as skills sends
   `X-MCP-Listed: skills,prompts`.
 - A server that lists only its own resources for now sets its config's `listed` to none.
+- *(proposed)* A client that reads resources, but whose model should still read through a tool,
+  sends `X-MCP-Show: read_resource`: the tool is listed whatever `X-MCP-Resources` says. A
+  deployment does the same for a server's own stand-in tool, one the server lists only to a client
+  that lacks a capability.
 - A client with the server's plugins installed, by a bundle or any other way, sends
   `X-MCP-Via: local`: `resources/list`, `prompts/list`, `skills/list` and `agents/list` list none of
   the plugins' material, so nothing arrives twice, while a stale link still reads.
@@ -46,7 +51,7 @@ gateway route injects belongs to the deployment.
 
 ## The inputs
 
-**DLV-2.** A request carries at most four inputs, each as a header or a query parameter of the
+**DLV-2.** A request carries at most five inputs, each as a header or a query parameter of the
 connection's URL:
 
 | Header | Query | Values | Default |
@@ -55,10 +60,13 @@ connection's URL:
 | `X-MCP-Listed` | `listed` | a comma-separated set of `skills`, `prompts`, `agents` and `rules`; empty or `none` for none | `X-MCP-Via`'s preset, at its source (DLV-3, DLV-9) |
 | `X-MCP-Via` | `via` | `mcp`, `extension`, `local` | `mcp` |
 | `X-MCP-Max` | `max` | a whole number of 1 or more, at most 10 digits, or `all` for no cap; it counts skills only (DLV-17) | `100` |
+| `X-MCP-Show` *(proposed)* | `show` | a comma-separated list of tool names, at most 64, each at most 128 characters; `none` for none (DLV-22) | none |
 
 Values are matched case-insensitively, with spaces around them ignored. Of a repeated header or
 parameter the first value is read. An empty value is no value, and the next source answers, except
-`X-MCP-Listed`'s, which lists none.
+`X-MCP-Listed`'s, which lists none. *(proposed)* `X-MCP-Show`'s names are tool names, compared as
+sent, so only `none` is matched in any case. Spaces around a name are ignored, an empty name
+between commas is dropped, and a name given twice is kept once, where it first appears.
 
 **DLV-3.** Each input is resolved on its own, once per request, by walking its sources in order and
 stopping at the first with a value the input takes:
@@ -84,14 +92,16 @@ request made inside another, a tool's read, shares the resolution of the one it 
 every listing, tool and read of a request reads that one resolution.
 
 **DLV-4.** The built-in `delivery` section (`DeliverySettings`, CMP-4) gives each input's
-default: `resources`, `listed`, `via` and `max`, each a string of DLV-2's values, `max` also a
-whole number, or None for the built-in one, from `DELIVERY_RESOURCES`, `DELIVERY_LISTED`,
-`DELIVERY_VIA` and `DELIVERY_MAX` or the `--delivery-resources`, `--delivery-listed`,
-`--delivery-via` and `--delivery-max` flags. `listed` is a comma string of kinds, and `none`
-lists none. A value its input does not take is dropped with one warning when `QuickMCP` is built,
+default: `resources`, `listed`, `via`, `max` and *(proposed)* `show`, each a string of DLV-2's
+values, `max` also a whole number, or None for the built-in one, from `DELIVERY_RESOURCES`,
+`DELIVERY_LISTED`, `DELIVERY_VIA`, `DELIVERY_MAX` and `DELIVERY_SHOW` or the
+`--delivery-resources`, `--delivery-listed`, `--delivery-via`, `--delivery-max` and
+`--delivery-show` flags. `listed` is a comma string of kinds, and `none` lists none; `show` is a
+comma string of tool names, and `none` shows none. A value its input does not take is dropped with one warning when `QuickMCP` is built,
 naming `config delivery.<attribute>`, and that source gives nothing. `Delivery` is the partial type
-`delivery_default` answers with (DLV-14): a `Protocol` of the same four read-only attributes, where
-`listed` may also be a collection of kinds and `max` a whole number, never a `bool`. A whole number
+`delivery_default` answers with (DLV-14): a `Protocol` of the same five read-only attributes, where
+`listed` may also be a collection of kinds, `show` a collection of tool names, and `max` a whole
+number, never a `bool`. An answer that has no `show` attribute leaves it to the next level. A whole number
 of more than 10 digits is not taken, and is never turned into text to be checked.
 
 **DLV-5.** A value an input does not take is ignored, and the next source in DLV-3 answers: an
@@ -102,7 +112,10 @@ session, source and value when the request has a session, and once per source an
 server when it has none, as on the 2026-07-28 protocol. The warnings remembered are bounded, the
 oldest forgotten first. Unknown kinds in `X-MCP-Listed` are dropped and the rest kept; a value with
 no kind left, other than an empty one or `none`, is not taken. A `max` of more than 10 digits,
-leading zeros counted, is not taken from any source.
+leading zeros counted, is not taken from any source. *(proposed)* An `X-MCP-Show` that names no
+tool, such as `,`, that names more than 64, or that has a name of more than 128 characters, is not
+taken. Whether a name is a tool the server serves is not checked here: DLV-23 checks it when tools
+are listed.
 
 **DLV-16.** `QuickMCP(..., header_prefix="Kb")` names the server's own headers. Every input read
 from a header is then read under two names, `X-MCP-<Name>`, the alias every kubed-mcp server answers
@@ -115,6 +128,7 @@ to, and `<Prefix>-<Name>`:
 | `X-MCP-Listed` | `Kb-Listed` |
 | `X-MCP-Via` | `Kb-Via` |
 | `X-MCP-Max` | `Kb-Max` |
+| `X-MCP-Show` *(proposed)* | `Kb-Show` |
 
 The server's own name wins when both arrive (DLV-3), and an invalid one falls to the alias with a
 warning (DLV-5). A query parameter has one spelling. With no `header_prefix` only the `X-MCP-*`
@@ -288,7 +302,7 @@ as `Resolved.skills` (DLV-11), to say the list was cut and point at the rest.
 
 **DLV-11.** `mcp.instructions(fn)` sets the server's instructions, and returns `fn`.
 `fn(delivery)` is called once per `initialize` and once per `server/discover`. `delivery` is a
-`kubed.mcp.delivery.Resolved`, what the request resolved, with eight read-only attributes:
+`kubed.mcp.delivery.Resolved`, what the request resolved, with nine read-only attributes:
 
 - `resources`, `"on"` or `"off"`;
 - `listed`, a `frozenset` of kinds;
@@ -301,6 +315,8 @@ as `Resolved.skills` (DLV-11), to say the list was cut and point at the rest.
   chooses a mode (DLV-9);
 - `client`, the resolved `kubed.mcp.client.Client` (CLT-2), never None;
 - `max`, the cap the request took (DLV-17): a whole number, or None for no cap;
+- *(proposed)* `show`, a `tuple` of the tool names `X-MCP-Show` gave, in its order, empty for none
+  (DLV-22). It holds the names as resolved: one the server does not serve is in it too;
 - `skills`, a `kubed.mcp.delivery.SkillCount`, a frozen dataclass of `listed`, how many skills the
   request lists, the server's own included, in the listing its mode lists skills in: under `mcp`
   the `SKILL.md` rows of `resources/list`, as `X-MCP-Listed` gives them, and under `extension` and
@@ -320,8 +336,9 @@ are logged at error. A second call replaces the first.
 
 **DLV-12.** `initialize` and `server/discover` results carry what the request
 resolved, as `_meta["io.kubed/delivery"]`: `{"resources": ..., "listed": [...], "via": ...,
-"prefix": ..., "max": ...}`, `listed` in DLV-2's order (`skills`, `prompts`, `agents`, `rules`),
-`prefix` null without one, and `max` the number or `"all"`, never null, so a client or a hook can
+"prefix": ..., "max": ..., "show": [...]}`, `listed` in DLV-2's order (`skills`, `prompts`, `agents`,
+`rules`), `prefix` null without one, `max` the number or `"all"`, never null, and *(proposed)*
+`show` the names as `Resolved.show` holds them, empty for none, so a client or a hook can
 see what the server took from it. `extensions` is not echoed: the client sent it. Nor is `skills`.
 
 ## Defaults per client
@@ -389,6 +406,40 @@ mode suits a session.
 - Untested, and easier said than done: a defined subagent (an agent file with frontmatter) might
   carry its own MCP settings, such as another `X-MCP-Via`. It is for a later test, not a promise.
 - Claude Code and the MCP protocol move fast, and either may change this.
+
+## Shown tools
+
+**DLV-22.** *(proposed)* `X-MCP-Show` names tools that `tools/list` shows whatever the client can
+take. A server lists a stand-in tool only to a client that lacks the capability it replaces, as
+DLV-6 lists the resource tools only with `X-MCP-Resources: off`; a client that names the tool sees
+it anyway. kubed-mcp's listing step adds back each named tool that a filter removed: a server's own
+`on_list_tools`, or kubed-mcp's own (DLV-6). The step runs last. It wraps every middleware a server
+adds with `add_middleware`, whenever it adds it, and sits inside only kubed-mcp's request scopes, so
+it sees the listing as every filter left it.
+
+- A named tool already listed stays as and where it is.
+- Each one added back is appended after the listing, in the order `X-MCP-Show` names it, once.
+- It is the tool as the server's providers list it, or, when a provider withholds it from its
+  listing, as the server finds it for a call. It is never a copy a server's middleware rewrote. Its
+  description is written for the gateway prefix as every listed tool's is (GW-10).
+- `X-MCP-Show` only shows. It never hides, moves or rewrites a listed tool, and every call answers
+  as it would without it (DLV-10).
+
+**DLV-23.** *(proposed)* Showing never widens what a request may call. A named tool is added back
+only when the request may call it: the server serves it under the request's visibility (FastMCP's
+`enable` and `disable`, by name, by tag or for the session), its own `auth` check allows it, and so
+does every `AuthMiddleware` on the server. A name the request may not call, because no tool has it
+or because visibility or auth hides it, is ignored and logged once at warning: `show names 'x',
+which this server does not serve to this request: it is ignored`. Once is once per session and
+name, as DLV-5 counts. The warning does not say which, so a log line never tells one caller what
+another may call. A server's own middleware that removes a tool unlists it and never refuses it
+(DLV-10): a server that must refuse a tool does so with visibility or an auth check, which
+`X-MCP-Show` respects, not with a listing filter.
+
+**DLV-24.** *(proposed)* `Resolved.show` (DLV-11) carries the names, so a server's own middleware
+can honour them in a listing it builds itself. `kubed.mcp.delivery.current()` returns the current
+request's `Resolved`, as `kubed.mcp.client.current()` returns its `Client` (CLT-12), and off a
+request it resolves afresh, as CLT-12 says. `Resolved.skills` is None there (DLV-11).
 
 ## Rules
 
