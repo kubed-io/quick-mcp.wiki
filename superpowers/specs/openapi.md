@@ -27,15 +27,17 @@ not this area's: a route's `security` describes it (OAS-9).
 
 ## Declaring a route
 
-**OAS-2.** `mcp.route(method, path, *, body=None, response=None, responses=None,
-errors=None, parameters=(), media_type="application/json", tags=(), public=False,
-include_in_schema=True, mcp_tool=None, mcp_resource=None)` is a
+**OAS-2.** `mcp.route(method, path, *, body=None, body_required=True,
+response=None, responses=None, errors=None, parameters=(),
+media_type="application/json", tags=(), public=False, include_in_schema=True, mcp_tool=None, mcp_resource=None)` is a
 decorator over `mcp.custom_route`. It serves the function as FastMCP serves a custom route, and
 records the route in the server's own registry. Each `QuickMCP` has its own registry, so two servers
 in one process never share routes.
 - `method` is one HTTP method, or a list of them.
 - `body` and `response` are each a pydantic model class, a type pydantic can describe
   (`list[Model]`), a JSON Schema dict, or `tool("<name>")` (OAS-4).
+- `body_required` is the request body's `required`: `False` describes a body the handler may
+  receive empty or absent, and the route still serves such a request as the handler answers it.
 - `responses` maps a status code to `(description, model)` for any other answer, and `errors` maps a
   status code to a description of an answer whose body is the built-in `Error` model (OAS-6).
 - A route's summary and description are its function's docstring: the first line, then the rest.
