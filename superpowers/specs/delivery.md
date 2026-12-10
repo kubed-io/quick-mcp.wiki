@@ -150,7 +150,8 @@ destructive and closed-world.
 - `read_resource` refuses a `ui://` address, with or without a gateway prefix before it, with the
   tool error `<uri> is an app for a host to draw, not to read.` An MCP Apps resource is for a host
   to draw, not for a model.
-- A miss is a tool error with the message `resources/read` gives for `uri`.
+- A miss is a tool error with the message `resources/read` gives for `uri`, its addresses written
+  in the request's prefix as every tool error's are (GW-17).
 - A [resource library](resources.md)'s resources are served by `read_resource` and
   listed by `list_resources` by these same rules (RES-9): its collections, its listed specials and
   its fixed items are the rows, and its items with a variable are reached through a collection's

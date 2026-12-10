@@ -41,7 +41,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 | `kubed.mcp.skills` | `Skill`, `SkillFileResource`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
 | `kubed.mcp.openapi` | `OpenAPI`, `Param`, `tool` ([openapi](openapi.md), OAS-4, OAS-8) |
 | `kubed.mcp.health` | `HealthComponent` ([health](health.md), HLT-9) |
-| `kubed.mcp.resources` | `Library`, `collection`, `item`, `special`, `Entry`, `Caller`, `NotFound`, `LibraryError`, `RESERVED_SCHEMES`, `libraries_group`, `resource_link` ([resources](resources.md)) |
+| `kubed.mcp.resources` | `Library`, `collection`, `item`, `special`, `Entry`, `Caller`, `NotFound`, `LibraryError`, `RESERVED_SCHEMES`, `libraries_group`, `resource_link`, `duration` ([resources](resources.md)) |
 | `kubed.mcp.queue` | `Inbox` ([queue](queue.md)) |
 | `kubed.mcp.redis` | `Redis`, `RedisSettings` ([redis](redis.md)) |
 | `kubed.mcp.store` | `Engine`, `MemoryEngine`, `RedisEngine`, `STORES`, `Store`, `StoreConflict`, `StoreSettings`, `StoreUnavailable` |

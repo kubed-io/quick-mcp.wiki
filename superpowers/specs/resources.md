@@ -293,7 +293,7 @@ reader's end leaves it to the library and to every other reader waiting on it. T
 off first (RES-13), so a waiting read behaves the same under a gateway prefix, and the answer's text
 is written as any library's is.
 
-**RES-27.** *(proposed)* `kubed.mcp.resources.duration(value)` is RES-17's grammar, for a server
+**RES-27.** `kubed.mcp.resources.duration(value)` is RES-17's grammar, for a server
 that takes `?wait=` on a route of its own, such as `GET /status?wait=30s`, and means by it what a
 library read means: the seconds `value` names as a `float`, `0.0` for `0`, and None for anything
 that is not a duration. It is the function a library read parses its wait with, so the two never
@@ -335,8 +335,8 @@ is still `-32602`, with `data` `{"uri": <uri>}` on a read, and is logged at debu
 it names the address as sent (GW-4). A reason is a clause after `: `, and a folder's hint (SKL-18) a
 sentence after `. `: the two never meet, since a collection that gives a reason has no folder there.
 A reason is written for the caller, who reads it as given, unprefixed in `resources/read`; the
-`read_resource` tool's miss is a tool error, and its reason is written there (GW-17). Any other exception a hook
-raises is logged at error with its traceback, masked as LOG-8 says, and answers
+`read_resource` tool's miss is a tool error, and its reason is written there (GW-17). Any other
+exception a hook raises is logged at error with its traceback, masked as LOG-8 says, and answers
 `-32603` `Internal server error`, never its text (RES-8), an item's and a special's as a
 collection's, whatever `mask_error_details` is.
 

@@ -178,7 +178,7 @@ hooks uvicorn's signal handler, so a stop made by setting `should_exit` directly
 listen streams to uvicorn, which waits out the full `graceful_timeout` while one is open. A server
 that stops itself in code can set `graceful_timeout` lower.
 
-**APP-20.** *(proposed)* `mcp.stopping` is an `asyncio.Event` that is set when the server begins to
+**APP-20.** `mcp.stopping` is an `asyncio.Event` that is set when the server begins to
 stop on HTTP: at the stop signal that ends APP-15's listen streams and answers every waiting read
 (RES-21), before uvicorn drains. A server's own long poll, such as a `custom_route` that waits for a
 change, waits on it beside its own wait and answers at the stop, so it holds the drain no longer
