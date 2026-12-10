@@ -23,7 +23,10 @@ schema is CFG-15's. The routes are the OpenAPI document's ([openapi](openapi.md)
 - `Tools.md`: every tool the server registered, named by FastMCP's provider listing and read with
   `get_tool`, or as listed when it is disabled; never listed with `list_tools`, which is shaped per
   caller: its name, description and each argument's type, default and description, the resource
-  tools of a plugin or a library among them;
+  tools of a plugin or a library among them. An argument that holds a model is followed by that
+  model's fields, written as `arg.field`, `arg[].field` for a list's items and `arg.*.field` for a
+  map's values, every model of a union with its own rows, each naming the model when there is more
+  than one;
 - `Configuration.md`: every config item at any depth: its path, env var, flag, type, default,
   whether it is sensitive, and its description. The fields of a list's items are under
   `<path>[].`, those of a map's values under `<path>.*.`, and every model of a union has its
