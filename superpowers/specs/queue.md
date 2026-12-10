@@ -43,7 +43,7 @@ anything else is a `ValueError`:
 
 | Method | Does |
 |---|---|
-| `send(box, message, *, max_len=10_000, ttl=None)` | appends `message`, a JSON value that is not None, and returns its id; the box then keeps at most `max_len` messages (QUE-5) and, with a `ttl`, expires after it (QUE-12) |
+| `send(box, message, *, max_len=10_000, ttl=None, max_age=None)` | appends `message`, a JSON value that is not None, and returns its id; the box then keeps at most `max_len` messages (QUE-5), with a `ttl` expires after it (QUE-12), and with a `max_age` keeps no message older than it (QUE-15) |
 | `take(box, *, reader, count=10, wait=0)` | up to `count` messages not yet given to any reader, waiting up to `wait` seconds for one; each `(id, message)` |
 | `ack(box, ids)` | removes them for good, whether or not they were taken; how many it removed. `ids` is an iterable of `str`, and a bare `str` or `bytes` is a `TypeError` |
 | `size(box)` | how many messages the box holds that are not acknowledged, taken or not; 0 for a box that doesn't exist. It makes nothing |
@@ -112,3 +112,16 @@ message. A caller acknowledges what it last gave a
 reader with `ack` before it takes the next one. A message another reader retook is listed under that
 reader and no longer under this one, and one `max_len` pushed out stays listed until it is
 acknowledged.
+
+**QUE-15.** *(proposed)* A message has an age limit of its own. `send` takes a `max_age`: a
+number of seconds above 0, or None; rounded up to whole milliseconds; a bool, NaN, infinite,
+above 2**53 or too large for a float is a `ValueError`, before any call. A message's age is
+measured from its id, the time it was added, to this process's clock. A message sent with a
+`max_age` is never given, retaken or peeked once it is older than that: `take` and `retake`
+remove it, as acknowledged, without logging it, and `peek` skips it and leaves it in place. A send
+with a `max_age` first drops every message in the box older than it, taken or not, whatever age
+it was sent with, as `max_len` drops the oldest; the message it sends is never among them. A
+message sent with no `max_age` has no age limit of its own. `size` counts a message past its age
+until a send, take or retake drops it, and `pending` lists one a reader held until it is
+acknowledged, as it does one `max_len` pushed out (QUE-14). A box's `ttl` (QUE-12) and a message's
+`max_age` are apart: with both, the box expires as before and each message also goes at its age.
