@@ -113,7 +113,7 @@ reader with `ack` before it takes the next one. A message another reader retook 
 reader and no longer under this one, and one `max_len` pushed out stays listed until it is
 acknowledged.
 
-**QUE-15.** *(proposed)* A message has an age limit of its own. `send` takes a `max_age`: a
+**QUE-15.** A message has an age limit of its own. `send` takes a `max_age`: a
 number of seconds above 0, or None; rounded up to whole milliseconds; a bool, NaN, infinite,
 above 2**53 or too large for a float is a `ValueError`, before any call. A message's age is
 measured from its id, the time it was added, to this process's clock. A message sent with a
