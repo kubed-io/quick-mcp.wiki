@@ -1,63 +1,87 @@
-# HTTP Surface Guide
+# HTTP surface guide
 
-This page shows how a server declares its routes, writes the files that describe it, checks them in
-CI, attaches them to a release, and names its config schema in a config file.
+Besides its `/mcp` endpoint, a kubed-mcp server served over HTTP answers [Kubernetes][] probes and
+serves an [OpenAPI][] document of its routes and a JSON Schema of its config. It can also write the
+files and wiki pages that describe it. This page shows how to declare a route, generate and
+check those files, and probe the server. The exact rules are the [openapi](openapi),
+[health](health) and [docgen](docgen) spec areas.
 
 ## Declare a route
 
+`mcp.route` serves an HTTP route and describes it in the OpenAPI document. The handler is a
+[Starlette][] handler, so it returns a response:
+
 ```python
+import sys
+
 from pydantic import BaseModel
+from starlette.responses import JSONResponse
+
 from kubed.mcp import QuickMCP
 
-mcp = QuickMCP("flows", distribution="flows-server")
+mcp = QuickMCP("notes", argv=sys.argv[1:])
 
-class Flow(BaseModel):
+
+class Note(BaseModel):
     name: str
+    words: int
 
-@mcp.route("GET", "/flows/{name}", response=Flow)
-async def get_flow(request):
-    """One flow."""
+
+@mcp.route("GET", "/notes/{name}", response=Note)
+async def get_note(request) -> JSONResponse:
+    """One note, by name."""
+    note = Note(name=request.path_params["name"], words=0)
+    return JSONResponse(note.model_dump())
+
+
+if __name__ == "__main__":
+    mcp.run()
 ```
 
-The server serves its OpenAPI document at `/openapi.yaml` and `/openapi.json`, and its config
-schema at `/config.schema.json`. The exact rules are [OAS-1 to OAS-18 in the
-spec](https://github.com/kubed-io/quick-mcp/wiki/Specification).
+Run it with `python server.py --transport http --port 8000`, and `/notes/todo` answers
+`{"name":"todo","words":0}`. `response=Note` puts the model in the document, and the docstring
+becomes the route's summary. The server serves the document at `/openapi.yaml` and
+`/openapi.json`, and its config schema at `/config.schema.json`. `OPENAPI=false` turns all three off.
 
 ## Generate the files
 
+To commit the document and the schema beside your code, write them from the server:
+
 ```sh
-python -m kubed.mcp.generate app:mcp --write
+python -m kubed.mcp.generate server:mcp --write
 ```
 
-`app:mcp` is `module:attribute`: a `QuickMCP`, or a function that returns one. The command writes
-`generated/openapi.yaml`, with `info.version` `0.0.0` so it changes only when the routes or models
-do, and `generated/config.schema.json`. When the distribution's metadata has a GitHub `Repository`
-URL, the schema's `$id` is its raw URL on the default branch.
+`server:mcp` is `module:attribute`: a `QuickMCP`, or a function that returns one. Run it from the
+folder that holds `server.py`. It writes `generated/openapi.yaml` and `generated/config.schema.json`.
+The document's `info.version` is `0.0.0` in the file, so the file changes only when the routes or
+models do. When the distribution's metadata has a GitHub `Repository` URL, the schema's `$id` is its
+raw URL on the default branch.
 
 - `--out DIR` writes somewhere other than `generated`.
-- `--config FILE` loads the server with that config file, so it can describe its auth. It reaches a
-  server that reads `os.environ`.
-- A server built at module level with `argv=sys.argv[1:]` is fine: while it loads, the command's
-  own flags are hidden from it.
+- `--config FILE` loads the server with that config file, so the document can describe its auth.
+  It also reaches a server that reads `os.environ`.
+- A server built at module level with `argv=sys.argv[1:]` works: while it loads, the command's own
+  flags are hidden from it.
 
 Commit the folder. Nothing in it is written by hand.
 
 ## Check it in CI
 
-Add a step to the server's test workflow, after the install:
+Add a step to your test workflow, after the install:
 
 ```yaml
 - name: Generated files are current
-  run: python -m kubed.mcp.generate app:mcp --check
+  run: python -m kubed.mcp.generate server:mcp --check
 ```
 
 `--check` writes nothing. It exits 0 when every file matches, 1 with a diff when one is stale, and
-2 when a file can't be read or `APP` isn't a server.
+2 when a file can't be read or the target isn't a server.
 
 ## Attach them to a release
 
-This step is the server's own workflow's, not kubed-mcp's. In `publish.yml`, after the version is
-tagged and `--check` has passed on the tagged commit:
+Your own release workflow can attach the files to each release, after the version is tagged and
+`--check` has passed on the tagged commit. In a [GitHub Actions][] job that has the tag as an
+output of a `version` job:
 
 ```yaml
 - name: Attach the generated files
@@ -71,39 +95,53 @@ A config file can then name a pinned version's schema by the release asset's URL
 
 ## Name the schema in a config file
 
+A config file can name its schema in a `$schema` line, so an editor that reads it validates the
+file as you type. Replace `example-org/flows-server` with your repository:
+
 ```yaml
 $schema: https://raw.githubusercontent.com/example-org/flows-server/HEAD/generated/config.schema.json
 server:
   port: 9000
 ```
 
-An editor that reads `$schema` validates the file against it. The server ignores the line; it is
-the only key it ignores.
+The server ignores `$schema`, and it is the only key it ignores.
 
 ## Keep the wiki's reference pages current
 
-The Tools, Configuration and Endpoints pages are written from the server. Check them in the
-server's test workflow, like the generated files, with the checkout using `submodules: true`.
-`--wiki` is the folder of the server's own wiki submodule, `wiki` or `docs`:
+One command writes three wiki pages from the server: Tools, Configuration and Endpoints. `--wiki`
+names your wiki's folder, such as a submodule at `wiki` or `docs`:
+
+```sh
+python -m kubed.mcp.docs server:mcp --write --wiki wiki
+```
+
+Text you write by hand goes in `notes/Tools.notes.md` (or `Configuration`, `Endpoints`) inside that
+folder, and the command adds it to the page after a `---` line. The command leaves the wiki's other
+pages alone.
+
+To fail CI when a page is stale, check out the wiki submodule (`submodules: true`) and add:
 
 ```yaml
 - name: Reference pages are current
-  run: python -m kubed.mcp.docs app:mcp --check --wiki wiki
+  run: python -m kubed.mcp.docs server:mcp --check --wiki wiki
 ```
 
-Write them with `--write` in the wiki workflow, before its push, so `main` publishes them.
-Hand-written text goes in `notes/Tools.notes.md` (or `Configuration`, `Endpoints`), and follows the
-page after a `---` line. `--check` lists each stale page and exits 1; other pages in the wiki are left alone. A server's
-own page, such as one page per action, comes from a function `(server, document) -> {file: text}`
-named with `--pages module:attribute`; the document is the OpenAPI document. A page named twice
-exits 2.
+`--check` lists each stale page and exits 1. Run `--write` in the workflow that publishes the
+wiki, before its push. A page of your own, such as one per action, comes from a function
+`(server, document) -> {file: text}` named with `--pages module:attribute`, where `document` is
+the OpenAPI document. A page named twice exits 2.
 
 ## Probe it from Kubernetes
 
-Every server answers three probes without auth, from what its components report: `/started` is 200
-once every component has started, `/health` is 200 for as long as the server serves, and `/ready`
-is 503 while a component it needs is failed. A server that serves a route of its own on one of the
-three paths fails at start.
+Every server answers three probes without auth, from what its components report:
+
+- `/started` is 200 once every component has started;
+- `/health` is 200 for as long as the server serves, and lists what each component reports;
+- `/ready` is 503 while a component the server needs has failed.
+
+`/health` never asks a component whether it is ready, so a backend outage takes a pod out of
+rotation and never restarts it. The probe paths are reserved: declaring a route on one raises
+`route GET /health is declared twice`. In a pod spec, with the server on port 8000:
 
 ```yaml
 startupProbe:
@@ -123,5 +161,14 @@ readinessProbe:
   timeoutSeconds: 6  # above HealthComponent's ready_timeout, 5 by default
 ```
 
-`/health` never calls a component's `ready()`, so a backend outage takes a pod out of rotation and
-never restarts it. A component adds to the report with `health(section)` and `ready(section)`.
+A component of your own adds to the reports with `health(section)` and `ready(section)`.
+
+---
+
+See also: [Configuring a server](Configuring-a-Server) · [Telemetry guide](Telemetry-Guide) ·
+[openapi](openapi) · [health](health)
+
+[GitHub Actions]: https://docs.github.com/en/actions
+[Kubernetes]: https://kubernetes.io/
+[OpenAPI]: https://www.openapis.org/
+[Starlette]: https://starlette.dev/

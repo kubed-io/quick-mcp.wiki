@@ -1,3 +1,1 @@
-These pages describe what is on main; the spec says what is built and what is only proposed.
-
-[kubed-mcp](https://github.com/kubed-io/quick-mcp) · MIT
+[Home](Home) · [kubed-mcp on GitHub](https://github.com/kubed-io/quick-mcp) · [Issues](https://github.com/kubed-io/quick-mcp/issues) · Sibling wikis: [selenium-flow](https://github.com/kubed-io/selenium-flow/wiki), [mcp-kb](https://github.com/kubed-io/mcp-kb/wiki), [Hotline](https://github.com/kubed-io/hotline/wiki) · MIT

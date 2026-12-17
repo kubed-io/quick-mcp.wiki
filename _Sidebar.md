@@ -1,41 +1,35 @@
 **[Home](Home)**
 
+**Start**
+
+- [Getting started](Getting-Started)
+
+**Do a task**
+
+- [Serving plugins](Serving-Plugins)
+- [Reaching every client](Reaching-Every-Client)
+- [Configuring a server](Configuring-a-Server)
+- [Keeping state](Keeping-State)
+- [HTTP surface guide](HTTP-Surface-Guide)
+- [Telemetry guide](Telemetry-Guide)
+
+**Look something up: the spec**
+
 - [Specification](Specification)
-- [Telemetry Guide](Telemetry-Guide)
-- [HTTP Surface Guide](HTTP-Surface-Guide)
+- Server: [Package](package) · [App](app) · [Container](container) · [Entry points](entrypoints) ·
+  [Facade](facade) · [Components](components)
+- Plugins: [Plugins](plugins) · [Skills](skills) · [Rules](rules) · [Delivery](delivery) ·
+  [Resources](resources) · [Client](client) · [Gateway](gateway) · [Bundles](bundles)
+- Config: [Config](config) · [CLI](cli) · [Logging](logging) · [Telemetry](telemetry)
+- State: [Redis](redis) · [Store](store) · [Bus](bus) · [Queue](queue) · [Tasks](tasks)
+- HTTP: [OpenAPI](openapi) · [Health](health) · [Docs generation](docgen)
+
+**Understand why**
+
 - [Plans (history)](README)
-
-**Spec areas**
-
-- [Package](package)
-- [App](app)
-- [Container](container)
-- [Entry points](entrypoints)
-- [Facade](facade)
-- [Plugins](plugins)
-- [Skills](skills)
-- [Telemetry](telemetry)
-- [Rules](rules)
-- [Delivery](delivery)
-- [Resources](resources)
-- [Client](client)
-- [Bundles](bundles)
-- [Config](config)
-- [Components](components)
-- [Gateway](gateway)
-- [Redis](redis)
-- [Store](store)
-- [Bus](bus)
-- [Queue](queue)
-- [Tasks](tasks)
-- [OpenAPI](openapi)
-- [Health](health)
-- [Docs generation](docgen)
-- [CLI](cli)
-- [Logging](logging)
 
 **Built on kubed-mcp**
 
-- [Hotline](https://github.com/kubed-io/hotline/wiki): the store, bus, inbox and tasks
-- [selenium-flow](https://github.com/kubed-io/selenium-flow/wiki): resources in place of list and get tools, flows, delivery
-- [mcp-kb](https://github.com/kubed-io/mcp-kb/wiki): plugins, skills and the gateway form
+- [selenium-flow](https://github.com/kubed-io/selenium-flow/wiki)
+- [mcp-kb](https://github.com/kubed-io/mcp-kb/wiki)
+- [Hotline](https://github.com/kubed-io/hotline/wiki)
