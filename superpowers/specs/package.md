@@ -46,9 +46,9 @@ there.
 
 **PKG-7.** `requires-python` is `>=3.11`, the floor both consumers already have.
 
-**PKG-8.** The tested range is 3.11 to 3.14. `test.yml` runs 3.11 and 3.14 on a pull request, and
-all four on a push to main and before a release (PKG-14). The trove classifiers name exactly those
-four versions, and ruff's `target-version` is `py311`. Moving the floor or the ceiling moves all
+**PKG-8.** The tested range is 3.11 to 3.15. `test.yml` runs 3.11 and 3.15 on a pull request, and
+all five on a push to main and before a release (PKG-14). The trove classifiers name exactly those
+five versions, and ruff's `target-version` is `py311`. Moving the floor or the ceiling moves all
 three together.
 
 ## Dependencies
