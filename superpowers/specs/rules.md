@@ -1,11 +1,12 @@
 # Rules
 
 How the plugin layer serves a plugin's rules. A rule is a short Markdown file of guidance that a
-harness loads into an agent's context: always, when the agent touches a file it covers, when the
-agent judges it relevant, or when a person names it. Every registered plugin that ships rules has
-them served, with no code in the server. They are served as `rule://` resources, and listed through
-the `io.kubed/rules` extension for a client that applies them. This area covers what a rule is, how
-it is read, its address, the extension's two methods, and what a client does with what it lists.
+harness loads into an agent's context: always, or when the agent touches a file it covers. A rule
+the agent reads when it judges it relevant is a skill, and one a person names is a command. Every
+registered plugin that ships rules has them served, with no code in the server. They are served as
+`rule://` resources, and listed through the `io.kubed/rules` extension for a client that applies
+them. This area covers what a rule is, how it is read, its address, the extension's two methods,
+and what a client does with what it lists.
 
 ## Use cases
 
@@ -14,11 +15,12 @@ it is read, its address, the extension's two methods, and what a client does wit
   file.
 - A plugin's `rules/AGENTS.md` is always on: a client puts its text in every session and subagent
   it starts, with nothing written to the workspace.
-- A rule that the agent should read only when relevant is listed by its description. The agent
-  reads it by address when the description fits the task.
+- A rule meant to load when relevant is written as a skill, and one a person names as a command. A
+  rule file in either shape is skipped with a reason that says so.
 - A rule written for Claude Code (`paths:`), Antigravity or Windsurf (`trigger:`, `globs:`), Cursor
   (`alwaysApply:`) or Copilot (`applyTo:`) is served from the same folder and listed with one
-  normalised trigger and glob list, while its file reads as written.
+  normalised trigger and glob list, while its file reads as written. A `trigger` other than
+  `always_on` or `glob` skips the rule.
 - A request's view (PLUG-53) scopes rules as it scopes skills: a library, a category or a tag lists
   and reads only the rules of the plugins it admits.
 - A server whose plugins ship no rule still declares the extension, and `rules/list` answers with
@@ -63,20 +65,24 @@ The plugin's other rules are unaffected.
 
 ## What a rule says
 
-**RUL-4.** Every rule has one trigger: `always_on`, `glob`, `model_decision` or
-`manual`. It is the first of these that applies:
+**RUL-4.** Every rule has one trigger: `always_on` or `glob`. It is the first of these that
+applies:
 
-1. `trigger`, a string, lowercased, when it is one of the four. Any other `trigger` skips the rule:
-   `trigger '<value>' is not always_on, glob, model_decision or manual`.
-2. `alwaysApply: true` gives `always_on`.
-3. A glob list that is not empty (RUL-5) gives `glob`.
-4. `alwaysApply: false` gives `model_decision` when the rule has a description (RUL-7), and
-   `manual` when it has none.
-5. Otherwise `always_on`. A file with no header, `rules/AGENTS.md` among them, is always on, as
+1. `trigger`, a string, lowercased, when it is `always_on` or `glob`.
+2. Any other `trigger` skips the rule. `model_decision` is a skill:
+   `trigger 'model_decision' is a skill: write it as one`. `manual` is a command:
+   `trigger 'manual' is a command: write it as one`. The value in these two is the lowercased one.
+   Any other value is shown as written: `trigger '<value>' is not always_on or glob`.
+3. `alwaysApply: true` gives `always_on`.
+4. A glob list that is not empty (RUL-5) gives `glob`.
+5. `alwaysApply: false` with no globs skips the rule: it is a skill when the rule has a description
+   (RUL-7), `alwaysApply false with no globs is a skill: write it as one`, and a command when it has
+   none, `alwaysApply false with no globs is a command: write it as one`.
+6. Otherwise `always_on`. A file with no header, `rules/AGENTS.md` among them, is always on, as
    Claude Code loads a rule with no `paths` at launch.
 
-A `glob` rule with no glob is skipped: `trigger glob needs globs`. A `model_decision` rule with no
-description is skipped: `trigger model_decision needs a description`.
+A `glob` rule with no glob is skipped: `trigger glob needs globs`. Writing a rule for a harness
+with other triggers is the bundle's (BND-14).
 
 **RUL-5.** A rule's globs come from the first key present of `globs`, `paths`, `glob`
 and `applyTo`. A string is split on `,`, and a list must hold only strings. Each pattern is trimmed,
@@ -188,9 +194,7 @@ does with an entry, so that every kubed client applies a rule the same way:
 | Trigger | When it reaches the model | What it gets |
 |---|---|---|
 | `always_on` | at the start of every session and every subagent | the body, without its frontmatter |
-| `model_decision` | at the same starts, as one list | one line per rule: its address and description |
 | `glob` | the first time in a session that a tool touches a path one of its globs matches | one line: the path, the address, and the description when there is one |
-| `manual` | only when a person names it | the body |
 
 - A path is matched relative to the workspace root. A path outside the root is matched by its
   absolute form, so only a pattern that starts with `**/` can match it.

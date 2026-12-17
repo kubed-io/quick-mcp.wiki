@@ -2,7 +2,7 @@
 
 > **History.** Plan for kubed-io/quick-mcp#226, written 2026-12-17 for PR #227 on `issue-226`.
 > It rewrites [rules](../specs/rules.md) RUL-4, its intro and use cases, and the client table after
-> RUL-18, and shrinks `kubed.mcp.rules.TRIGGERS` to two values. Not built yet.
+> RUL-18, and shrinks `kubed.mcp.rules.TRIGGERS` to two values. Built in PR #227; not released yet.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > skill://superpowers/subagent-driven-development/SKILL.md (recommended) or
