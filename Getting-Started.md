@@ -1,7 +1,7 @@
 # Getting started
 
-This page builds a small [MCP][] server from an empty folder: one tool, one skill, one prompt and a
-setting of its own. Each step runs on its own, so you can stop at any of them. You need Python 3.11
+Build a small [MCP][] server from an empty folder: one tool, one skill, one prompt and a setting of
+its own. Each step runs on its own, so you can stop at any of them. You need Python 3.11
 or later and a POSIX shell.
 
 ## 1. Install
