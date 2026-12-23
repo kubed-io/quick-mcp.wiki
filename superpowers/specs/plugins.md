@@ -403,6 +403,7 @@ header as written. `skills` maps each name in the frontmatter's `skills` list th
 skill to that skill's `SKILL.md` URI (PLUG-16). A plain name is a skill of the agent's own plugin,
 by its `name`. A qualified name, `<plugin>:<skill>`, is a skill of an admitted plugin, resolved as
 PLUG-60 resolves one in text, so `skills: [editor, modeling:bpmn]` names another plugin's skill too.
+A deep name, `<plugin>:<skill>/<path>`, names a file and not a skill, so it resolves to nothing.
 Each build resolves them among the plugins its view admits (PLUG-54, PLUG-55): under a view that
 does not admit `modeling`, `modeling:bpmn` is left out. The names are those of the agent file as
 read, so a rewriter (PLUG-56) that writes them otherwise changes the `frontmatter` served, not what
