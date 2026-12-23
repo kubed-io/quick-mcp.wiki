@@ -95,7 +95,11 @@ weather: the config did not load:
 ```
 
 One load reports every error it finds, so a pod's log lists them all at once. An unknown flag is
-an error too, and the value after it is never shown.
+an error too, and the value after it is never shown. A command word after the flags, as in
+`python server.py --port 9000 check`, gets `check is a command: put it first`.
+
+A section the config refuses, such as one without `extra="forbid"`, is one line and exit 2 as
+well, naming the class and what to change.
 
 ## The commands
 
