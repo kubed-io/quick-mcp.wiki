@@ -23,6 +23,8 @@ rules extension. This area covers `kubed/mcp/plugins.py`,
   is Claude Code's `/<plugin>:db:migrate` and the MCP prompt `db_migrate`.
 - A person picks a command in a host's prompt picker, fills in its arguments and sends it.
 - A host that implements the agents extension lists a server's agents and runs one as a subagent.
+- A plugin's commands share one brief with a line `@${CLAUDE_PLUGIN_ROOT}/prompts/brief.md`; a
+  client served over MCP reads each command with the brief's text in place of that line.
 
 ## Neighbours
 
@@ -403,7 +405,8 @@ not a list of strings counts as none, and the value is `{}` when none resolve. A
 ## What is not served
 
 **PLUG-35.** A plugin's hooks, its `.mcp.json` and `mcpServers`, its output styles, a marketplace
-beside it, and any file outside its skills, commands, agents and rules are not served.
+beside it, and any file outside its skills, commands, agents and rules are not served. A file a
+`SKILL.md` or command includes (PLUG-87) is served only as the text it inlines.
 
 ## Plugin sets
 
@@ -464,7 +467,7 @@ files, each command file and each agent file. They also run over each folder's `
 `_index.json`, which the layer renders for the build from what the build serves, whatever their
 media type (PLUG-58); an index has no digest. They run when the build is made, never on a read, so
 a skill's `_manifest`, its `skills/list` entry and its reads give the digest and size of the
-rewritten bytes. With no rewriter, a build serves the files as read.
+rewritten bytes. With no rewriter, a build serves the files as read, includes inlined (PLUG-87).
 
 **PLUG-57.** A `Site` is a frozen dataclass:
 
@@ -496,6 +499,42 @@ server adds it as any rewriter. `${CLAUDE_PLUGIN_ROOT}/<path>` is rewritten when
 below a skill folder the plugin serves, the deepest winning, and keeps the rest of the path. A
 qualified name resolves in the first admitted plugin of that manifest name serving the skill, and
 `/<plugin>:<name>`, a command, stays.
+
+## Includes
+
+**PLUG-87.** A line of a `SKILL.md` body or a command body that is only
+`@${CLAUDE_PLUGIN_ROOT}/<path>`, or in a `SKILL.md` only `@${CLAUDE_SKILL_DIR}/<path>`, spaces
+around it allowed, is an include. It is served as the text of the file at `<path>`, from the plugin
+root or from the skill's folder: UTF-8, its newlines translated, one trailing newline dropped, and
+the line's own ending kept. Every plugin is read this way, as Claude Code always reads these lines;
+a server has nothing to turn on or off. Includes are inlined when the plugin is read (PLUG-2,
+PLUG-50), before the command reader (PLUG-62) and any rewriter (PLUG-56) see the text. So a build
+never reads an included file; a skill's digests, `_manifest` and `skills/list` entry give the
+inlined bytes; a command's `prompt://` file (PLUG-66) is the inlined text; and a change to an
+included file is served once the plugin is read again. A `${CLAUDE_SKILL_DIR}` in included text
+is then the including skill's folder, as `to_mcp_form` (PLUG-60) reads it.
+- One level deep, as Claude Code inlines: an include line in included text is served as written.
+  That also makes a file that includes itself, or two that include each other, end after one level.
+- Served as written, not an include: a line in the frontmatter; a line inside a fenced code block,
+  ```` ``` ```` or `~~~`, a fence left open running to the end of the body; an include in inline
+  code or with anything else on its line; a bare `@<path>`, which names a file in the client's
+  project; and `${CLAUDE_SKILL_DIR}` in a command.
+- A file that is missing, a folder, outside the plugin root once resolved (a `..` or a symlink
+  that leaves it) or not UTF-8 leaves its line as written. It is logged once, a warning naming the
+  plugin, the including file, the include and why.
+- An agent's body (PLUG-34), a skill's other files and a rule are served as written. Claude Code
+  inlines neither in an agent's body nor in a file the model opens.
+- A `SKILL.md` that FastMCP refuses once inlined is not served, as PLUG-20 says of a refused skill.
+
+Where this differs from Claude Code 2.1.341 (**tested** 2026-12-23, a throwaway plugin, file tools
+blocked), on purpose:
+- Claude Code keeps the `@` line in the text and adds the file as a block of its own. A client
+  served over MCP gets text alone, so the file's text takes the line's place.
+- Claude Code includes a file named inside a fenced code block, and one named mid-line. Only a line
+  of its own outside a fence is an include here, so a skill can show the syntax in a fence, and a
+  sentence is never cut by a file's text. Inline code is not included by either.
+- Claude Code reads a bare `@<path>` from the session's working folder, which a server cannot
+  read.
 
 ## Loaders, again
 
