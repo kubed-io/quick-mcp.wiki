@@ -94,6 +94,7 @@ plugin's skills, and those of a catalogue served with `skills.serve`, are listed
 request lists skills, as it does by default under `mcp` (DLV-8). On a FastMCP server no `QuickMCP`
 wraps, a catalogue's rows are always listed (DLV-10). No other file, no folder, no index and no
 manifest is listed, as a resource or as a template. Its row's name is FastMCP's (SKL-30; SEP-2640: *Resource Metadata*).
+A plugin's skill's row names its plugin in `_meta["io.kubed/skill"]` ([PLUG-86](plugins.md)).
 
 **SKL-9.** Every file of a skill reads by its exact URI, `skill://<path>/<file>`, as it is served:
 the bytes in the skill, as UTF-8 text when it is a text file (PLUG-75) and as a blob otherwise, a
@@ -192,7 +193,8 @@ every file it names reads, for this caller, as the file it lists. `skills/list` 
 `{"resultType": "complete", "ttlMs": 0, "cacheScope": "private", "skills": [...]}`, sorted by URI,
 and pages as FastMCP pages every list, the plugins' skills capped first as DLV-17 says.
 `skills/get` returns the same envelope with `skill`, and any URI that is not, as GW-4 leaves it, an
-entry's `SKILL.md` fails with `-32602` and `Unknown skill URI: <uri>`.
+entry's `SKILL.md` fails with `-32602` and `Unknown skill URI: <uri>`. A plugin's skill's entry, in
+both, adds `_meta["io.kubed/skill"]` with its plugin's name ([PLUG-86](plugins.md)).
 Each rule carries the SEP section it comes from:
 - Every entry names each file once, `SKILL.md` included (SEP-2640: *Resources*).
 - A digest is `sha256:` and 64 lowercase hex characters, and both it and `size` are over the
