@@ -115,6 +115,11 @@ names your wiki's folder, such as a submodule at `wiki` or `docs`:
 python -m kubed.mcp.docs server:mcp --write --wiki wiki
 ```
 
+Each route on Endpoints has a curl line, and the page opens by setting the `URL` (and `TOKEN`) they
+read. A line sends a JSON body only when every required field has a value: a default, a `Literal`,
+or `examples`. An example on the body model itself, `json_schema_extra={"examples": [...]}` in its
+`model_config`, chooses the whole body.
+
 Text you write by hand goes in `notes/Tools.notes.md` (or `Configuration`, `Endpoints`) inside that
 folder, and the command adds it to the page after a `---` line. The command leaves the wiki's other
 pages alone.

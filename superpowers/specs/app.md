@@ -30,7 +30,8 @@ its logging configuration belong to that server, but for the root logger's level
 
 **APP-2.** `QuickMCP(name, *, loaded=None, sections=None, components=None, hooks=None, config=None,
 argv=None, environ=None, header_prefix=None, distribution=None, **fastmcp_options)` builds one
-FastMCP server, named `name`, with `fastmcp_options` passed through unchanged. `header_prefix`
+FastMCP server, named `name`, with `fastmcp_options` passed through unchanged but for `version`,
+which is filled in when not given (OAS-15). `header_prefix`
 names the server's own headers (DLV-16). `distribution` names the Python distribution the server
 describes itself from (OAS-15), and `mcp.distribution` reads it back. `mcp.server` is that
 instance, public, for what `QuickMCP` does not cover.

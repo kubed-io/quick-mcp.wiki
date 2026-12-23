@@ -82,12 +82,14 @@ the command's own (CLI-12).
 |---|---|
 | 0 | the command finished, `serve` included when the server stopped cleanly: on SIGTERM (Kubernetes' stop) too, every component stops first |
 | 1 | the server refused to start (`kubed.mcp.Refused`), or anything unexpected |
-| 2 | a usage or config error: a first argument that isn't a flag and names no command (`unknown command 'x'`), a command's own usage error (CLI-12), `kubed.mcp.ConfigError` from the config's load (CFG-14) or from `build` |
+| 2 | a usage or config error: a first argument that isn't a flag and names no command (`unknown command 'x'`), a command's own usage error (CLI-12), `kubed.mcp.ConfigError` from the config's load (CFG-14) or from `build`, a section the config refuses with a `TypeError` as it composes the sections (CFG-2, CFG-3, CFG-6, CFG-7) |
 | 130 | interrupted (Ctrl-C), with no traceback |
 | 3 to 255 | the server's own, through `Refused(message, code=)` |
 
 A config error prints `<prog>: <message>` to stderr, every line of CFG-14's message, with no
-traceback and no sensitive value (CFG-13). A `Refused` prints its message the same way. Anything else
+traceback and no sensitive value (CFG-13). A refused section prints its one line the same way,
+under `--help`, `schema`, `check` and `serve` alike, and a library caller still gets the
+`TypeError`. A `Refused` prints its message the same way. Anything else
 keeps its traceback. A component's `start` that fails fails `serve` with its own code on stdio and
 on HTTP alike, and an error inside an exception group is found by its type.
 
