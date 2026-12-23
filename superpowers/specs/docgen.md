@@ -7,7 +7,7 @@ area covers `python -m kubed.mcp.docs`.
 ## Use cases
 
 - A person browsing the wiki reads every tool's arguments, every config field with its env var and
-  flag, and every route with a curl line, all current with the code.
+  flag, and every route with a curl line that runs as written, all current with the code.
 - A page carries hand-written notes below its generated part, and regenerating keeps them.
 - CI fails when a page is stale.
 - A server adds a page of its own, such as one page per action, through the same command.
@@ -31,9 +31,9 @@ schema is CFG-15's. The routes are the OpenAPI document's ([openapi](openapi.md)
   whether it is sensitive, and its description. The fields of a list's items are under
   `<path>[].`, those of a map's values under `<path>.*.`, and every model of a union has its
   fields, each row naming the model it belongs to when there is more than one;
-- `Endpoints.md`: every described route: its method and path, summary, a curl line that sends
-  each required query and header parameter, its path, query and header parameters, its
-  responses, and a section per schema.
+- `Endpoints.md`: a `sh` block that sets `URL`, and `TOKEN` when a route needs auth (DOC-7);
+  then every described route: its method and path, summary, a curl line (DOC-8), its path, query
+  and header parameters, its responses, and a section per schema.
 
 - `Resources.md`, for a server that has a [resource library](resources.md): each
   library's scheme, collections, items and specials, with what each does (RES-15).
@@ -58,3 +58,16 @@ none gets no such page. The resource tools are on `Tools.md` with a plugin or a 
 opens with the source `the server's resource libraries` (DOC-3), and is written, checked and
 followed by its notes as the others are (DOC-3, DOC-4). A `--pages` writer that returns
 `Resources.md` beside a library exits 2 (DOC-5).
+
+## The curl lines
+
+**DOC-7.** The Endpoints page opens with a `sh` block that sets `URL` to `http://localhost:`, the
+server's `server.port`, and the first relative url the server gave `openapi_servers`, without its
+trailing `/`. When any route needs auth, the block also sets `TOKEN`, a placeholder to replace.
+
+**DOC-8.** A route's curl line runs as written once that block has run. It fills each path
+parameter and sends each required query and header parameter, `Authorization: Bearer $TOKEN` when
+the route needs auth, and its JSON body with `--json`. A value is the schema's default, const,
+first enum value or first example, and an object's is made of its required fields' values. A
+parameter with no value takes one of its type. The body is the body model's own example, else its
+required fields' values, and when a required field has no value the line sends no body.
