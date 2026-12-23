@@ -23,8 +23,13 @@ rules extension. This area covers `kubed/mcp/plugins.py`,
   is Claude Code's `/<plugin>:db:migrate` and the MCP prompt `db_migrate`.
 - A person picks a command in a host's prompt picker, fills in its arguments and sends it.
 - A host that implements the agents extension lists a server's agents and runs one as a subagent.
+<<<<<<< wiki/feat-247-agent-skills
+- An agent names another plugin's skill in its `skills`, `modeling:bpmn`, and gets its address
+  wherever the request's view admits that plugin.
+=======
 - A plugin's commands share one brief with a line `@${CLAUDE_PLUGIN_ROOT}/prompts/brief.md`; a
   client served over MCP reads each command with the brief's text in place of that line.
+>>>>>>> wiki/main
 
 ## Neighbours
 
@@ -394,10 +399,16 @@ Each result is a deep copy.
 `"vision": false`. `inherit`, a model naming none of them, and one that is not a string give none.
 
 **PLUG-33.** `_meta["io.kubed/agent"]` is the shape every kubed server shares. `frontmatter` is the
-header as written. `skills` maps each name in the frontmatter's `skills` list that names a skill its
-plugin serves to that skill's `SKILL.md` URI (PLUG-16); other names are left out, a `skills` that is
-not a list of strings counts as none, and the value is `{}` when none resolve. A server's own keys
-(PLUG-73) sit beside it and never replace it.
+header as written. `skills` maps each name in the frontmatter's `skills` list that names a served
+skill to that skill's `SKILL.md` URI (PLUG-16). A plain name is a skill of the agent's own plugin,
+by its `name`. A qualified name, `<plugin>:<skill>`, is a skill of an admitted plugin, resolved as
+PLUG-60 resolves one in text, so `skills: [editor, modeling:bpmn]` names another plugin's skill too.
+Each build resolves them among the plugins its view admits (PLUG-54, PLUG-55): under a view that
+does not admit `modeling`, `modeling:bpmn` is left out. The names are those of the agent file as
+read, so a rewriter (PLUG-56) that writes them otherwise changes the `frontmatter` served, not what
+they resolve to. Other names are left out, a `skills` that is not a list of strings counts as none,
+and the value is `{}` when none resolve. A server's own keys (PLUG-73) sit beside it and never
+replace it.
 
 **PLUG-34.** An agent's instructions are its body as written, after the server's rewriters
 (PLUG-56); nothing else rewrites them.
