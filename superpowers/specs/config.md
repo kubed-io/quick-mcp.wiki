@@ -61,7 +61,7 @@ itself subclasses the root section, so the root's validators run on it as well.
 dotted path and its source. Every model a section reaches must forbid unknown keys
 (`extra="forbid"`, as `Config`, a public base, does). One that doesn't, or a dataclass or
 `TypedDict` among them, is refused at registration with a `TypeError` naming the class and the
-field's path. The one exception is a top-level `$schema` key in a config file, which names the
+field's path, which the CLI prints as one line before it exits 2 (CLI-7). The one exception is a top-level `$schema` key in a config file, which names the
 file's schema for an editor and is ignored (OAS-13).
 
 ## Items and sources
@@ -181,9 +181,12 @@ below the item: no value, key or index. A server's own validator's message is ke
   `ConfigError`, a `ValueError` (`kubed.mcp.ConfigError`).
 - An unknown or abbreviated flag, a flag without its value, or a positional argument is one of
   those errors, and never ends the process. An unknown flag is named, and the value after it is
-  never shown. A positional is counted, never quoted. A short or malformed flag is a positional, so
-  `-p 9000` counts as two, and so is every argument after a bare `--`. After a flag without its
-  value, no argument and no file is read.
+  never shown. A positional is counted, never quoted, with one exception: when the CLI falls back
+  to `serve` (CLI-3), a positional that names one of its commands is named, as the command belongs
+  first: `check is a command: put it first`. A flag's value is never taken for one. A short or
+  malformed flag is a positional, so `-p 9000` counts as two, and so is every argument after a bare
+  `--`, which is never taken for a command either. After a flag without its value, no argument and
+  no file is read.
 - A value that isn't a mapping where a section or a model field belongs is an error from its own
   source, whatever a higher source sets below it:
   `  redis (file /etc/kb.yaml): must be a mapping, not a str`. This holds for every source, `code`
