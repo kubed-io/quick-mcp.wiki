@@ -283,6 +283,18 @@ served. It holds for every skill a build serves, rewritten ones included (PLUG-5
 catalogue a server serves with `serve()` (SKL-4). A rewriter, `to_mcp_form` and the gateway's prefix
 ([GW-5](gateway.md)) see a skill's `.json`, `.yaml` and script files too (PLUG-58).
 
+**PLUG-86.** A plugin's skill names its plugin in `_meta["io.kubed/skill"]`, as
+`{"plugin": "<name>"}`, so a client can call it Claude Code's `<plugin>:<skill>` (PLUG-37) without
+reading the plugin from its address. `<name>` is the plugin's name (PLUG-10, PLUG-11), never its
+namespace or folder: two plugins under one namespace each name their own. The key is on:
+- the skill's `SKILL.md` row in `resources/list` (SKL-8);
+- its `skills/list` entry and its `skills/get` entry (SKL-23).
+
+The rows are made with the build, rewritten or not (PLUG-55), and the entries name the plugin of the
+request's build. A skill of a catalogue a server serves with `serve()` (SKL-4) has no plugin and no
+`io.kubed/skill`. The name is not an address, so a gateway prefix never changes it (GW-8). A row in
+an `_index.json` or `resources/directory/read`, and a skill's `_manifest`, are as before.
+
 ## Layout and names
 
 **PLUG-37.** A plugin is laid out and named as Claude Code reads it with `--plugin-dir` (material
