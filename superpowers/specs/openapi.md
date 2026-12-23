@@ -175,9 +175,12 @@ after `--check` passes on the tagged commit.
 ## The distribution
 
 **OAS-15.** `QuickMCP(..., distribution=None)` names the server's Python distribution.
-Its version is the server's version (FastMCP's `version=` when given), its summary is
-`info.description`'s default, its license is `info.license`, and its `Repository` URL gives
-`config.schema.json` its `$id`. With none, the version is `0.0.0` and the others are left out. `Cli` takes its own `distribution` for `--version` (CLI-6).
+The server's version is FastMCP's `version=` when given, else the distribution's, else `0.0.0`.
+`QuickMCP` hands it to FastMCP, so `initialize`, `/health` (HLT-4) and `info.version` all name it,
+and none names FastMCP's own. The distribution's summary is `info.description`'s default, its
+license is `info.license`, and its `Repository` URL gives `config.schema.json` its `$id`. With no
+distribution installed, those are left out. `Cli` takes its own `distribution` for `--version`
+(CLI-6).
 
 ## Not now
 
