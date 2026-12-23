@@ -74,6 +74,24 @@ for this change: export to CSV". Leaving out a required argument fails with
 `Missing required arguments: change`. A command file with no frontmatter is skipped. A command in
 `commands/db/migrate.md` is the prompt `db_migrate`.
 
+### Shared sections
+
+A section several commands or skills share lives in one file, included on a line of its own:
+
+```markdown
+---
+description: Review a diagram.
+---
+@${CLAUDE_PLUGIN_ROOT}/prompts/review-brief.md
+
+Review the diagram the person names.
+```
+
+Claude Code reads the brief in when it loads the command, and the server does the same when it
+reads the plugin, so a client over MCP gets the brief's text in that line's place. In a `SKILL.md`,
+`@${CLAUDE_SKILL_DIR}/<path>` names a file from the skill's folder. Only one level is read in, and
+a line inside a code fence stays as written, so a skill can still show the syntax.
+
 ### Agents
 
 An agent file is Markdown with a `description` in its frontmatter, as Claude Code writes a
