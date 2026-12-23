@@ -287,13 +287,14 @@ catalogue a server serves with `serve()` (SKL-4). A rewriter, `to_mcp_form` and 
 `{"plugin": "<name>"}`, so a client can call it Claude Code's `<plugin>:<skill>` (PLUG-37) without
 reading the plugin from its address. `<name>` is the plugin's name (PLUG-10, PLUG-11), never its
 namespace or folder: two plugins under one namespace each name their own. The key is on:
-- the skill's `SKILL.md` row in `resources/list` (SKL-8);
+- the skill's `SKILL.md` row in `resources/list` (SKL-8), which is also its row in its folder's
+  `resources/directory/read` and `_index.json` (SKL-12);
 - its `skills/list` entry and its `skills/get` entry (SKL-23).
 
 The rows are made with the build, rewritten or not (PLUG-55), and the entries name the plugin of the
 request's build. A skill of a catalogue a server serves with `serve()` (SKL-4) has no plugin and no
-`io.kubed/skill`. The name is not an address, so a gateway prefix never changes it (GW-8). A row in
-an `_index.json` or `resources/directory/read`, and a skill's `_manifest`, are as before.
+`io.kubed/skill`. The name is not an address, so a gateway prefix never changes it (GW-8). A
+skill's `_manifest` names no plugin.
 
 ## Layout and names
 
