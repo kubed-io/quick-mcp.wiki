@@ -121,13 +121,12 @@ and never fails the request with a `500`.
 - `roles`, a tuple of `str`: a JWT's roles (AUTH-8), and empty otherwise;
 - `admin`, true for `anonymous` and `token`.
 
-For the subject, a claim that isn't a non-empty string counts as none. A JWT with neither `sub` nor
+For the subject, an empty `sub`, and a `preferred_username` that isn't a non-empty string, count as
+none. A `sub` that is there but isn't a string is refused by FastMCP's own check, before AUTH-7's,
+so such a JWT never gets in by its `preferred_username`. A JWT with neither `sub` nor
 `preferred_username` names no subject and is refused (AUTH-7). A `sub` of `anonymous` or `admin`, or
 one that starts with `preferred_username:`, is reserved and refused, so a JWT can never pass for
 another kind of caller or for a name taken from another JWT's `preferred_username`.
-
-Mismatch: FastMCP refuses a JWT whose `sub` isn't a string before AUTH-7's other checks, so such
-a JWT never gets in by its `preferred_username`.
 
 **AUTH-11.** A server with either component gets its caller:
 - `Inject[Principal]` in a tool, a resource template or a prompt (DI-13). It is the caller of the
