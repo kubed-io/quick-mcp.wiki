@@ -57,9 +57,10 @@ code is a `ConfigError` at load that names `auth.token`, so an empty bearer neve
 | `oidc.roles` | list of `str`, `NoDecode`: comma-separated in the env and the flag | `[]` | `OIDC_ROLES` | `--oidc-roles` |
 | `oidc.roles_claim` | `str`, a dotted path | `roles` | `OIDC_ROLES_CLAIM` | `--oidc-roles-claim` |
 
-`issuer`, `audience` and `jwks_uri` are set together or not at all. An `oidc` with any of the five
-given a value other than its default, and one of the three missing, is a `ConfigError` at load
-(CFG-14) that names each missing item, so the server doesn't start. None of the five is sensitive.
+`issuer`, `audience` and `jwks_uri` are set together or not at all. An `oidc` with one or two of
+them set is a `ConfigError` at load (CFG-14) that names each of the three missing, so the server
+doesn't start. With none of the three set, OIDC is off, and `roles` or `roles_claim` set alone stops
+nothing. None of the five is sensitive.
 
 ## Who gets in
 
@@ -88,7 +89,8 @@ doesn't match it, without an error. A refused request is never told why.
 - it is signed with RS256 by a key in `oidc.jwks_uri`'s set (AUTH-9);
 - its `iss` is `oidc.issuer` and its `aud` is or holds `oidc.audience`;
 - it has a numeric `exp`, and that time hasn't passed;
-- its `nbf`, when it has one, is numeric and no later than 60 seconds from now;
+- its `nbf`, when it has one, is numeric and no later than FastMCP's clock skew, 30 seconds, from
+  now;
 - it names a subject (AUTH-10), and its `sub` is not reserved;
 - with `oidc.roles` set, its roles (AUTH-8) hold at least one of them.
 
@@ -100,8 +102,8 @@ through nested objects. The roles are the strings in the list the path ends at, 
 ends at anything but a list, or ends nowhere, gives no roles. A key that has a dot in it can't be
 named.
 
-**AUTH-9.** *(proposed)* The keys come from `oidc.jwks_uri`, fetched on the first JWT and kept. A JWT whose key id isn't
-in the kept set fetches the set again at most once every 60 seconds, a failed fetch included, so a
+**AUTH-9.** *(proposed)* The keys come from `oidc.jwks_uri`, fetched on the first JWT and kept. A
+JWT whose key id isn't in the kept set fetches the set again at most once every 60 seconds, a failed fetch included, so a
 burst of unknown key ids sends the issuer one request. Calls that miss at once share one fetch, and
 a caller that is cancelled doesn't cancel it. A miss inside the 60 seconds is checked against the
 last set fetched, and refused when there is none. An issuer that can't be reached refuses the JWT
@@ -150,8 +152,8 @@ as `/mcp` is (AUTH-5), before its handler runs: a request whose bearer doesn't g
 with `401`, the header `WWW-Authenticate: Bearer` and the body
 `{"error": "unauthorized", "detail": null}` (OAS-6). A route the document leaves out (OAS-2) is
 checked alike. A route declared with `public=True` isn't checked, and nor are the probes (HLT-6) and
-the document's own routes (OAS-11). A route served with `mcp.custom_route` is FastMCP's (APP-4), and isn't checked.
-With nothing set, or on stdio, no route is checked.
+the document's own routes (OAS-11). A route served with `mcp.custom_route` is FastMCP's (APP-4),
+and isn't checked. With nothing set, or on stdio, no route is checked.
 
 ## What it says
 
@@ -159,8 +161,9 @@ With nothing set, or on stdio, no route is checked.
 report. A JWT refused by a check of AUTH-7 that FastMCP doesn't make logs one info line on
 `kubed.mcp.auth` with its `sub`, no other claim, and the reason, one of `no numeric exp`,
 `nbf not numeric or in the future`, `no sub or preferred_username`, `sub is reserved` and
-`no allowed role`. Neither
-component reports on `/health` or `/ready`.
+`no allowed role`. FastMCP's own lines for the checks it makes are its own, and may name the
+token's `iss`, `aud`, `azp`, `client_id` or `sub`. Neither component reports on `/health` or
+`/ready`.
 
 **AUTH-15.** *(proposed)* At start, one info line on `kubed.mcp.auth`, after the config's boot line
 (CFG-11), logged by the first sign-in component to start (CMP-3), says which kinds of sign-in are on and nothing more: `auth: token, oidc`, `auth: token`
