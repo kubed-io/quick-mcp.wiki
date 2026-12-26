@@ -111,7 +111,7 @@ and never fails the request with a `500`.
 
 ## Who is calling
 
-**AUTH-10.** *(proposed)* `Principal` is a frozen value with:
+**AUTH-10.** `Principal` is a frozen value with:
 - `kind`: `anonymous`, `token` or `oidc`;
 - `subject`, a non-empty `str`: `anonymous` for the anonymous principal, `admin` for the token,
   and for a JWT its `sub`, or, when it has none, `preferred_username:` followed by its
@@ -125,6 +125,8 @@ For the subject, a claim that isn't a non-empty string counts as none. A JWT wit
 `preferred_username` names no subject and is refused (AUTH-7). A `sub` of `anonymous` or `admin`, or
 one that starts with `preferred_username:`, is reserved and refused, so a JWT can never pass for
 another kind of caller or for a name taken from another JWT's `preferred_username`.
+
+Mismatch: the code makes no `oidc` principal yet: nothing reads a JWT (AUTH-7).
 
 **AUTH-11.** *(proposed)* A server with either component gets its caller:
 - `Inject[Principal]` in a tool, a resource template or a prompt (DI-13). It is the caller of the
