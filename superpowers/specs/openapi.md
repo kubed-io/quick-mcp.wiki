@@ -104,7 +104,7 @@ parts, as alternatives, for a `MultiAuth`, and a bearer scheme for any other pro
 `public=False` carries the server's schemes in `security`, and a public route, the probes and the
 document's own routes carry `security: []`. A server with no auth has no `securitySchemes`,
 `security: []` at the top level and no `security` on any operation. The document
-describes the server's auth and enforces nothing itself. *(proposed)* Sign-in enforces it
+describes the server's auth and enforces nothing itself. Sign-in enforces it
 ([auth](auth.md), AUTH-13).
 
 ## The switch and what the document says

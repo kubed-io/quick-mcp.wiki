@@ -1,6 +1,7 @@
 # Auth
 
-*(proposed: nothing in this area is built yet)*
+*(proposed in part: OIDC sign-in, `OidcAuth` and `OidcSettings`, is not built; see each row's
+*(proposed)* or Mismatch.)*
 
 Who is calling a server, and whether they get in. A server that wants sign-in adds one or both of
 two components: `TokenAuth`, for one server token, and `OidcAuth`, for JWTs from an OIDC issuer.
@@ -21,7 +22,7 @@ is, as a `Principal`. A server never reads a header, a claim or a token itself. 
 
 ## Neighbours
 
-**AUTH-1.** *(proposed)* The components set `mcp.auth` ([app](app.md), APP-2), and FastMCP checks
+**AUTH-1.** The components set `mcp.auth` ([app](app.md), APP-2), and FastMCP checks
 the bearer on `/mcp` with it. FastMCP's own auth names stay re-exports ([facade](facade.md),
 FAC-2, FAC-16). The OpenAPI document describes the check from `mcp.auth` (OAS-9). What a role
 lets somebody do beyond getting in is not this area's, and nor is sending a client to the issuer to
@@ -29,7 +30,7 @@ sign in, which a gateway does.
 
 ## The components
 
-**AUTH-2.** *(proposed)* `TokenAuth()` and `OidcAuth()` are components ([components](components.md),
+**AUTH-2.** `TokenAuth()` and `OidcAuth()` are components ([components](components.md),
 CMP-2), passed in `components=` and constructed with no arguments. `TokenAuth` takes the section
 `AuthSettings` at the key `auth` (AUTH-3), and `OidcAuth` takes `OidcSettings` at the key `oidc`
 (AUTH-4). Neither is a built-in, so a server that adds neither has no `auth` or `oidc` section, and
@@ -38,7 +39,9 @@ subclassing it and registering the subclass for its key (CFG-3), and the compone
 the subclass's instance (CMP-2). Adding the same component twice is a `ValueError` at construction
 that names it.
 
-**AUTH-3.** *(proposed)* `auth` has one item:
+Mismatch: the code has no `OidcAuth` or `oidc` section yet (AUTH-4).
+
+**AUTH-3.** `auth` has one item:
 
 | Item | Type | Default | Env | Flag |
 |---|---|---|---|---|
@@ -64,7 +67,7 @@ nothing. None of the five is sensitive.
 
 ## Who gets in
 
-**AUTH-5.** *(proposed)* Over HTTP, what is set decides who gets in:
+**AUTH-5.** Over HTTP, what is set decides who gets in:
 
 | Set | Who gets in |
 |---|---|
@@ -73,15 +76,18 @@ nothing. None of the five is sensitive.
 | `oidc` | A bearer that is a JWT AUTH-7 accepts |
 | Both | Either, the token tried first |
 
-On stdio nothing is checked, whatever is set, and every call is the anonymous principal. With
-anything set, FastMCP refuses with `401` every request to `/mcp` whose bearer doesn't get in. The
-component whose section is set sets `mcp.auth` in its `register`. With both set, `mcp.auth` is one
-`MultiAuth` with the token's check first, whichever component was added first. A component whose
-section is set, on a server whose `mcp.auth` was set by anything but the other sign-in component,
-is a `ValueError` at its `register` that names both. What is set is read once, when the server is
-built: a new token takes a restart.
+Off HTTP (on stdio, or through an in-memory client) nothing is checked, whatever is set, and every
+call is the anonymous principal. With anything set, FastMCP refuses with `401` every request to
+`/mcp` whose bearer doesn't get in. The component whose section is set sets `mcp.auth` in its
+`register`. With both set, `mcp.auth` is one `MultiAuth` with the token's check first, whichever
+component was added first. A component whose section is set, on a server whose `mcp.auth` was set
+by anything but the other sign-in component, is a `ValueError` at its `register` that names both.
+What is set is read once, when the server is built: a new token takes a restart.
 
-**AUTH-6.** *(proposed)* A bearer is the value of an `Authorization: Bearer <value>` header, the
+Mismatch: the code has no `oidc` sign-in yet: the `oidc` and both rows, and `MultiAuth`, are not
+built (AUTH-7).
+
+**AUTH-6.** A bearer is the value of an `Authorization: Bearer <value>` header, the
 scheme matched in any case. The token is compared in constant time, and a bearer that isn't ASCII
 doesn't match it, without an error. A refused request is never told why.
 
@@ -111,7 +117,7 @@ and never fails the request with a `500`.
 
 ## Who is calling
 
-**AUTH-10.** *(proposed)* `Principal` is a frozen value with:
+**AUTH-10.** `Principal` is a frozen value with:
 - `kind`: `anonymous`, `token` or `oidc`;
 - `subject`, a non-empty `str`: `anonymous` for the anonymous principal, `admin` for the token,
   and for a JWT its `sub`, or, when it has none, `preferred_username:` followed by its
@@ -126,31 +132,35 @@ For the subject, a claim that isn't a non-empty string counts as none. A JWT wit
 one that starts with `preferred_username:`, is reserved and refused, so a JWT can never pass for
 another kind of caller or for a name taken from another JWT's `preferred_username`.
 
-**AUTH-11.** *(proposed)* A server with either component gets its caller:
+Mismatch: the code makes no `oidc` principal yet: nothing reads a JWT (AUTH-7).
+
+**AUTH-11.** A server with either component gets its caller:
 - `Inject[Principal]` in a tool, a resource template or a prompt (DI-13). It is the caller of the
   call it is in, read from the request, so unlike a transient (DI-15) it resolves in a `task=True`
   tool's worker too (AUTH-12). A server doesn't register or override it.
 - `kubed.mcp.auth.principal()` anywhere a request is served: a route's handler, a resource, a tool.
 
-A request that got in always has a principal, the anonymous one when nothing is set or on stdio. A
-request to a route that isn't checked (AUTH-13) has the principal of its bearer when that gets in,
-and otherwise, while anything is set, none: `principal()` returns None there, so an open route
-never hands out the anonymous admin. On a server with neither component, `Inject[Principal]` has no
-recipe (DI-15), and `principal()` raises a `LookupError` that names the two components.
+A request that got in always has a principal, the anonymous one when nothing is set or off HTTP (on
+stdio, or through an in-memory client). A request to a route that isn't checked (AUTH-13) has the
+principal of its bearer when that gets in, and otherwise, while anything is set, none: `principal()`
+returns None there, so an open route never hands out the anonymous admin. On a server with neither
+component, `Inject[Principal]` has no recipe (DI-15), and `principal()` raises a `LookupError` that
+names the two components.
 
-**AUTH-12.** *(proposed)* A `task=True` tool's worker has the principal its call had. The sign-in
-components carry it with the request snapshot themselves, under a name of their own that a client
-can't send and a server's `carry` can't return (TSK-6, FAC-9), in an ASCII form that holds any
-subject. It doesn't ride on the caller's token, so the worker has it even when the token expired
-while the task waited, and never one the client wrote. A worker whose HTTP request carried no
-principal, such as a task queued before sign-in was added, has none: `principal()` returns None and
-`Inject[Principal]` fails the task, never falling back to the anonymous admin. On stdio nothing is
-carried (TSK-6), and since every call there is the anonymous principal (AUTH-5), the worker's is the
-anonymous one too. A `work` function (TSK-9) runs for no caller and has no principal.
+**AUTH-12.** A `task=True` tool's worker has the principal its call had. The sign-in components
+carry it with the request snapshot themselves, under a name of their own that a client can't send
+and a server's `carry` can't return (TSK-6, FAC-9), in an ASCII form that holds any subject. It
+doesn't ride on the caller's token, so the worker has it even when the token expired while the task
+waited, and never one the client wrote. A worker whose HTTP request carried no principal, such as a
+task queued before sign-in was added, has none: `principal()` returns None and `Inject[Principal]`
+fails the task, never falling back to the anonymous admin. Off HTTP (on stdio, or through an
+in-memory client) nothing is carried (TSK-6), and since every call there is the anonymous principal
+(AUTH-5), the worker's is the anonymous one too. A `work` function (TSK-9) runs for no caller and
+has no principal.
 
 ## Routes
 
-**AUTH-13.** *(proposed)* Over HTTP with anything set, a route declared with `mcp.route` is checked
+**AUTH-13.** Over HTTP with anything set, a route declared with `mcp.route` is checked
 as `/mcp` is (AUTH-5), before its handler runs: a request whose bearer doesn't get in is refused
 with `401`, the header `WWW-Authenticate: Bearer` and the body
 `{"error": "unauthorized", "detail": null}` (OAS-6). A route the document leaves out (OAS-2) is
@@ -160,7 +170,7 @@ and isn't checked. With nothing set, or on stdio, no route is checked.
 
 ## What it says
 
-**AUTH-14.** *(proposed)* No token, bearer or JWT appears in a log line, an error, a repr or a health
+**AUTH-14.** No token, bearer or JWT appears in a log line, an error, a repr or a health
 report. A JWT refused by a check of AUTH-7 that FastMCP doesn't make logs one info line on
 `kubed.mcp.auth` with its `sub`, no other claim, and the reason, one of `no numeric exp`,
 `nbf not numeric or in the future`, `no sub or preferred_username`, `sub is reserved` and
@@ -168,7 +178,11 @@ report. A JWT refused by a check of AUTH-7 that FastMCP doesn't make logs one in
 token's `iss`, `aud`, `azp`, `client_id` or `sub`. Neither component reports on `/health` or
 `/ready`.
 
-**AUTH-15.** *(proposed)* At start, one info line on `kubed.mcp.auth`, after the config's boot line
+Mismatch: the code logs no refused JWT yet (AUTH-7).
+
+**AUTH-15.** At start, one info line on `kubed.mcp.auth`, after the config's boot line
 (CFG-11), logged by the first sign-in component to start (CMP-3), says which kinds of sign-in are on and nothing more: `auth: token, oidc`, `auth: token`
 or `auth: oidc`, and `auth: none, every caller is admin` when a component is added and nothing is
 set. On stdio it is `auth: none on stdio`. A server with neither component logs no line.
+
+Mismatch: the code has no `oidc` line yet.
