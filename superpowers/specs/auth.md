@@ -1,6 +1,6 @@
 # Auth
 
-*(proposed in part: see each row's *(proposed)* or Mismatch.)*
+*(proposed in part: AUTH-16.)*
 
 Who is calling a server, and whether they get in. A server that wants sign-in adds one or both of
 two components: `TokenAuth`, for one server token, and `OidcAuth`, for JWTs from an OIDC issuer.
