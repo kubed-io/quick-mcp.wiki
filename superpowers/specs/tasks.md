@@ -92,7 +92,8 @@ workspace or a caller, even when the client sent them another way. A `work` func
 snapshot: it takes them as arguments. An `fn` that raises, or returns a name or value that isn't a
 `str` or isn't latin-1, fails that call with `-32603` and the message `the request's carried
 values failed`, and logs at error on `kubed.mcp.tasks` the error's type and the tool's name, never
-its text.
+its text. *(proposed)* So does an `fn` that returns the name the sign-in components carry the
+caller under (AUTH-12).
 
 ## Clients without tasks
 
