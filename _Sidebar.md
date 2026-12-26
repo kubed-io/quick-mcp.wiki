@@ -22,7 +22,7 @@
   [Resources](resources) · [Client](client) · [Gateway](gateway) · [Bundles](bundles)
 - Config: [Config](config) · [CLI](cli) · [Logging](logging) · [Telemetry](telemetry)
 - State: [Redis](redis) · [Store](store) · [Bus](bus) · [Queue](queue) · [Tasks](tasks)
-- HTTP: [OpenAPI](openapi) · [Health](health) · [Docs generation](docgen)
+- HTTP: [OpenAPI](openapi) · [Health](health) · [Auth](auth) · [Docs generation](docgen)
 
 **Understand why**
 

@@ -17,7 +17,7 @@ CONTRIBUTING.md.
 | [App](app.md) | APP | `QuickMCP`: the FastMCP server it wraps, what it passes through, its lifespan and call middleware, `mcp.auth` and `run()` |
 | [Container](container.md) | DI | Recipes keyed by type, the singleton, session and transient lifetimes, the order rule, teardown, overrides, `Inject[T]`, `lookup` and `resolve` |
 | [Entry points](entrypoints.md) | ENT | Interfaces that installed distributions implement: `Group` and its checks, picking by name, scheme or `kind`, the typed config union, test additions, `Implementations[Base]` in the container, and kubed-mcp's own groups |
-| [Facade](facade.md) | FAC | The names each of the thirteen modules exports, the FastMCP and MCP SDK names among them the same objects, what importing them loads, and `request_values()` |
+| [Facade](facade.md) | FAC | The names each of the fourteen modules exports, the FastMCP and MCP SDK names among them the same objects, what importing them loads, and `request_values()` |
 | [Plugins](plugins.md) | PLUG | `add_plugin`, `add_loader` and the registry, loaders, the Claude plugin manifest, namespaces, and serving a plugin's skills, its commands as prompts, its agents and its rules |
 | [Skills](skills.md) | SKL | The serving rules the plugin layer applies to every skill: catalogues, strict loading, the entry-only listing, reserved names, hidden paths, folders and their indexes, the Skills extension and its SEP-2640 conformance |
 | [Telemetry](telemetry.md) | TEL | The `telemetry` section, the signals' lifetime, the start line, profiles to Pyroscope and their source links, OpenTelemetry from the standard `OTEL_*` variables, the link from spans to profiles, trace ids on log records, FastMCP's call metrics, and the client on request spans |
@@ -36,6 +36,7 @@ CONTRIBUTING.md.
 | [Tasks](tasks.md) | TSK | `TasksComponent`: MCP tasks through FastMCP's `TasksExtension` on the store's engine, its settings as code arguments, work before the drain, and values carried into the worker |
 | [OpenAPI](openapi.md) | OAS | Routes declared with `mcp.route`, their request and response models, the OpenAPI 3.1 document built from pydantic's schemas, the served `/openapi.yaml`, `/openapi.json` and `/config.schema.json`, and the `generated/` folder |
 | [Health](health.md) | HLT | The components' `health()` and `ready()`, the `/started`, `/health` and `/ready` probes, `HealthComponent`'s timings, and the store's report |
+| [Auth](auth.md) | AUTH | *(proposed)* Sign-in as two components: one server token, JWTs from an OIDC issuer, both or nothing, who gets in on `/mcp` and on routes, and the `Principal` a call, a route and a background task get |
 | [Docs generation](docgen.md) | DOC | The Tools, Configuration and Endpoints wiki pages written from the server, with notes and `--check` |
 | [CLI](cli.md) | CLI | `kubed.mcp.Cli`: the command word, the stages, commands from components, a command's own arguments, help from the config, and exit codes |
 | [Logging](logging.md) | LOG | The `logging` built-in: one handler and format, the libraries' loggers brought under it, traffic and held loggers, and `Logs` |

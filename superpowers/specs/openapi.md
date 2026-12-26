@@ -23,7 +23,7 @@ schema. This area covers `mcp.route`, `mcp.schema`, `server.openapi`, `mcp.opena
 **OAS-1.** `mcp.custom_route` stays FastMCP's (APP-4), and a route declared with it is
 served but not described. The config's JSON Schema is the [config](config.md)'s (CFG-15). The probes
 are [health](health.md)'s, and they are described here like any route. Enforcing auth on a route is
-not this area's: a route's `security` describes it (OAS-9).
+[auth](auth.md)'s (AUTH-13), and a route's `security` describes it (OAS-9).
 
 ## Declaring a route
 
@@ -104,7 +104,8 @@ parts, as alternatives, for a `MultiAuth`, and a bearer scheme for any other pro
 `public=False` carries the server's schemes in `security`, and a public route, the probes and the
 document's own routes carry `security: []`. A server with no auth has no `securitySchemes`,
 `security: []` at the top level and no `security` on any operation. The document
-describes the server's auth and enforces nothing.
+describes the server's auth and enforces nothing itself. *(proposed)* Sign-in enforces it
+([auth](auth.md), AUTH-13).
 
 ## The switch and what the document says
 
@@ -184,7 +185,6 @@ distribution installed, those are left out. `Cli` takes its own `distribution` f
 
 ## Not now
 
-- **Enforcing `security` on a route.** That is the security epic's.
 - **Validating a request body against its model in the route wrapper.** A route parses its own
   body; a typed handler is a later step.
 - **Entry-point discovery of servers.** `APP` is named on the command line.

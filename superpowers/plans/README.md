@@ -134,3 +134,7 @@ A line is the file's title, the version it shipped in, and how it was overtaken,
 
 - [Python 3.15: lift the 3.14 hold Implementation Plan](2026-12-17-python-3-15.md): plan, built in #225; PKG-8; not released yet.
 - [Rules: two kinds, always on or by paths Implementation Plan](2026-12-17-rule-triggers.md): plan, built in #227; RUL-4; not released yet.
+
+### 2026-12-26
+
+- [Sign-in for every server, and a cleanup round](2026-12-26-sign-in.md): the plan of epic #261, *(proposed)*; AUTH-1 to AUTH-15, FAC-16; not built.
