@@ -35,7 +35,7 @@ checked against is the [package](package.md)'s (PKG-9). What each server reads o
 |---|---|
 | `kubed.mcp` | `QuickMCP`, `Component`, `Readiness`, `Config`, `Field`, `NoDecode`, `Source`, `config`, `config_schema`, `load_config`, `LoadedConfig`, `ConfigError`, `ServerSettings`, `TelemetrySettings`, `DeliverySettings`, `LoggingSettings`, `RedisSettings`, `StoreSettings`, `Delivery`, `Logs`, `Cli`, `Command`, `Refused`, `Inject`, `lookup`, `Depends`, `Context`, `ToolResult`, `Image`, `TextContent`, `Middleware`, `ToolError`, `NotFoundError`, `ResourceError`, `PromptError`, `ValidationError`, `FastMCPError`, `Resource`, `TextResource`, `ResourceResult`, `ResourceContent`, `ResourceTemplate`, `Prompt`, `PromptArgument` |
 | `kubed.mcp.protocol` | `AdvertiseLegacyExtensions` ([skills](skills.md), SKL-22), `ServerExtension`, `MethodBinding`, `Provider`, `Tool`, `PromptsAsTools`, `VersionSpec`, `MCPError`, `PARSE_ERROR`, `INVALID_REQUEST`, `METHOD_NOT_FOUND`, `INVALID_PARAMS`, `INTERNAL_ERROR`, `RequestParams`, `PaginatedRequestParams`, `client_supports_extension`, `MODERN_PROTOCOL_VERSIONS`, `AppConfig`, `ResourceCSP`, `UI_EXTENSION_ID`, `ToolAnnotations`, `PromptReference`, `ResourceTemplateReference`, `InputRequiredPromptResult`, `TaskConfig`, `TasksExtension`, `types` |
-| `kubed.mcp.auth` | `AuthProvider`, `TokenVerifier`, `JWTVerifier`, `MultiAuth`, `AccessToken`, `get_access_token`, `TokenAuth`, `AuthSettings`, `OidcSettings`, `Principal`, `principal`, and *(proposed)* `OidcAuth` ([auth](auth.md), FAC-16) |
+| `kubed.mcp.auth` | `AuthProvider`, `TokenVerifier`, `JWTVerifier`, `MultiAuth`, `AccessToken`, `get_access_token`, `TokenAuth`, `OidcAuth`, `AuthSettings`, `OidcSettings`, `Principal`, `principal` ([auth](auth.md), FAC-16) |
 | `kubed.mcp.bus` | `Bus` ([bus](bus.md)) |
 | `kubed.mcp.request` | `request_values`, `Values`, `get_context`, `get_http_request` |
 | `kubed.mcp.skills` | `Skill`, `SkillFileResource`, and the serving rules of [skills](skills.md): `EntryOnlySkillProvider`, `SkillsExtension`, `NameTheIndex`, `FolderNotFound`, `Folders`, `load_skill`, `without_reserved`, `serve` |
@@ -141,4 +141,3 @@ Starlette module; Redis's package is imported when a client is first asked for (
 not, as `TasksComponent` is `kubed.mcp.tasks`'s (FAC-14). Importing `kubed.mcp.auth`, or any of
 those names, and writing the schema of a config with its sections imports no FastMCP or MCP SDK
 module; the FastMCP re-exports beside them are resolved on first use, as FAC-11 says of `kubed.mcp`.
-Mismatch: the code has no `OidcAuth` yet.

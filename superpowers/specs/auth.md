@@ -1,7 +1,6 @@
 # Auth
 
-*(proposed in part: OIDC sign-in and `OidcAuth` are not built; see each row's *(proposed)* or
-Mismatch.)*
+*(proposed in part: see each row's *(proposed)* or Mismatch.)*
 
 Who is calling a server, and whether they get in. A server that wants sign-in adds one or both of
 two components: `TokenAuth`, for one server token, and `OidcAuth`, for JWTs from an OIDC issuer.
@@ -38,8 +37,6 @@ its config, its schema and what it serves are unchanged. A server extends either
 subclassing it and registering the subclass for its key (CFG-3), and the component's methods get
 the subclass's instance (CMP-2). Adding the same component twice is a `ValueError` at construction
 that names it.
-
-Mismatch: the code has no `OidcAuth` yet.
 
 **AUTH-3.** `auth` has one item:
 
@@ -83,9 +80,6 @@ call is the anonymous principal. With anything set, FastMCP refuses with `401` e
 component was added first. A component whose section is set, on a server whose `mcp.auth` was set
 by anything but the other sign-in component, is a `ValueError` at its `register` that names both.
 What is set is read once, when the server is built: a new token takes a restart.
-
-Mismatch: the code has no `OidcAuth` yet: the `oidc` and both rows, and `MultiAuth`, are not
-built.
 
 **AUTH-6.** A bearer is the value of an `Authorization: Bearer <value>` header, the
 scheme matched in any case. The token is compared in constant time, and a bearer that isn't ASCII
@@ -194,5 +188,3 @@ token's `iss`, `aud`, `azp`, `client_id` or `sub`. Neither component reports on 
 (CFG-11), logged by the first sign-in component to start (CMP-3), says which kinds of sign-in are on and nothing more: `auth: token, oidc`, `auth: token`
 or `auth: oidc`, and `auth: none, every caller is admin` when a component is added and nothing is
 set. On stdio it is `auth: none on stdio`. A server with neither component logs no line.
-
-Mismatch: the code has no `oidc` line yet.
