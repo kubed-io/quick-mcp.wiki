@@ -23,7 +23,7 @@ When the endpoint runs, `Handshake` puts the WebSocket in a private context vari
 finds the caller in the endpoint.
 
 **Tech stack:** Python 3.11 to 3.15; Starlette's `WebSocketRoute(middleware=…)`, `WebSocket` and
-`TestClient`; FastMCP's auth middleware and `run_server_async`; the `websockets` client, which
+`TestClient`; FastMCP's auth middleware; `uvicorn.Server`; the `websockets` client, which
 FastMCP's server extra brings; pytest with pytest-asyncio; ruff.
 
 **Spec:** [auth](../specs/auth.md) and [app](../specs/app.md), in the wiki at `docs/superpowers/specs/`.
@@ -60,6 +60,11 @@ FastMCP's server extra brings; pytest with pytest-asyncio; ruff.
 7. **No workflow change, and no new dependency.** No task touches `.github/`. `fastmcp` requires
    `fastmcp-slim[client,server]`, whose `server` extra brings `uvicorn` and `websockets`, so task
    7's server and client come with the package's own dependency.
+8. **The handshake's `Authorization` line is masked in the log.** At DEBUG the `websockets`
+   library writes each header of a handshake on the logger uvicorn hands it, `uvicorn.error`, so a
+   bearer on a handshake would reach the log (AUTH-14). `kubed.mcp.logs` puts a filter on
+   `uvicorn.error` from import, as LOG-8's masks are: it writes that line's value `***` and drops
+   no record. Task 7 found it, and builds it.
 
 ## Global constraints
 
@@ -69,8 +74,10 @@ FastMCP's server extra brings; pytest with pytest-asyncio; ruff.
 - A refusal says nothing beyond AUTH-13's body (decision 9). The token never appears in a log line,
   an error or a repr (AUTH-14).
 - `mcp.custom_route` stays unchecked (APP-4, AUTH-13). `kubed/` gets no `__init__.py`.
-- Tests take an in-process `TestClient` or `run_server_async`, which finds a free port. Never use a
-  fixed port: CI runs four workers, file by file, in shuffled order.
+- Tests take an in-process `TestClient`, or a real `uvicorn.Server` that binds port 0 itself and
+  reads back the port it got from its socket. Never pick a free port first and bind it after, as
+  FastMCP's `run_server_async` does, and never use a fixed port: CI runs four workers, file by file,
+  in shuffled order.
 - All the new tests go in one new file, `tests/test_auth_websockets.py`. Task 7's test runs a real
   server and may go in a file of its own.
 - Each task's checks, from the repository root, with a venv made as CONTRIBUTING says:
@@ -223,12 +230,13 @@ decision from a route for a JWT or for a provider's `required_scopes` (decision 
 ### Task 7: over a real server, and nothing told
 
 **Files:**
+- Modify: `kubed/mcp/logs.py` (decision 8)
 - Test: `tests/test_auth_websockets.py`, or `tests/test_auth_websockets_server.py` if the real
   server's setup crowds the file
 
 **Seams:**
-- `fastmcp.utilities.tests.run_server_async(mcp.server)`, reached with
-  `websockets.asyncio.client.connect`. This test catches the denial failing on uvicorn's default
+- A `uvicorn.Server` on `mcp.server.http_app()` with `port=0` and `log_config=None`, its port read
+  from `server.servers[0].sockets[0]`, reached with `websockets.asyncio.client.connect`. This test catches the denial failing on uvicorn's default
   implementation, the one a deployed server runs.
 - The log, through `caplog` at DEBUG on the root logger, and the text of every exception raised.
   This test catches the token leaking (AUTH-14).
@@ -239,10 +247,12 @@ decision from a route for a JWT or for a provider's `required_scopes` (decision 
   connection gets in and receives `"admin"`.
 - [ ] **Step 2:** with `caplog` at DEBUG, across a refused handshake with `Bearer nope-s3cret-x`
   and an accepted one with `Bearer s3cret` on the real server: neither `nope-s3cret-x` nor
-  `s3cret` is in any `caplog.records`' `getMessage()`, nor in `str()` or `repr()` of the
-  `InvalidStatus` raised. The same holds through `TestClient`, for `str()` and `repr()` of the
+  `s3cret` is in the `getMessage()` of any of the server's `caplog.records` (the test's own client
+  logs its headers on `websockets.client`), nor in `str()` or `repr()` of the `InvalidStatus`
+  raised. The same holds through `TestClient`, for `str()` and `repr()` of the
   `WebSocketDenialResponse` (AUTH-14).
-- [ ] **Step 3:** the tests should pass as built. Run the checks.
+- [ ] **Step 3:** build decision 8, which step 2's test found, then run the checks. A `TestClient`
+  writes its handshake headers into the dict it is given, so each call gets a copy of a shared one.
 
 ### Task 8: the guide
 
