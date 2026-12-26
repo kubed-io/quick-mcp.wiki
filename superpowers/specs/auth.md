@@ -108,7 +108,7 @@ through nested objects. The roles are the strings in the list the path ends at, 
 ends at anything but a list, or ends nowhere, gives no roles. A key that has a dot in it can't be
 named.
 
-**AUTH-9.** *(proposed)* The keys come from `oidc.jwks_uri`, fetched on the first JWT and kept. A
+**AUTH-9.** The keys come from `oidc.jwks_uri`, fetched on the first JWT and kept. A
 JWT whose key id isn't in the kept set fetches the set again at most once every 60 seconds, a failed fetch included, so a
 burst of unknown key ids sends the issuer one request. Calls that miss at once share one fetch, and
 a caller that is cancelled doesn't cancel it. A miss inside the 60 seconds is checked against the
