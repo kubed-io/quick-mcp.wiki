@@ -81,7 +81,7 @@ section is set, on a server whose `mcp.auth` was set by anything but the other s
 is a `ValueError` at its `register` that names both. What is set is read once, when the server is
 built: a new token takes a restart.
 
-**AUTH-6.** *(proposed)* A bearer is the value of an `Authorization: Bearer <value>` header, the
+**AUTH-6.** A bearer is the value of an `Authorization: Bearer <value>` header, the
 scheme matched in any case. The token is compared in constant time, and a bearer that isn't ASCII
 doesn't match it, without an error. A refused request is never told why.
 
