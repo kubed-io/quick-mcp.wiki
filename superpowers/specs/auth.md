@@ -84,14 +84,14 @@ component was added first. A component whose section is set, on a server whose `
 by anything but the other sign-in component, is a `ValueError` at its `register` that names both.
 What is set is read once, when the server is built: a new token takes a restart.
 
-Mismatch: the code has no `oidc` sign-in yet: the `oidc` and both rows, and `MultiAuth`, are not
-built (AUTH-7).
+Mismatch: the code has no `OidcAuth` yet: the `oidc` and both rows, and `MultiAuth`, are not
+built.
 
 **AUTH-6.** A bearer is the value of an `Authorization: Bearer <value>` header, the
 scheme matched in any case. The token is compared in constant time, and a bearer that isn't ASCII
 doesn't match it, without an error. A refused request is never told why.
 
-**AUTH-7.** *(proposed)* A JWT gets in when all of these hold:
+**AUTH-7.** A JWT gets in when all of these hold:
 - it is signed with RS256 by a key in `oidc.jwks_uri`'s set (AUTH-9);
 - its `iss` is `oidc.issuer` and its `aud` is or holds `oidc.audience`;
 - it has a numeric `exp`, and that time hasn't passed;
@@ -103,7 +103,7 @@ doesn't match it, without an error. A refused request is never told why.
 A boolean is not a number here. A JWT that fails one of these is refused like any bearer that
 doesn't get in, a missing role included.
 
-**AUTH-8.** *(proposed)* A JWT's roles are the claim `oidc.roles_claim` names, walked by its dots
+**AUTH-8.** A JWT's roles are the claim `oidc.roles_claim` names, walked by its dots
 through nested objects. The roles are the strings in the list the path ends at, and a path that
 ends at anything but a list, or ends nowhere, gives no roles. A key that has a dot in it can't be
 named.
@@ -132,7 +132,8 @@ For the subject, a claim that isn't a non-empty string counts as none. A JWT wit
 one that starts with `preferred_username:`, is reserved and refused, so a JWT can never pass for
 another kind of caller or for a name taken from another JWT's `preferred_username`.
 
-Mismatch: the code makes no `oidc` principal yet: nothing reads a JWT (AUTH-7).
+Mismatch: FastMCP refuses a JWT whose `sub` isn't a string before AUTH-7's other checks, so such
+a JWT never gets in by its `preferred_username`.
 
 **AUTH-11.** A server with either component gets its caller:
 - `Inject[Principal]` in a tool, a resource template or a prompt (DI-13). It is the caller of the
@@ -177,8 +178,6 @@ report. A JWT refused by a check of AUTH-7 that FastMCP doesn't make logs one in
 `no allowed role`. FastMCP's own lines for the checks it makes are its own, and may name the
 token's `iss`, `aud`, `azp`, `client_id` or `sub`. Neither component reports on `/health` or
 `/ready`.
-
-Mismatch: the code logs no refused JWT yet (AUTH-7).
 
 **AUTH-15.** At start, one info line on `kubed.mcp.auth`, after the config's boot line
 (CFG-11), logged by the first sign-in component to start (CMP-3), says which kinds of sign-in are on and nothing more: `auth: token, oidc`, `auth: token`
