@@ -1,7 +1,7 @@
 # Auth
 
-*(proposed in part: OIDC sign-in, `OidcAuth` and `OidcSettings`, is not built; see each row's
-*(proposed)* or Mismatch.)*
+*(proposed in part: OIDC sign-in and `OidcAuth` are not built; see each row's *(proposed)* or
+Mismatch.)*
 
 Who is calling a server, and whether they get in. A server that wants sign-in adds one or both of
 two components: `TokenAuth`, for one server token, and `OidcAuth`, for JWTs from an OIDC issuer.
@@ -39,7 +39,7 @@ subclassing it and registering the subclass for its key (CFG-3), and the compone
 the subclass's instance (CMP-2). Adding the same component twice is a `ValueError` at construction
 that names it.
 
-Mismatch: the code has no `OidcAuth` or `oidc` section yet (AUTH-4).
+Mismatch: the code has no `OidcAuth` yet.
 
 **AUTH-3.** `auth` has one item:
 
@@ -50,7 +50,7 @@ Mismatch: the code has no `OidcAuth` or `oidc` section yet (AUTH-4).
 The token is sensitive (CFG-7). A blank value leaves it unset (CFG-10), and an empty token given in
 code is a `ConfigError` at load that names `auth.token`, so an empty bearer never matches.
 
-**AUTH-4.** *(proposed)* `oidc` has five items:
+**AUTH-4.** `oidc` has five items:
 
 | Item | Type | Default | Env | Flag |
 |---|---|---|---|---|
