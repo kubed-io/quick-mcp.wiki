@@ -127,16 +127,27 @@ A server with no sign-in component has no `Principal` to inject, and `principal(
 
 ## Which routes are checked
 
-With a token or `oidc` set, a route declared with `mcp.route` is checked as `/mcp` is: a bearer that doesn't
-get in is refused with `401` before the handler runs (AUTH-13). These are not checked:
+With a token or `oidc` set, a route declared with `mcp.route`, and a WebSocket served with
+`mcp.websocket_route`, are checked as `/mcp` is: a bearer that doesn't get in is refused with `401`
+before the handler runs (AUTH-13), and for a WebSocket that check is made at its handshake. A refused
+handshake gets the same `401`, or, on an ASGI server that can't send one, a socket closed before it
+opens, which the client sees as `403`. In the WebSocket's endpoint, `principal()` gives the caller as
+in a route (AUTH-16). These are not checked:
 
-- a route declared with `public=True`;
+- a route or a WebSocket declared with `public=True`;
 - the probes (`/started`, `/health`, `/ready`) and the OpenAPI document's own routes;
-- a route served with `mcp.custom_route`, which is FastMCP's own;
-- a WebSocket served with `mcp.websocket_route`.
+- a route served with `mcp.custom_route`, which is FastMCP's own.
 
-While anything is set, `principal()` in a public route is `None` unless the request's bearer gets
-in, so an open route never hands out the anonymous admin (AUTH-11).
+While anything is set, `principal()` in a public route or WebSocket is `None` unless the bearer gets
+in, so an open one never hands out the anonymous admin (AUTH-11).
+
+`public=True` says that the route or WebSocket checks its callers itself. A browser, for one, can't
+put a header on a WebSocket's handshake. A server can hand it an address that carries a signed value
+good for one use, and serve that WebSocket open; its endpoint checks the value before it accepts:
+
+```python
+mcp.websocket_route("/live/{name}", live, name="live", public=True)
+```
 
 ## Nothing set, and stdio
 
