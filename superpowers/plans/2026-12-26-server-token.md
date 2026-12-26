@@ -452,7 +452,9 @@ on first use, before `_locate()`. Add `principal` to `__all__` and the own names
 
 - [ ] **Step 4: The rows**
 
-AUTH-11 loses its *(proposed)*. In FAC-2's `kubed.mcp.auth` row, the *(proposed)* moves to stand
+AUTH-11 loses its *(proposed)*, and its "or on stdio" becomes "or off HTTP (on stdio, or through an
+in-memory client)", as the epic's agent asked on 2026-12-26, so the row says what the tests check.
+In FAC-2's `kubed.mcp.auth` row, the *(proposed)* moves to stand
 before `OidcAuth` and `OidcSettings` alone:
 "`TokenAuth`, `AuthSettings`, `Principal`, `principal`, and *(proposed)* `OidcAuth`,
 `OidcSettings`". FAC-16 loses its *(proposed)*, and its Mismatch line becomes
@@ -599,7 +601,9 @@ Move `_Carry` with its logger lines unchanged (still `kubed.mcp.tasks`'s `tasks:
 
 - [ ] **Step 4: The rows**
 
-AUTH-12 loses its *(proposed)*, and so does TSK-6's last sentence.
+AUTH-12 loses its *(proposed)*, and so does TSK-6's last sentence. AUTH-12's "On stdio nothing is
+carried" becomes "Off HTTP (on stdio, or through an in-memory client) nothing is carried", and its
+"every call there" stays, as the epic's agent asked on 2026-12-26.
 
 - [ ] **Step 5: The checks**
 
@@ -697,8 +701,11 @@ Expected: PASS. A failure here is a bug in Tasks 4 to 8: fix it there, in this t
 - [ ] **Step 3: The rows**
 
 AUTH-1 loses its *(proposed)*. AUTH-2 loses its *(proposed)* and gains "Mismatch: the code has no
-`OidcAuth` or `oidc` section yet (AUTH-4)." AUTH-5 loses its *(proposed)* and gains "Mismatch: the
-code has no `oidc` sign-in yet: the `oidc` and both rows, and `MultiAuth`, are not built (AUTH-7)."
+`OidcAuth` or `oidc` section yet (AUTH-4)." AUTH-5 loses its *(proposed)*, its "On stdio nothing
+is checked" becomes "Off HTTP (on stdio, or through an in-memory client) nothing is checked", as the
+epic's agent asked on 2026-12-26, and it gains "Mismatch: the code has no `oidc` sign-in yet: the
+`oidc` and both rows, and `MultiAuth`, are not built (AUTH-7)." AUTH-15's start line keeps "on
+stdio": an in-memory client is not a transport a server runs on.
 
 - [ ] **Step 4: The checks**
 
