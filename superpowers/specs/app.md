@@ -104,9 +104,9 @@ there is one. The read is then served with the scopes the middleware opens, and 
 pins and resolves on its own. A `QuickMCP` mounted on another server is reached through a provider,
 never its low-level server, and its lookup pins on its own too.
 
-**APP-13.** `mcp.websocket_route(path, endpoint, *, name=None)` serves a Starlette WebSocket
-endpoint at `path` on the HTTP app, beside the custom routes. *(proposed)* It takes `public=False`
-too, and sign-in checks it unless `public=True` ([auth](auth.md), AUTH-16). `path` is used as given,
+**APP-13.** `mcp.websocket_route(path, endpoint, *, name=None, public=False)` serves a Starlette
+WebSocket endpoint at `path` on the HTTP app, beside the custom routes. Sign-in checks it unless
+`public=True` ([auth](auth.md), AUTH-16). `path` is used as given,
 as `custom_route`'s is, so a prefix is the caller's to put in it. It is one of three places
 `QuickMCP` touches FastMCP's private route list, which has no public way to add a WebSocket route;
 the other two read the routes served with `custom_route`: the OpenAPI document's, to warn of those

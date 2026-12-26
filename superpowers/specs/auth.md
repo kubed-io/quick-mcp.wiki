@@ -1,7 +1,5 @@
 # Auth
 
-*(proposed in part: AUTH-16.)*
-
 Who is calling a server, and whether they get in. A server that wants sign-in adds one or both of
 two components: `TokenAuth`, for one server token, and `OidcAuth`, for JWTs from an OIDC issuer.
 What is set decides who gets in, and every call, route and background task can ask who its caller
@@ -164,7 +162,7 @@ checked alike. A route declared with `public=True` isn't checked, and nor are th
 the document's own routes (OAS-11). A route served with `mcp.custom_route` is FastMCP's (APP-4),
 and isn't checked. With nothing set, or on stdio, no route is checked.
 
-**AUTH-16.** *(proposed)* Over HTTP with anything set, a WebSocket served with `mcp.websocket_route`
+**AUTH-16.** Over HTTP with anything set, a WebSocket served with `mcp.websocket_route`
 is checked as a route is (AUTH-13), at its handshake and before its endpoint runs: a handshake whose
 bearer doesn't get in is never accepted. Where the ASGI server offers the denial-response extension,
 it answers `401` with AUTH-13's header and body; where it doesn't, the socket is closed unaccepted,
