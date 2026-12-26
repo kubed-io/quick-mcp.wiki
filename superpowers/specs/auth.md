@@ -21,7 +21,7 @@ is, as a `Principal`. A server never reads a header, a claim or a token itself. 
 
 ## Neighbours
 
-**AUTH-1.** *(proposed)* The components set `mcp.auth` ([app](app.md), APP-2), and FastMCP checks
+**AUTH-1.** The components set `mcp.auth` ([app](app.md), APP-2), and FastMCP checks
 the bearer on `/mcp` with it. FastMCP's own auth names stay re-exports ([facade](facade.md),
 FAC-2, FAC-16). The OpenAPI document describes the check from `mcp.auth` (OAS-9). What a role
 lets somebody do beyond getting in is not this area's, and nor is sending a client to the issuer to
@@ -29,7 +29,7 @@ sign in, which a gateway does.
 
 ## The components
 
-**AUTH-2.** *(proposed)* `TokenAuth()` and `OidcAuth()` are components ([components](components.md),
+**AUTH-2.** `TokenAuth()` and `OidcAuth()` are components ([components](components.md),
 CMP-2), passed in `components=` and constructed with no arguments. `TokenAuth` takes the section
 `AuthSettings` at the key `auth` (AUTH-3), and `OidcAuth` takes `OidcSettings` at the key `oidc`
 (AUTH-4). Neither is a built-in, so a server that adds neither has no `auth` or `oidc` section, and
@@ -37,6 +37,8 @@ its config, its schema and what it serves are unchanged. A server extends either
 subclassing it and registering the subclass for its key (CFG-3), and the component's methods get
 the subclass's instance (CMP-2). Adding the same component twice is a `ValueError` at construction
 that names it.
+
+Mismatch: the code has no `OidcAuth` or `oidc` section yet (AUTH-4).
 
 **AUTH-3.** `auth` has one item:
 
@@ -64,7 +66,7 @@ nothing. None of the five is sensitive.
 
 ## Who gets in
 
-**AUTH-5.** *(proposed)* Over HTTP, what is set decides who gets in:
+**AUTH-5.** Over HTTP, what is set decides who gets in:
 
 | Set | Who gets in |
 |---|---|
@@ -73,13 +75,16 @@ nothing. None of the five is sensitive.
 | `oidc` | A bearer that is a JWT AUTH-7 accepts |
 | Both | Either, the token tried first |
 
-On stdio nothing is checked, whatever is set, and every call is the anonymous principal. With
-anything set, FastMCP refuses with `401` every request to `/mcp` whose bearer doesn't get in. The
-component whose section is set sets `mcp.auth` in its `register`. With both set, `mcp.auth` is one
-`MultiAuth` with the token's check first, whichever component was added first. A component whose
-section is set, on a server whose `mcp.auth` was set by anything but the other sign-in component,
-is a `ValueError` at its `register` that names both. What is set is read once, when the server is
-built: a new token takes a restart.
+Off HTTP (on stdio, or through an in-memory client) nothing is checked, whatever is set, and every
+call is the anonymous principal. With anything set, FastMCP refuses with `401` every request to
+`/mcp` whose bearer doesn't get in. The component whose section is set sets `mcp.auth` in its
+`register`. With both set, `mcp.auth` is one `MultiAuth` with the token's check first, whichever
+component was added first. A component whose section is set, on a server whose `mcp.auth` was set
+by anything but the other sign-in component, is a `ValueError` at its `register` that names both.
+What is set is read once, when the server is built: a new token takes a restart.
+
+Mismatch: the code has no `oidc` sign-in yet: the `oidc` and both rows, and `MultiAuth`, are not
+built (AUTH-7).
 
 **AUTH-6.** A bearer is the value of an `Authorization: Bearer <value>` header, the
 scheme matched in any case. The token is compared in constant time, and a bearer that isn't ASCII
