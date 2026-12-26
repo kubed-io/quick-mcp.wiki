@@ -137,7 +137,7 @@ A line is the file's title, the version it shipped in, and how it was overtaken,
 
 ### 2026-12-26
 
-- [Sign-in for every server, and a cleanup round](2026-12-26-sign-in.md): the plan of epic #261, *(proposed)*; AUTH-1 to AUTH-15, FAC-16; not built.
+- [Sign-in for every server, and a cleanup round](2026-12-26-sign-in.md): the plan of epic #261; AUTH-1 to AUTH-16, FAC-16, OAS-1, OAS-9 and APP-13's `public`; waves 1 and 2 built in #265, #268 and #267, the rest *(proposed)*; not released yet.
 - [Sign-in, the server token: Implementation Plan](2026-12-26-server-token.md): plan, built in #267 (into issue-261); AUTH-1 to AUTH-3, AUTH-5, AUTH-6, AUTH-10 to AUTH-15, FAC-2, FAC-16, OAS-9, TSK-6; not released yet.
 - [Format the code with ruff, and check it in CI Implementation Plan](2026-12-26-ruff-format.md): plan, built in #265 (into issue-261); no spec rows; not released yet.
 - [Run the tests in parallel in CI Implementation Plan](2026-12-26-parallel-tests.md): plan, built in #268 (into issue-261); no spec rows; not released yet.
