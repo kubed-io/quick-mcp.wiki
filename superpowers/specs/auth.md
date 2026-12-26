@@ -128,17 +128,18 @@ another kind of caller or for a name taken from another JWT's `preferred_usernam
 
 Mismatch: the code makes no `oidc` principal yet: nothing reads a JWT (AUTH-7).
 
-**AUTH-11.** *(proposed)* A server with either component gets its caller:
+**AUTH-11.** A server with either component gets its caller:
 - `Inject[Principal]` in a tool, a resource template or a prompt (DI-13). It is the caller of the
   call it is in, read from the request, so unlike a transient (DI-15) it resolves in a `task=True`
   tool's worker too (AUTH-12). A server doesn't register or override it.
 - `kubed.mcp.auth.principal()` anywhere a request is served: a route's handler, a resource, a tool.
 
-A request that got in always has a principal, the anonymous one when nothing is set or on stdio. A
-request to a route that isn't checked (AUTH-13) has the principal of its bearer when that gets in,
-and otherwise, while anything is set, none: `principal()` returns None there, so an open route
-never hands out the anonymous admin. On a server with neither component, `Inject[Principal]` has no
-recipe (DI-15), and `principal()` raises a `LookupError` that names the two components.
+A request that got in always has a principal, the anonymous one when nothing is set or off HTTP (on
+stdio, or through an in-memory client). A request to a route that isn't checked (AUTH-13) has the
+principal of its bearer when that gets in, and otherwise, while anything is set, none: `principal()`
+returns None there, so an open route never hands out the anonymous admin. On a server with neither
+component, `Inject[Principal]` has no recipe (DI-15), and `principal()` raises a `LookupError` that
+names the two components.
 
 **AUTH-12.** *(proposed)* A `task=True` tool's worker has the principal its call had. The sign-in
 components carry it with the request snapshot themselves, under a name of their own that a client
