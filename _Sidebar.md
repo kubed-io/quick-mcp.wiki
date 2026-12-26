@@ -9,6 +9,7 @@
 - [Serving plugins](Serving-Plugins)
 - [Reaching every client](Reaching-Every-Client)
 - [Configuring a server](Configuring-a-Server)
+- [Signing in](Signing-In)
 - [Keeping state](Keeping-State)
 - [HTTP surface guide](HTTP-Surface-Guide)
 - [Telemetry guide](Telemetry-Guide)

@@ -1,6 +1,7 @@
 # Auth
 
-*(proposed: nothing in this area is built yet)*
+*(proposed in part: OIDC sign-in, `OidcAuth` and `OidcSettings`, is not built; see each row's
+*(proposed)* or Mismatch.)*
 
 Who is calling a server, and whether they get in. A server that wants sign-in adds one or both of
 two components: `TokenAuth`, for one server token, and `OidcAuth`, for JWTs from an OIDC issuer.

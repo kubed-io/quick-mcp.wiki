@@ -8,7 +8,7 @@
 > (FAC-2's `kubed.mcp.auth` row and FAC-16, for the token's names), [openapi](../specs/openapi.md)
 > (OAS-9's last sentence) and [tasks](../specs/tasks.md) (TSK-6's last sentence). The
 > [epic's plan](2026-12-26-sign-in.md) holds the epic's decisions; this file holds this change's.
-> *(proposed)*; not built.
+> Built in #267 (into issue-261); not released yet.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > skill://ultrapowers/superpowers/executing-plans/SKILL.md to implement this plan task-by-task.
