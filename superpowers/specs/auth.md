@@ -134,8 +134,10 @@ another kind of caller or for a name taken from another JWT's `preferred_usernam
   tool's worker too (AUTH-12). A server doesn't register or override it.
 - `kubed.mcp.auth.principal()` anywhere a request is served: a route's handler, a resource, a tool.
 
-A request that got in always has a principal, the anonymous one when nothing is set or off HTTP (on
-stdio, or through an in-memory client). A request to a route that isn't checked (AUTH-13) has the
+A request that got in has a principal, the anonymous one when nothing is set or off HTTP (on stdio,
+or through an in-memory client). On a server whose `mcp.auth` another provider set (AUTH-5), a
+caller that provider lets in has none, so over HTTP only a server with no `mcp.auth` at all hands
+out the anonymous admin. A request to a route that isn't checked (AUTH-13) has the
 principal of its bearer when that gets in, and otherwise, while anything is set, none: `principal()`
 returns None there, so an open route never hands out the anonymous admin. On a server with neither
 component, `Inject[Principal]` has no recipe (DI-15), and `principal()` raises a `LookupError` that

@@ -2,10 +2,11 @@
 
 > **History.** Written on 2026-12-26 on `issue-264`, from the brief the epic's agent approved
 > on #264 and its three answers (the epic's decisions 13 to 15), checked against the code on
-> `issue-261` at `f3a7a9b`, FastMCP 4.2.11 and selenium-flow's `main`. *(proposed)*: nothing in it is
-> built. It finishes no draft spec: the rows it builds are the epic's, already in the living spec,
-> and this turn changes none of them. [auth](../specs/auth.md) (AUTH-2, AUTH-4, AUTH-5, AUTH-7 to
-> AUTH-12, AUTH-14, AUTH-15), [facade](../specs/facade.md) (FAC-2's `kubed.mcp.auth` row, FAC-16)
+> `issue-261` at `f3a7a9b`, FastMCP 4.2.11 and selenium-flow's `main`. Built on `issue-264`; not
+> released yet. It finishes no draft spec: the rows it builds are the epic's, already in the living
+> spec. The build changed AUTH-10, as Dr K settled, to say FastMCP refuses a `sub` that isn't a
+> string, and AUTH-11, with the epic's decision 16. [auth](../specs/auth.md) (AUTH-2, AUTH-4,
+> AUTH-5, AUTH-7 to AUTH-12, AUTH-14, AUTH-15), [facade](../specs/facade.md) (FAC-2's `kubed.mcp.auth` row, FAC-16)
 > and [openapi](../specs/openapi.md) (OAS-9). The order and the epic's decisions are in
 > [the epic's plan](2026-12-26-sign-in.md).
 >

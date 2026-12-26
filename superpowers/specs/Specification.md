@@ -36,7 +36,7 @@ CONTRIBUTING.md.
 | [Tasks](tasks.md) | TSK | `TasksComponent`: MCP tasks through FastMCP's `TasksExtension` on the store's engine, its settings as code arguments, work before the drain, and values carried into the worker |
 | [OpenAPI](openapi.md) | OAS | Routes declared with `mcp.route`, their request and response models, the OpenAPI 3.1 document built from pydantic's schemas, the served `/openapi.yaml`, `/openapi.json` and `/config.schema.json`, and the `generated/` folder |
 | [Health](health.md) | HLT | The components' `health()` and `ready()`, the `/started`, `/health` and `/ready` probes, `HealthComponent`'s timings, and the store's report |
-| [Auth](auth.md) | AUTH | *(proposed)* Sign-in as two components: one server token, JWTs from an OIDC issuer, both or nothing, who gets in on `/mcp` and on routes, and the `Principal` a call, a route and a background task get |
+| [Auth](auth.md) | AUTH | *(proposed in part)* Sign-in as two components: one server token, JWTs from an OIDC issuer, both or nothing, who gets in on `/mcp` and on routes, and the `Principal` a call, a route and a background task get |
 | [Docs generation](docgen.md) | DOC | The Tools, Configuration and Endpoints wiki pages written from the server, with notes and `--check` |
 | [CLI](cli.md) | CLI | `kubed.mcp.Cli`: the command word, the stages, commands from components, a command's own arguments, help from the config, and exit codes |
 | [Logging](logging.md) | LOG | The `logging` built-in: one handler and format, the libraries' loggers brought under it, traffic and held loggers, and `Logs` |
