@@ -142,8 +142,11 @@ recipe (DI-15), and `principal()` raises a `LookupError` that names the two comp
 components carry it with the request snapshot themselves, under a name of their own that a client
 can't send and a server's `carry` can't return (TSK-6, FAC-9), in an ASCII form that holds any
 subject. It doesn't ride on the caller's token, so the worker has it even when the token expired
-while the task waited, and never one the client wrote. A `work` function (TSK-9) runs for no caller
-and has no principal.
+while the task waited, and never one the client wrote. A worker whose HTTP request carried no
+principal, such as a task queued before sign-in was added, has none: `principal()` returns None and
+`Inject[Principal]` fails the task, never falling back to the anonymous admin. On stdio nothing is
+carried (TSK-6), and since every call there is the anonymous principal (AUTH-5), the worker's is the
+anonymous one too. A `work` function (TSK-9) runs for no caller and has no principal.
 
 ## Routes
 
