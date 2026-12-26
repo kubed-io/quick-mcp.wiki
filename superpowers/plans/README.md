@@ -138,3 +138,4 @@ A line is the file's title, the version it shipped in, and how it was overtaken,
 ### 2026-12-26
 
 - [Sign-in for every server, and a cleanup round](2026-12-26-sign-in.md): the plan of epic #261, *(proposed)*; AUTH-1 to AUTH-15, FAC-16; not built.
+- [Format the code with ruff, and check it in CI Implementation Plan](2026-12-26-ruff-format.md): plan of #259 (into `issue-261`), *(proposed)*; no spec rows; not built.
