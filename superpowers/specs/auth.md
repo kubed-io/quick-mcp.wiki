@@ -168,6 +168,17 @@ checked alike. A route declared with `public=True` isn't checked, and nor are th
 the document's own routes (OAS-11). A route served with `mcp.custom_route` is FastMCP's (APP-4),
 and isn't checked. With nothing set, or on stdio, no route is checked.
 
+**AUTH-16.** *(proposed)* Over HTTP with anything set, a WebSocket served with `mcp.websocket_route`
+is checked as a route is (AUTH-13), at its handshake and before its endpoint runs: a handshake whose
+bearer doesn't get in is never accepted. Where the ASGI server offers the denial-response extension,
+it answers `401` with AUTH-13's header and body; where it doesn't, the socket is closed unaccepted,
+which a client sees as `403`. One served with `public=True` isn't checked. `public=True` on a route
+or a WebSocket says that it checks its callers itself, as one whose address is signed does, for a
+client that can't send a header on its handshake. In a WebSocket's endpoint, `principal()` gives the
+caller as on a route: the principal of its bearer when that gets in, and on one that isn't checked,
+while anything is set, None otherwise. With nothing set no WebSocket is checked, and on stdio none
+is served (APP-13).
+
 ## What it says
 
 **AUTH-14.** No token, bearer or JWT appears in a log line, an error, a repr or a health
