@@ -112,15 +112,17 @@ and never fails the request with a `500`.
 **AUTH-10.** *(proposed)* `Principal` is a frozen value with:
 - `kind`: `anonymous`, `token` or `oidc`;
 - `subject`, a non-empty `str`: `anonymous` for the anonymous principal, `admin` for the token,
-  and for a JWT its `sub`, or `preferred_username:` and its `preferred_username` when it has no
-  `sub`;
-- `username`, a `str` or None: a JWT's `preferred_username`, and None otherwise;
+  and for a JWT its `sub`, or, when it has none, `preferred_username:` followed by its
+  `preferred_username`, never the bare name;
+- `username`, a `str` or None: a JWT's `preferred_username` when that is a string, and None
+  otherwise;
 - `roles`, a tuple of `str`: a JWT's roles (AUTH-8), and empty otherwise;
 - `admin`, true for `anonymous` and `token`.
 
-A JWT with neither `sub` nor `preferred_username`, an empty one counting as none, names no subject.
-A `sub` of `anonymous` or `admin`, or one that starts with `preferred_username:`, is reserved, so a
-JWT can never pass for another kind of caller.
+For the subject, a claim that isn't a non-empty string counts as none. A JWT with neither `sub` nor
+`preferred_username` names no subject and is refused (AUTH-7). A `sub` of `anonymous` or `admin`, or
+one that starts with `preferred_username:`, is reserved and refused, so a JWT can never pass for
+another kind of caller or for a name taken from another JWT's `preferred_username`.
 
 **AUTH-11.** *(proposed)* A server with either component gets its caller:
 - `Inject[Principal]` in a tool, a resource template or a prompt (DI-13). It is the caller of the
@@ -156,7 +158,8 @@ With nothing set, or on stdio, no route is checked.
 **AUTH-14.** *(proposed)* No token, bearer or JWT appears in a log line, an error, a repr or a health
 report. A JWT refused by a check of AUTH-7 that FastMCP doesn't make logs one info line on
 `kubed.mcp.auth` with its `sub`, no other claim, and the reason, one of `no numeric exp`,
-`nbf not numeric or in the future`, `no subject`, `sub is reserved` and `no allowed role`. Neither
+`nbf not numeric or in the future`, `no sub or preferred_username`, `sub is reserved` and
+`no allowed role`. Neither
 component reports on `/health` or `/ready`.
 
 **AUTH-15.** *(proposed)* At start, one info line on `kubed.mcp.auth`, after the config's boot line
