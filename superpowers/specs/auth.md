@@ -164,7 +164,7 @@ and isn't checked. With nothing set, or on stdio, no route is checked.
 
 ## What it says
 
-**AUTH-14.** *(proposed)* No token, bearer or JWT appears in a log line, an error, a repr or a health
+**AUTH-14.** No token, bearer or JWT appears in a log line, an error, a repr or a health
 report. A JWT refused by a check of AUTH-7 that FastMCP doesn't make logs one info line on
 `kubed.mcp.auth` with its `sub`, no other claim, and the reason, one of `no numeric exp`,
 `nbf not numeric or in the future`, `no sub or preferred_username`, `sub is reserved` and
@@ -172,7 +172,11 @@ report. A JWT refused by a check of AUTH-7 that FastMCP doesn't make logs one in
 token's `iss`, `aud`, `azp`, `client_id` or `sub`. Neither component reports on `/health` or
 `/ready`.
 
-**AUTH-15.** *(proposed)* At start, one info line on `kubed.mcp.auth`, after the config's boot line
+Mismatch: the code logs no refused JWT yet (AUTH-7).
+
+**AUTH-15.** At start, one info line on `kubed.mcp.auth`, after the config's boot line
 (CFG-11), logged by the first sign-in component to start (CMP-3), says which kinds of sign-in are on and nothing more: `auth: token, oidc`, `auth: token`
 or `auth: oidc`, and `auth: none, every caller is admin` when a component is added and nothing is
 set. On stdio it is `auth: none on stdio`. A server with neither component logs no line.
+
+Mismatch: the code has no `oidc` line yet.
