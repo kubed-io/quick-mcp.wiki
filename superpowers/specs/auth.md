@@ -38,7 +38,7 @@ subclassing it and registering the subclass for its key (CFG-3), and the compone
 the subclass's instance (CMP-2). Adding the same component twice is a `ValueError` at construction
 that names it.
 
-**AUTH-3.** *(proposed)* `auth` has one item:
+**AUTH-3.** `auth` has one item:
 
 | Item | Type | Default | Env | Flag |
 |---|---|---|---|---|
