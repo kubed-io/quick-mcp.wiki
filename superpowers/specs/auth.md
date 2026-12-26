@@ -153,7 +153,7 @@ anonymous one too. A `work` function (TSK-9) runs for no caller and has no princ
 
 ## Routes
 
-**AUTH-13.** *(proposed)* Over HTTP with anything set, a route declared with `mcp.route` is checked
+**AUTH-13.** Over HTTP with anything set, a route declared with `mcp.route` is checked
 as `/mcp` is (AUTH-5), before its handler runs: a request whose bearer doesn't get in is refused
 with `401`, the header `WWW-Authenticate: Bearer` and the body
 `{"error": "unauthorized", "detail": null}` (OAS-6). A route the document leaves out (OAS-2) is
