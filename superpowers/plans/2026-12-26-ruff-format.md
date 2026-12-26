@@ -3,7 +3,7 @@
 > **History.** Plan for kubed-io/quick-mcp#259, sub-issue of epic #261 (wave 1, alone), written
 > 2026-12-26 on `issue-259`, cut from `issue-261` at f3a7a9b. Its pull request goes into `issue-261`.
 > It changes no spec row: the [epic's plan](2026-12-26-sign-in.md) gives its scope (Wave 1, #259).
-> *(proposed)*; not built.
+> Built in #265; not released yet.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > skill://ultrapowers/superpowers/executing-plans/SKILL.md to implement this plan task-by-task.
